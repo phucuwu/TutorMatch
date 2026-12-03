@@ -30,5 +30,5 @@ interface Lessons extends ClassroomRepository<Lesson> {
             """)
     List<Lesson> between(String email, LocalDateTime start, LocalDateTime end);
 
-    boolean existsByBookingIdAndCompletedTrue(long bookingId);
+    boolean existsByBookingIdAndTutorConfirmedAtIsNotNullAndStudentConfirmedAtIsNotNull(long bookingId);
 }

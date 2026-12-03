@@ -316,6 +316,28 @@ class ClassroomFlowTest {
         mvc.perform(get("/classes").with(student)).andExpect(content().string(containsString("1 thẻ đến hạn")));
     }
 
+    @Test
+    void repeatBookingsRequireMutualAttendanceAndKeepOnePublicVote() throws Exception {
+        send(student,"reviews","stars","4","comment","Buổi đầu");
+        bookingService.create(LEARNER, room.getTutor().getId(), room.getSubject().getId(), room.getLevel(), "Thứ bảy", "");
+        var repeat = bookingService.forTutor(TEACHER).stream().filter(b -> b.getStatus() == BookingStatus.PENDING)
+                .findFirst().orElseThrow();
+        bookingService.respond(TEACHER, repeat.getId(), true);
+        path = "/classes/" + repeat.getId();
+        var lesson = ClassroomService.item(new Lesson(), repeat, "Ôn tập", 160);
+        lesson.setStartsAt(classroom.now().minusHours(2));
+        lesson.setEndsAt(classroom.now().minusHours(1));
+        lessons.saveAndFlush(lesson);
+        send(student,"lessons/" + lesson.getId() + "/complete");
+        mvc.perform(post(path + "/reviews").with(student).with(csrf()).param("stars","5").param("comment","Tự xác nhận"))
+                .andExpect(flash().attributeExists("error"));
+        send(tutor,"lessons/" + lesson.getId() + "/complete");
+        send(student,"reviews","stars","5","comment","Sau hai buổi");
+        var votes = reviews.published(room.getTutor().getId());
+        assertThat(votes).singleElement().satisfies(r -> assertThat(r.getStars()).isEqualTo(5));
+        mvc.perform(get("/tutors")).andExpect(content().string(containsString("1 đánh giá")));
+    }
+
     private void send(RequestPostProcessor actor, String action, String... params) throws Exception {
         var request = post(path + "/" + action).with(actor).with(csrf());
         for (int i = 0; i < params.length; i += 2) request.param(params[i], params[i + 1]);

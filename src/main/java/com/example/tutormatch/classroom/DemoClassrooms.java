@@ -65,6 +65,8 @@ public class DemoClassrooms {
         lesson.setStartsAt(day.atTime(19, 0));
         lesson.setEndsAt(day.atTime(20, 0));
         lesson.setCompleted(completed);
+        if (day.isBefore(classroom.today())) lesson.setTutorConfirmedAt(lesson.getEndsAt());
+        if (completed) lesson.setStudentConfirmedAt(lesson.getEndsAt());
         lessons.save(lesson);
     }
 }

@@ -12,4 +12,6 @@ public class Lesson extends ClassroomItem {
     private LocalDateTime startsAt;
     private LocalDateTime endsAt;
     private boolean completed;
+    private LocalDateTime tutorConfirmedAt;
+    private LocalDateTime studentConfirmedAt;
 }

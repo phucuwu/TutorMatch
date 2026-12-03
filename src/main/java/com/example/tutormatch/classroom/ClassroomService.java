@@ -125,10 +125,15 @@ public class ClassroomService {
     }
 
     public void completeLesson(long room, String email, long id) {
-        edit(room, email);
+        var booking = edit(room, email);
         var lesson = find(lessons, room, id);
         require(!lesson.getEndsAt().isAfter(now()), "Chỉ có thể xác nhận sau khi buổi học kết thúc.");
-        lesson.setCompleted(true);
+        if (isTutor(booking, email)) {
+            if (lesson.getTutorConfirmedAt() == null) lesson.setTutorConfirmedAt(now());
+        } else if (lesson.getStudentConfirmedAt() == null) {
+            lesson.setStudentConfirmedAt(now());
+        }
+        if (lesson.getTutorConfirmedAt() != null && lesson.getStudentConfirmedAt() != null) lesson.setCompleted(true);
     }
 
     public void addGoal(long room, String email, String title) {
@@ -221,16 +226,19 @@ public class ClassroomService {
         card.setDueDate(today().plusDays(interval));
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void review(long room, String email, int stars, String comment) {
         var booking = editAs(room, email, false);
-        require(lessons.existsByBookingIdAndCompletedTrue(room), "Cần hoàn thành một buổi học trước khi đánh giá.");
+        require(lessons.existsByBookingIdAndTutorConfirmedAtIsNotNullAndStudentConfirmedAtIsNotNull(room), "Cần hoàn thành một buổi học trước khi đánh giá.");
         require(stars >= 1 && stars <= 5, "Chọn từ 1 đến 5 sao.");
         String note = text(comment, 500);
-        var review = reviews.findByBookingId(room).orElseGet(TutorReview::new);
+        entityManager.lock(booking.getStudent(), LockModeType.PESSIMISTIC_WRITE);
+        var review = reviews.findFirstByBookingStudentIdAndBookingTutorIdOrderByIdDesc(
+                booking.getStudent().getId(), booking.getTutor().getId()).orElseGet(TutorReview::new);
         if (review.getId() != null && (review.getStars() != stars || !note.equals(review.getText()))) {
             review.setEditedAt(now());
         }
-        review.setBooking(booking);
+        if (review.getId() == null) review.setBooking(booking);
         review.setText(note);
         review.setStars(stars);
         reviews.save(review);

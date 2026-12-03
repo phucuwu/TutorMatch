@@ -43,7 +43,7 @@
                 <h2 class="h4">Môn học và cấp học</h2>
                 <ul><li th:each="offering : ${offerings}" ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></li></ul>
             </section>
-            <section class="panel mb-4"><h2 class="h4">Đánh giá từ lớp đã học</h2><small>Chỉ học viên trong lớp được viết nhận xét sau khi học viên hoặc gia sư xác nhận một buổi đã kết thúc.</small>
+            <section class="panel mb-4"><h2 class="h4">Đánh giá từ lớp đã học</h2><small>Chỉ học viên trong lớp được viết nhận xét sau khi cả học viên và gia sư xác nhận đã học. Mỗi học viên đóng góp một đánh giá cho mỗi gia sư.</small>
                 <p th:if="${reviews.empty}">Chưa có đánh giá sau buổi học.</p>
                 <p th:unless="${reviews.empty}"><b th:text="|${#numbers.formatDecimal(averageStars,1,'POINT',1,'COMMA')} / 5|"></b> · <span th:text="|${reviews.size()} đánh giá|"></span></p>
                 <article th:each="review : ${reviews}" class="border-top pt-2"><b th:text="|${review.stars}/5 sao|"></b><small th:if="${review.editedAt}" th:text="| · Đã sửa ${#temporals.format(review.editedAt,'dd/MM/yyyy')}|"></small><p class="text-break" th:text="${review.text}"></p></article>

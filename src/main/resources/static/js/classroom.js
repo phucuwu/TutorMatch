@@ -49,5 +49,5 @@ if (navigation) {
     refreshAttention();
     document.addEventListener('visibilitychange', refreshAttention);
     window.addEventListener('focus', refreshAttention);
-    window.setInterval(refreshAttention, 10000);
+    window.setInterval(refreshAttention, thread ? 3000 : 10000);
 }

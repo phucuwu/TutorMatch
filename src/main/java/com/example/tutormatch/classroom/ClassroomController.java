@@ -116,8 +116,9 @@ public class ClassroomController {
                 model.addAttribute("ready", cards.stream().filter(c -> !c.getDueDate().isAfter(classroom.today())).toList());
             }
             case "review" -> {
-                model.addAttribute("eligible", lessons.existsByBookingIdAndCompletedTrue(room));
-                model.addAttribute("review", reviews.findByBookingId(room).orElse(null));
+                model.addAttribute("eligible", lessons.existsByBookingIdAndTutorConfirmedAtIsNotNullAndStudentConfirmedAtIsNotNull(room));
+                model.addAttribute("review", reviews.findFirstByBookingStudentIdAndBookingTutorIdOrderByIdDesc(
+                        booking.getStudent().getId(), booking.getTutor().getId()).orElse(null));
             }
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
@@ -160,7 +161,7 @@ public class ClassroomController {
     @PostMapping("/{room}/lessons/{id}/complete")
     String completeLesson(@PathVariable long room, Principal principal, RedirectAttributes flash,
                    @PathVariable long id) {
-        return update(room, "schedule", flash, "Đã xác nhận hoàn thành buổi học.",
+        return update(room, "schedule", flash, "Đã ghi nhận xác nhận của bạn.",
                 () -> classroom.completeLesson(room, principal.getName(), id));
     }
 
