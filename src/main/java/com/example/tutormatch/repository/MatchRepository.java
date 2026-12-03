@@ -27,6 +27,12 @@ public interface MatchRepository extends Repository<TutorSubject, Long> {
         """)
     List<TutorProfile> savedProfiles(String email);
 
+    @Query("""
+        select count(t) from User s join s.savedTutors t where s.email = :email
+          and (t.approvalStatus <> com.example.tutormatch.entity.ApprovalStatus.APPROVED or t.user.enabled = false)
+        """)
+    long unavailableCount(String email);
+
     @Query("select count(t) > 0 from User s join s.savedTutors t where s.email = :email and t.id = :id")
     boolean isSaved(String email, Long id);
 

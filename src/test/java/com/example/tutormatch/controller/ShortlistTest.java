@@ -3,6 +3,8 @@ package com.example.tutormatch.controller;
 import com.example.tutormatch.entity.ApprovalStatus;
 import com.example.tutormatch.repository.TutorProfileQueries;
 import com.example.tutormatch.repository.UserRepository;
+import com.example.tutormatch.entity.TutorProfile;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -23,31 +25,60 @@ class ShortlistTest {
     @Autowired UserRepository users;
     @Autowired TutorProfileQueries profiles;
 
+    private final RequestPostProcessor student = user("student1@tutormatch.vn").roles("STUDENT");
+    private static final String LIST = "/student/saved";
+
+    private TutorProfile tutor(int number) {
+        var account = users.findByEmail("tutor" + number + "@tutormatch.vn").orElseThrow();
+        return profiles.findByUserId(account.getId()).orElseThrow();
+    }
+
     @Test
-    void studentsCompareTheirOwnPublicTutorsAndCanRemoveThem() throws Exception {
-        var student = user("student1@tutormatch.vn").roles("STUDENT");
-        var other = user("student2@tutormatch.vn").roles("STUDENT");
-        var tutor = user("tutor1@tutormatch.vn").roles("TUTOR");
-        var first = profiles.findByUserId(users.findByEmail("tutor1@tutormatch.vn").orElseThrow().getId()).orElseThrow();
-        var second = profiles.findByUserId(users.findByEmail("tutor2@tutormatch.vn").orElseThrow().getId()).orElseThrow();
-        String list = "/student/saved";
-        String save = list + "/" + first.getId();
-        mvc.perform(post(save).with(tutor).with(csrf())).andExpect(status().isForbidden());
+    void savingRequiresStudentLoginAndCsrfToken() throws Exception {
+        String save = LIST + "/" + tutor(1).getId();
+        mvc.perform(post(save).with(user("tutor1@tutormatch.vn").roles("TUTOR")).with(csrf()))
+                .andExpect(status().isForbidden());
         mvc.perform(post(save).with(student)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void studentsCompareTheirOwnTutorsByRate() throws Exception {
+        var first = tutor(1);
+        var second = tutor(2);
+        var other = user("student2@tutormatch.vn").roles("STUDENT");
         for (var profile : java.util.List.of(first, second, first)) {
-            mvc.perform(post(list + "/" + profile.getId()).with(student).with(csrf())).andExpect(redirectedUrl(list));
+            mvc.perform(post(LIST + "/" + profile.getId()).with(student).with(csrf())
+                    .param("offering", "1:HIGH_SCHOOL"))
+                    .andExpect(redirectedUrl("/tutors/" + profile.getId() + "?offering=1%3AHIGH_SCHOOL"));
         }
-        mvc.perform(get(list).with(student)).andExpect(status().isOk())
+        mvc.perform(post(LIST + "/" + first.getId() + "/remove").with(other).with(csrf()))
+                .andExpect(redirectedUrl(LIST));
+        mvc.perform(get(LIST).with(other)).andExpect(model().attribute("tutors", aMapWithSize(0)));
+        mvc.perform(get(LIST).with(student)).andExpect(status().isOk())
                 .andExpect(model().attribute("tutors", aMapWithSize(2)))
                 .andExpect(content().string(stringContainsInOrder(second.getUser().getFullName(), first.getUser().getFullName())));
-        mvc.perform(post(save + "/remove").with(other).with(csrf())).andExpect(redirectedUrl(list));
-        mvc.perform(get(list).with(other)).andExpect(model().attribute("tutors", aMapWithSize(0)));
         mvc.perform(get("/tutors/" + first.getId()).with(student))
                 .andExpect(content().string(containsString("Xem danh sách đã lưu")));
+        mvc.perform(post(LIST + "/" + first.getId() + "/remove").with(student).with(csrf()))
+                .andExpect(redirectedUrl(LIST));
+        mvc.perform(get(LIST).with(student)).andExpect(model().attribute("tutors", aMapWithSize(1)));
+    }
+
+    @Test
+    void clearingUnavailableTutorsPreservesPublicTutors() throws Exception {
+        var first = tutor(1);
+        var second = tutor(2);
+        for (var profile : java.util.List.of(first, second)) {
+            mvc.perform(post(LIST + "/" + profile.getId()).with(student).with(csrf()))
+                    .andExpect(status().is3xxRedirection());
+        }
         first.setApprovalStatus(ApprovalStatus.PENDING);
-        mvc.perform(get(list).with(student)).andExpect(model().attribute("tutors", aMapWithSize(1)));
-        mvc.perform(post(save).with(student).with(csrf())).andExpect(status().isNotFound());
-        mvc.perform(post(list + "/" + second.getId() + "/remove").with(student).with(csrf())).andExpect(redirectedUrl(list));
-        mvc.perform(get(list).with(student)).andExpect(model().attribute("tutors", aMapWithSize(0)));
+        mvc.perform(get(LIST).with(student)).andExpect(model().attribute("unavailable", 1L))
+                .andExpect(content().string(not(containsString(first.getUser().getFullName()))));
+        mvc.perform(post(LIST + "/" + first.getId()).with(student).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(post(LIST + "/clear-unavailable").with(student).with(csrf())).andExpect(redirectedUrl(LIST));
+        first.setApprovalStatus(ApprovalStatus.APPROVED);
+        mvc.perform(get(LIST).with(student)).andExpect(model().attribute("tutors", aMapWithSize(1)))
+                .andExpect(content().string(containsString(second.getUser().getFullName())));
     }
 }

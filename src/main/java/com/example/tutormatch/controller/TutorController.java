@@ -26,7 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
-import com.example.tutormatch.repository.MatchRepository;
+import com.example.tutormatch.service.ShortlistService;
 
 @Controller
 public class TutorController {
@@ -34,10 +34,10 @@ public class TutorController {
     private final BookingService bookings;
     private final CvStorage cvStorage;
 
-    private final MatchRepository matches;
+    private final ShortlistService shortlist;
 
-    public TutorController(TutorProfileService profiles, BookingService bookings, CvStorage cvStorage, MatchRepository matches) {
-        this.matches = matches;
+    public TutorController(TutorProfileService profiles, BookingService bookings, CvStorage cvStorage, ShortlistService shortlist) {
+        this.shortlist = shortlist;
         this.profiles = profiles;
         this.bookings = bookings;
         this.cvStorage = cvStorage;
@@ -92,7 +92,7 @@ public class TutorController {
 
     @GetMapping({"/tutors/{id}", "/student/book/{id}"})
     String show(@PathVariable Long id, @RequestParam(required = false) String offering, HttpServletRequest request, Model model) {
-        boolean saved = request.isUserInRole("STUDENT") && matches.isSaved(request.getUserPrincipal().getName(), id);
+        boolean saved = request.isUserInRole("STUDENT") && shortlist.isSaved(request.getUserPrincipal().getName(), id);
         model.addAttribute("saved", saved);
         model.addAttribute("selectedOffering", offering);
         TutorProfile profile = profiles.viewProfile(id, false);

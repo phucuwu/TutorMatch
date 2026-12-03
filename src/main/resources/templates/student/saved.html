@@ -9,7 +9,7 @@
 <nav th:replace="~{fragments/layout :: dashboard('Gia sư đã lưu', '/student/saved')}"></nav>
 <main class="container py-5">
     <h1>Gia sư đã lưu</h1>
-    <p th:if="${tutors.empty}">Chưa có gia sư nào để hiển thị. Mở hồ sơ và chọn “Lưu gia sư” để so sánh tại đây.</p>
+    <p th:if="${tutors.empty and unavailable == 0}">Chưa có gia sư nào để hiển thị. Mở hồ sơ và chọn “Lưu gia sư” để so sánh tại đây.</p>
     <div class="panel table-responsive mb-3" th:unless="${tutors.empty}">
         <table class="table align-middle">
             <caption>So sánh gia sư theo học phí từ thấp đến cao</caption>
@@ -29,6 +29,10 @@
             </tr></tbody>
         </table>
     </div>
+    <form th:if="${unavailable > 0}" class="panel mb-3" method="post" th:action="@{/student/saved/clear-unavailable}">
+        <p th:text="|${unavailable} hồ sơ đã lưu hiện không công khai.|"></p>
+        <button class="btn btn-outline-secondary">Bỏ lưu các hồ sơ không công khai</button>
+    </form>
     <a class="btn btn-outline-primary" th:href="@{/student/search}">Tìm thêm gia sư</a>
 </main>
 </body>
