@@ -10,4 +10,4 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - run: sh mvnw --batch-mode verify
+      - run: ./mvnw --batch-mode verify

@@ -15,7 +15,7 @@ Windows PowerShell
 Linux hoặc macOS
 
 ```sh
-sh mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
 Mở http://localhost:8080. Chế độ `demo` dùng H2 trong bộ nhớ. Mỗi lần khởi động, ứng dụng tạo lại tài khoản mẫu. Các yêu cầu học và thay đổi hồ sơ chỉ tồn tại trong phiên đó. Tệp CV tải lên nằm trong thư mục tạm của máy, bên dưới `tutormatch-demo-uploads`.
@@ -39,12 +39,12 @@ Trên Windows PowerShell
 Trên Linux hoặc macOS
 
 ```sh
-sh mvnw spring-boot:run
+./mvnw spring-boot:run
 ```
 
 Nếu đã cài Maven, bạn cũng có thể chạy `mvn spring-boot:run`.
 
-Mở http://localhost:8080. Tệp PDF được lưu trong thư mục `uploads/` của thư mục chạy ứng dụng. Chạy `.\mvnw.cmd verify` trên Windows hoặc `sh mvnw verify` trên Linux và macOS để kiểm tra các quy tắc nghiệp vụ và truy vấn tìm kiếm bằng H2.
+Mở http://localhost:8080. Tệp PDF được lưu trong thư mục `uploads/` của thư mục chạy ứng dụng. Chạy `.\mvnw.cmd verify` trên Windows hoặc `./mvnw verify` trên Linux và macOS để kiểm tra các quy tắc nghiệp vụ và truy vấn tìm kiếm bằng H2.
 
 ## Tài khoản mẫu
 
