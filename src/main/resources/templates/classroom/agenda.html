@@ -24,10 +24,11 @@
         <p th:if="${rooms.empty}">Lớp học mở khi gia sư chấp nhận yêu cầu học.</p>
         <a th:if="${rooms.empty}" th:href="${tutor} ? @{/tutor/dashboard} : @{/student/search}" th:text="${tutor ? 'Xem yêu cầu học' : 'Tìm gia sư'}"></a>
     </section>
+    <th:block th:replace="~{classroom/week :: week}"></th:block>
     <div class="class-grid">
         <section class="panel"><h2>Buổi học sắp tới</h2>
             <p th:if="${lessons.empty}">Chưa có buổi học nào trong lịch.</p>
-            <a class="agenda-item" th:each="lesson : ${lessons}" th:href="@{/classes/{id}(id=${lesson.booking.id},tab='schedule')}">
+            <a class="agenda-item" th:each="lesson : ${lessons}" th:href="@{/classes/{id}(id=${lesson.booking.id},tab='schedule')} + '#lesson-' + ${lesson.id}">
                 <time th:text="${#temporals.format(lesson.startsAt,'dd/MM · HH:mm')}"></time>
                 <strong th:text="${lesson.text}"></strong>
                 <small th:text="${tutor ? lesson.booking.student.fullName : lesson.booking.tutor.user.fullName}"></small>
@@ -35,7 +36,7 @@
         </section>
         <section class="panel"><h2 th:text="${tutor ? 'Bài chờ nhận xét' : 'Bài cần nộp'}"></h2>
             <p th:if="${work.empty}" th:text="${tutor ? 'Đã nhận xét hết các bài nộp.' : 'Bạn đã nộp hết bài tập.'}"></p>
-            <a class="agenda-item" th:each="h : ${work}" th:href="@{/classes/{id}(id=${h.booking.id},tab='homework')}">
+            <a class="agenda-item" th:each="h : ${work}" th:href="@{/classes/{id}(id=${h.booking.id},tab='homework')} + '#homework-' + ${h.id}">
                 <small th:text="|${h.dueDate.isBefore(today) and !tutor ? 'Quá hạn' : 'Hạn nộp'} · ${#temporals.format(h.dueDate,'dd/MM/yyyy')}|"></small>
                 <strong th:text="${h.text}"></strong>
                 <small th:text="${tutor ? h.booking.student.fullName : h.booking.tutor.user.fullName}"></small>

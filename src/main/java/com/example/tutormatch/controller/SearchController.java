@@ -1,5 +1,6 @@
 package com.example.tutormatch.controller;
 
+import com.example.tutormatch.classroom.ClassroomService;
 import com.example.tutormatch.dto.SearchForm;
 import com.example.tutormatch.service.SubjectCatalog;
 import com.example.tutormatch.service.MatchingService;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class SearchController {
     private final MatchingService matching;
+    private final ClassroomService classroom;
     private final SubjectCatalog subjects;
     private final Validator validator;
 
@@ -25,7 +27,11 @@ public class SearchController {
         validator.validate(form).forEach(v -> errors.rejectValue(v.getPropertyPath().toString(), "invalid", v.getMessage()));
         if (form.getMinRate() != null && form.getMaxRate() != null && form.getMinRate().compareTo(form.getMaxRate()) > 0)
             errors.rejectValue("maxRate", "range", "Học phí tối đa phải bằng hoặc cao hơn mức tối thiểu.");
-        if (!errors.hasErrors()) model.addAttribute("results", matching.search(form));
+        if (!errors.hasErrors()) {
+            var results = matching.search(form);
+            model.addAttribute("results", results);
+            model.addAttribute("ratings", classroom.ratings(results.keySet()));
+        }
         if (request.isUserInRole("STUDENT")) {
             model.addAttribute("savedIds", matching.savedIds(request.getUserPrincipal().getName()));
         }

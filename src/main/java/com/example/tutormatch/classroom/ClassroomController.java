@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -31,8 +32,19 @@ public class ClassroomController {
     private final TutorReviews reviews;
 
     @GetMapping
-    String agenda(Principal principal, HttpServletRequest request, Model model) {
+    String agenda(Principal principal, HttpServletRequest request, @RequestParam(defaultValue = "0") int week, Model model) {
         String email = principal.getName();
+        if (week < -104 || week > 104) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        var start = ClassroomService.today().plusWeeks(week);
+        var end = start.plusDays(6);
+        var scheduled = lessons.between(email, start.atStartOfDay(), end.plusDays(1).atStartOfDay());
+        var due = assignments.dueBetween(email, start, end);
+        var calendar = start.datesUntil(end.plusDays(1)).map(day -> new AgendaDay(day,
+                scheduled.stream().filter(l -> l.getStartsAt().isBefore(day.plusDays(1).atStartOfDay())
+                        && l.getEndsAt().isAfter(day.atStartOfDay())).toList(),
+                due.stream().filter(h -> h.getDueDate().equals(day)).toList())).toList();
+        model.addAttribute("calendar", calendar);
+        model.addAttribute("week", week);
         boolean tutor = request.isUserInRole("TUTOR");
         var rooms = tutor ? bookings.forTutor(email) : bookings.forStudent(email);
         model.addAttribute("rooms", rooms.stream().filter(b -> b.getStatus() == BookingStatus.ACCEPTED).toList());
@@ -41,6 +53,27 @@ public class ClassroomController {
         model.addAttribute("tutor", tutor);
         model.addAttribute("today", ClassroomService.today());
         return "classroom/agenda";
+    }
+
+    public record AgendaDay(LocalDate date, List<Lesson> lessons, List<Homework> homework) {}
+
+    @GetMapping("/{room}/attention")
+    @ResponseBody
+    ResponseEntity<ClassroomService.Attention> attention(@PathVariable long room, Principal principal) {
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "private, no-store")
+                .body(classroom.attention(room, principal.getName()));
+    }
+
+    @PostMapping(value = "/{room}/messages/read", produces = "application/json", headers = "Accept=application/json")
+    ResponseEntity<Void> acknowledge(@PathVariable long room, Principal principal, @RequestParam long through) {
+        classroom.readMessages(room, principal.getName(), through);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{room}/messages/read")
+    String readMessages(@PathVariable long room, Principal principal, @RequestParam long through) {
+        classroom.readMessages(room, principal.getName(), through);
+        return "redirect:/classes/" + room + "?tab=messages";
     }
 
     @GetMapping("/{room}")
@@ -52,12 +85,13 @@ public class ClassroomController {
         model.addAttribute("today", ClassroomService.today());
         model.addAttribute("now", ClassroomService.now());
         model.addAttribute("tab", tab);
+        model.addAttribute("attention", classroom.attention(room, principal.getName()));
         switch (tab) {
             case "progress" -> model.addAttribute("progress", classroom.progress(room));
             case "schedule" -> model.addAttribute("lessons", lessons.findByBookingIdOrderByStartsAt(room));
             case "goals" -> model.addAttribute("goals", goals.findByBookingIdOrderById(room));
             case "homework" -> model.addAttribute("work", assignments.findByBookingIdOrderByDueDateAscIdAsc(room));
-            case "messages" -> model.addAttribute("messages", messages.findByBookingIdOrderByIdDesc(room));
+            case "messages" -> model.addAttribute("messages", messages.findByBookingIdOrderByIdAsc(room));
             case "journal" -> model.addAttribute("entries", studyEntries.findByBookingIdOrderByStudiedOnDescIdDesc(room));
             case "cards" -> {
                 var cards = flashcards.findByBookingIdOrderByDueDateAscIdAsc(room);

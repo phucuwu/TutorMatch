@@ -2,12 +2,18 @@ package com.example.tutormatch.classroom;
 
 import com.example.tutormatch.entity.BookingRequest;
 import com.example.tutormatch.entity.BookingStatus;
+import com.example.tutormatch.entity.TutorProfile;
+import com.example.tutormatch.entity.User;
 import com.example.tutormatch.repository.BookingQueries;
 import com.example.tutormatch.repository.BookingRequestRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import java.time.*;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -34,7 +40,10 @@ public class ClassroomService {
 
     public record Day(LocalDate date, int minutes) {}
     public record Progress(List<Day> days, int weeklyMinutes, int peak, long achieved, int totalGoals,
-                           long completedLessons, long submitted, int totalAssignments) {}
+                           long completedLessons, long submitted, int totalAssignments, int streak) {
+        public int goalPercent() { return totalGoals == 0 ? 0 : Math.round(100f * achieved / totalGoals); }
+        public int submissionPercent() { return totalAssignments == 0 ? 0 : Math.round(100f * submitted / totalAssignments); }
+    }
 
     @Transactional(readOnly = true)
     public BookingRequest room(long roomId, String email) {
@@ -96,7 +105,7 @@ public class ClassroomService {
         var end = start.plusMinutes(minutes);
         // Separate bookings can share either participant. Lock both calendars in a stable order.
         var participants = List.of(booking.getStudent(), booking.getTutor().getUser()).stream()
-                .sorted(java.util.Comparator.comparing(com.example.tutormatch.entity.User::getId)).toList();
+                .sorted(Comparator.comparing(User::getId)).toList();
         for (var person : participants) entityManager.lock(person, LockModeType.PESSIMISTIC_WRITE);
         require(lessons.overlaps(booking.getStudent().getId(), booking.getTutor().getId(), start, end) == 0,
                 "Gia sư hoặc học viên đã có buổi học trùng giờ.");
@@ -114,7 +123,7 @@ public class ClassroomService {
     }
 
     public void completeLesson(long room, String email, long id) {
-        editAs(room, email, true);
+        edit(room, email);
         var lesson = find(lessons, room, id);
         require(!lesson.getEndsAt().isAfter(now()), "Chỉ có thể xác nhận sau khi buổi học kết thúc.");
         lesson.setCompleted(true);
@@ -131,7 +140,7 @@ public class ClassroomService {
 
     public void assign(long room, String email, String title, LocalDate due) {
         var assignment = item(new Homework(), editAs(room, email, true), title, 1000);
-        require(!due.isBefore(today()), "Hạn nộp sớm nhất là hôm nay.");
+        require(!due.isBefore(today()) && due.getYear() <= 9999, "Chọn hạn nộp từ hôm nay đến năm 9999.");
         assignment.setDueDate(due);
         assignments.save(assignment);
     }
@@ -150,6 +159,23 @@ public class ClassroomService {
         assignment.setFeedback(text(feedback, 2000));
     }
 
+    public record Attention(long messages, long homework, long cards) {}
+
+    @Transactional(readOnly = true)
+    public Attention attention(long room, String email) {
+        boolean tutor = isTutor(room(room, email), email);
+        return new Attention(messages.countByBookingIdAndFromTutorAndReadAtIsNull(room, !tutor),
+                tutor ? assignments.countByBookingIdAndSubmissionIsNotNullAndFeedbackIsNull(room)
+                      : assignments.countByBookingIdAndSubmissionIsNull(room),
+                tutor ? 0 : cards.countByBookingIdAndDueDateLessThanEqual(room, today()));
+    }
+
+    public void readMessages(long room, String email, long through) {
+        var booking = room(room, email);
+        var lastVisible = find(messages, room, through);
+        messages.markRead(room, !isTutor(booking, email), lastVisible.getId(), now());
+    }
+
     public void post(long room, String email, String body) {
         var booking = edit(room, email);
         var message = item(new ClassMessage(), booking, body, 1000);
@@ -160,7 +186,7 @@ public class ClassroomService {
 
     public void study(long room, String email, String topic, LocalDate date, int minutes) {
         var entry = item(new StudyEntry(), editAs(room, email, false), topic, 240);
-        require(!date.isAfter(today()), "Ngày tự học không thể ở tương lai.");
+        require(!date.isAfter(today()) && date.getYear() >= 1000, "Chọn ngày tự học từ năm 1000 đến hôm nay.");
         require(minutes >= 1 && minutes <= 720, "Nhập thời lượng từ 1 đến 720 phút.");
         entry.setStudiedOn(date);
         entry.setMinutes(minutes);
@@ -196,7 +222,7 @@ public class ClassroomService {
     public Progress progress(long room) {
         var today = today();
         var totals = studyEntries.dailyTotals(room, today.minusDays(6), today);
-        var minutesByDate = totals.stream().collect(java.util.stream.Collectors.toMap(
+        var minutesByDate = totals.stream().collect(Collectors.toMap(
                 StudyEntries.DailyMinutes::getDate, value -> value.getMinutes().intValue()));
         var days = IntStream.range(0, 7).mapToObj(i -> today.minusDays(6 - i))
                 .map(date -> new Day(date, minutesByDate.getOrDefault(date, 0))).toList();
@@ -206,8 +232,29 @@ public class ClassroomService {
                 Math.max(1, days.stream().mapToInt(Day::minutes).max().orElse(0)),
                 milestones.stream().filter(LearningGoal::isAchieved).count(), milestones.size(),
                 lessons.countByBookingIdAndCompletedTrue(room),
-                work.stream().filter(h -> h.getSubmission() != null).count(), work.size());
+                work.stream().filter(h -> h.getSubmission() != null).count(), work.size(), streak(studyEntries.studyDates(room, today), today));
     }
+
+    @Transactional(readOnly = true)
+    public Map<Long, Rating> ratings(Collection<TutorProfile> tutors) {
+        if (tutors.isEmpty()) return Map.of();
+        var ids = tutors.stream().map(TutorProfile::getId).toList();
+        return reviews.ratings(ids).stream().collect(Collectors.toMap(TutorReviews.Rating::getTutorId,
+                r -> new Rating(r.getAverage(), r.getVotes())));
+    }
+
+    static int streak(List<LocalDate> dates, LocalDate today) {
+        if (dates.isEmpty() || dates.get(0).isBefore(today.minusDays(1))) return 0;
+        var latest = dates.get(0);
+        int length = 0;
+        for (var date : dates) {
+            if (!date.equals(latest.minusDays(length))) break;
+            length++;
+        }
+        return length;
+    }
+
+    public record Rating(double average, long votes) {}
 
     @Transactional(readOnly = true)
     public List<TutorReview> publicReviews(long tutorId) {

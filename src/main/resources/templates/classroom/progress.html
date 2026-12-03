@@ -1,10 +1,10 @@
 <section th:fragment="content" aria-label="Tiến độ học tập">
     <div class="class-stats">
         <div><span>Buổi đã học</span><strong th:text="${progress.completedLessons}"></strong></div>
-        <div><span>Mục tiêu đạt được</span><strong th:text="|${progress.achieved}/${progress.totalGoals}|"></strong></div>
-        <div><span>Bài đã nộp</span><strong th:text="|${progress.submitted}/${progress.totalAssignments}|"></strong></div>
+        <div><span>Mục tiêu đạt được</span><strong th:text="|${progress.achieved}/${progress.totalGoals}|"></strong><progress max="100" th:value="${progress.goalPercent()}" aria-label="Tỷ lệ mục tiêu đạt được"></progress></div>
+        <div><span>Bài đã nộp</span><strong th:text="|${progress.submitted}/${progress.totalAssignments}|"></strong><progress max="100" th:value="${progress.submissionPercent()}" aria-label="Tỷ lệ bài đã nộp"></progress></div>
     </div>
-    <section class="panel"><h2>Thời gian tự học</h2>
+    <section class="panel"><div class="week-toolbar"><h2>Thời gian tự học</h2><span class="streak"><i class="bi bi-fire"></i> <b th:text="|${progress.streak} ngày liên tiếp|"></b></span></div>
         <p><b th:text="|${progress.weeklyMinutes} phút|"></b> trong 7 ngày qua</p>
         <div class="study-chart" aria-label="Số phút tự học theo ngày">
             <div th:each="day : ${progress.days}">

@@ -10,14 +10,14 @@
     <section class="panel"><h2>Lịch của lớp</h2>
 
         <p th:if="${lessons.empty}">Chưa có buổi học. Gia sư có thể thêm lịch cho lớp.</p>
-        <article class="entry" th:each="lesson : ${lessons}">
+        <article class="entry" th:id="|lesson-${lesson.id}|" th:each="lesson : ${lessons}">
             <h3 th:text="${lesson.text}"></h3>
             <p th:text="|${#temporals.format(lesson.startsAt,'dd/MM/yyyy HH:mm')} – ${#temporals.format(lesson.endsAt,'HH:mm')} (UTC+7)|"></p>
             <p th:if="${lesson.completed}" class="status-pill ACCEPTED">Đã hoàn thành</p>
             <div class="d-flex flex-wrap gap-2">
                 <a class="btn btn-outline-primary" th:href="@{/classes/{r}/lessons/{id}.ics(r=${room.id},id=${lesson.id})}"><i class="bi bi-calendar-plus"></i> Tải lịch (.ics)</a>
                 <form th:if="${tutor and lesson.startsAt.isAfter(now)}" data-confirm="Hủy buổi học này?" method="post" th:action="@{/classes/{room}/lessons/{id}/cancel(room=${room.id},id=${lesson.id})}"><button class="btn btn-outline-danger">Hủy buổi</button></form>
-                <form th:if="${tutor and !lesson.completed and !lesson.endsAt.isAfter(now)}" method="post" th:action="@{/classes/{room}/lessons/{id}/complete(room=${room.id},id=${lesson.id})}"><button class="btn btn-primary">Xác nhận đã học</button></form>
+                <form th:if="${!lesson.completed and !lesson.endsAt.isAfter(now)}" method="post" th:action="@{/classes/{room}/lessons/{id}/complete(room=${room.id},id=${lesson.id})}"><button class="btn btn-primary">Xác nhận đã học</button></form>
             </div>
         </article>
     </section>

@@ -7,6 +7,9 @@ import org.springframework.data.jpa.repository.Query;
 interface StudyEntries extends ClassroomRepository<StudyEntry> {
     List<StudyEntry> findByBookingIdOrderByStudiedOnDescIdDesc(long bookingId);
 
+    @Query("select distinct e.studiedOn from StudyEntry e where e.booking.id = :room and e.studiedOn <= :today order by e.studiedOn desc")
+    List<LocalDate> studyDates(long room, LocalDate today);
+
     interface DailyMinutes {
         LocalDate getDate();
         Long getMinutes();

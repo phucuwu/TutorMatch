@@ -39,6 +39,7 @@ class ClassroomFlowTest {
     @Autowired Goals goals;
     @Autowired Flashcards cards;
     @Autowired TutorReviews reviews;
+    @Autowired Messages messages;
     BookingRequest room;
     String path;
 
@@ -88,7 +89,7 @@ class ClassroomFlowTest {
         send(student, "homework/" + task.getId() + "/submit", "answer","Lời giải của em");
         mvc.perform(get("/classes").with(tutor)).andExpect(content().string(containsString("Đề chứng minh")));
         send(tutor, "homework/" + task.getId() + "/feedback", "feedback","Đúng cách giải");
-        mvc.perform(get("/classes").with(tutor)).andExpect(content().string(not(containsString("Đề chứng minh"))));
+        mvc.perform(get("/classes").with(tutor)).andExpect(model().attribute("work",empty()));
         mvc.perform(get(path).param("tab","homework").with(student)).andExpect(content().string(containsString("Đúng cách giải")));
         send(student, "goals", "title", "Nắm định lý");
         var goal = goals.findByBookingIdOrderById(room.getId()).stream().filter(g -> g.getText().equals("Nắm định lý")).findFirst().orElseThrow();
@@ -167,6 +168,60 @@ class ClassroomFlowTest {
             assertThat(ex.getMessage()).contains("trùng giờ");
             return false;
         }
+    }
+
+    @Test
+    void inboxReceiptOnlyClearsMessagesThatWereDisplayed() throws Exception {
+        var first = messages.findByBookingIdOrderByIdAsc(room.getId()).get(0);
+        send(tutor, "messages", "body", "Tin nhắn đến sau");
+        mvc.perform(get(path + "/attention").with(student)).andExpect(jsonPath("$.messages").value(2))
+                .andExpect(jsonPath("$.homework").value(1)).andExpect(jsonPath("$.cards").value(2));
+        mvc.perform(post(path + "/messages/read").with(student).with(csrf()).param("through", first.getId().toString())
+                .accept("application/json")).andExpect(status().isNoContent());
+        mvc.perform(get(path + "/attention").with(student)).andExpect(jsonPath("$.messages").value(1));
+        mvc.perform(get(path + "/attention").with(tutor)).andExpect(jsonPath("$.messages").value(0))
+                .andExpect(jsonPath("$.cards").value(0));
+        mvc.perform(get(path + "/attention").with(outsider)).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void studentConfirmsPastAttendanceAndRatingsReachDiscovery() throws Exception {
+        var english = bookingService.forTutor("tutor2@tutormatch.vn").get(0);
+        path = "/classes/" + english.getId();
+        var history = lessons.findByBookingIdOrderByStartsAt(english.getId());
+        mvc.perform(post(path + "/lessons/" + history.get(1).getId() + "/complete").with(student).with(csrf()))
+                .andExpect(flash().attributeExists("error"));
+        send(student,"lessons/" + history.get(0).getId() + "/complete");
+        send(student,"reviews","stars","5","comment","Hướng dẫn dễ hiểu.");
+        mvc.perform(get("/tutors")).andExpect(content().string(containsString("1 đánh giá")));
+        mvc.perform(post("/student/saved/" + english.getTutor().getId()).with(student).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        mvc.perform(get("/student/saved").with(student)).andExpect(content().string(containsString("1 đánh giá")));
+    }
+
+    @Test
+    void calendarIsScopedAndSupportsWeekNavigation() throws Exception {
+        mvc.perform(get("/classes").with(student)).andExpect(model().attribute("calendar",hasSize(7)))
+                .andExpect(content().string(containsString("due-event")));
+        mvc.perform(get("/classes").with(outsider)).andExpect(content().string(not(containsString("week-event"))));
+        mvc.perform(get("/classes").with(student).param("week","1")).andExpect(content().string(not(containsString("week-event"))));
+        mvc.perform(get("/classes").with(student).param("week","105")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void repeatedRecallDoublesTheIntervalAndARecallMissResetsIt() throws Exception {
+        var card = cards.findByBookingIdOrderByDueDateAscIdAsc(room.getId()).get(0);
+        String rate = "cards/" + card.getId() + "/rate";
+        card.setIntervalDays(2);
+        send(student, rate, "recalled", "true");
+        assertThat(card.getDueDate()).isEqualTo(ClassroomService.today().plusDays(4));
+        card.setDueDate(ClassroomService.today());
+        card.setIntervalDays(16);
+        send(student, rate, "recalled", "true");
+        assertThat(card.getIntervalDays()).isEqualTo(30);
+        card.setDueDate(ClassroomService.today());
+        send(student, rate, "recalled", "false");
+        assertThat(card.getDueDate()).isEqualTo(ClassroomService.today().plusDays(1));
     }
 
     private void send(RequestPostProcessor actor, String action, String... params) throws Exception {

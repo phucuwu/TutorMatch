@@ -1,3 +1,29 @@
+.week-toolbar, .week-controls { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem; }
+.week-toolbar h2 { margin-bottom:.2rem; }
+.week-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.35rem; margin-top:1rem; }
+.week-day { padding:.4rem; border-radius:.5rem; background:#f5f5f7; min-height:9rem; }
+.week-day h3 { margin:.25rem 0 .55rem; letter-spacing:0; }
+.week-day h3 small,.week-day h3 span,.week-event small,.week-event strong { display:block; }
+.week-day h3 small,.day-free { font-size:.76rem; color:#5b606c; }
+.week-day.is-today { box-shadow:inset 0 3px var(--hust-red); }
+.week-event { display:block; padding:.35rem; border-radius:.3rem; background:var(--event-bg); color:var(--event-ink); border-left:3px solid currentColor; margin:.35rem 0; text-decoration:none; font-size:.84rem; }
+.week-event strong { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.due-event { border-left-style:dashed; }
+.class-tone-0 { --event-bg:#f9e6ff; --event-ink:#692582; }
+.class-tone-1 { --event-bg:#e1f3ef; --event-ink:#165c4d; }
+.class-tone-2 { --event-bg:#fff0cd; --event-ink:#6a4809; }
+.class-tone-3 { --event-bg:#e3edff; --event-ink:#234987; }
+.count-badge { background:#9e1831; color:white; border-radius:1rem; padding:.08rem .4rem; font-size:.8rem; }
+.room-tabs a[aria-current] .count-badge { color:#80243b; background:white; }
+.conversation { display:grid; gap:.8rem; max-height:27rem; overflow-y:auto; }
+.chat-bubble { justify-self:start; background:#f2f3f5; border-radius:1rem 1rem 1rem .2rem; padding:.7rem 1rem; max-width:85%; }
+.chat-bubble.outgoing { justify-self:end; background:#e2f3ea; border-radius:1rem 1rem .2rem 1rem; }
+.chat-bubble p { white-space:pre-wrap; margin:.15rem 0; }
+.chat-bubble small { color:#535965; }
+.streak { padding:.35rem .75rem; border-radius:1rem; color:#764600; background:#fff0cf; }
+.class-stats progress { width:100%; height:.5rem; accent-color:#286348; }
+@media(max-width:1100px) { .week-grid { grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr)); } }
+@media(max-width:560px) { .week-grid { grid-template-columns:1fr; } .week-day { min-height:0; display:grid; grid-template-columns:4rem 1fr; gap:.25rem; } .week-day h3 { grid-column:1; grid-row:1 / span 10; } .week-event,.day-free { grid-column:2; } }
 .classroom { padding-block: 2rem 4rem; }
 .class-heading { border-left: 5px solid var(--hust-red); padding: .3rem 1.3rem; margin: 1rem 0 1.6rem; }
 .class-heading h1 { margin: 0; }

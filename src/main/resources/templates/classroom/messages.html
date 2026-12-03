@@ -1,14 +1,19 @@
-<div th:fragment="content" class="d-grid gap-3">
-    <section class="panel"><h2>Trao đổi trong lớp</h2>
-        <form class="stack" method="post" th:action="@{/classes/{room}/messages(room=${room.id})}">
-            <label>Tin nhắn cho lớp<textarea class="form-control" name="body" rows="3" maxlength="1000"  required></textarea></label>
-            <button class="btn btn-primary">Gửi tin nhắn</button>
-        </form>
-        <p th:if="${messages.empty}">Chưa có tin nhắn trong lớp.</p>
-        <article class="entry" th:each="m : ${messages}">
-            <b th:text="${m.fromTutor ? room.tutor.user.fullName : room.student.fullName}"></b>
-            <small th:text="${#temporals.format(m.postedAt,' · dd/MM/yyyy HH:mm')}"></small>
-            <p th:text="${m.text}"></p>
+<section th:fragment="content" class="panel">
+    <h2>Trao đổi trong lớp</h2>
+    <p th:if="${messages.empty}">Chưa có tin nhắn trong lớp.</p>
+    <div class="conversation">
+        <article class="chat-bubble" th:each="m : ${messages}" th:classappend="${m.fromTutor == tutor} ? 'outgoing'">
+            <strong th:text="${m.fromTutor ? room.tutor.user.fullName : room.student.fullName}"></strong>
+            <p th:text="${m.text}"></p><small th:text="${#temporals.format(m.postedAt,'dd/MM/yyyy HH:mm')}"></small>
         </article>
-    </section>
-</div>
+    </div>
+    <form th:if="${!messages.empty and attention.messages > 0}" method="post" data-mark-read th:action="@{/classes/{id}/messages/read(id=${room.id})}">
+        <input type="hidden" name="through" th:value="${messages[messages.size()-1].id}">
+        <button class="btn btn-sm btn-outline-secondary my-2">Đánh dấu đã đọc</button>
+    </form>
+    <a hidden data-new-messages th:href="@{/classes/{id}(id=${room.id},tab='messages')}">Có tin nhắn mới · Xem tin nhắn</a>
+    <form class="stack mt-3" method="post" th:action="@{/classes/{room}/messages(room=${room.id})}">
+        <label>Tin nhắn cho lớp<textarea class="form-control" name="body" rows="3" maxlength="1000" required></textarea></label>
+        <button class="btn btn-primary">Gửi tin nhắn</button>
+    </form>
+</section>

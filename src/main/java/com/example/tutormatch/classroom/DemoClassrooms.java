@@ -31,6 +31,7 @@ public class DemoClassrooms {
         LocalDate today = ClassroomService.today();
         lesson(math, "Đọc đồ thị hàm số", today.minusDays(2), true);
         lesson(math, "Tìm đỉnh của parabol", today.plusDays(1), false);
+        lesson(english, "Luyện phát âm động từ quá khứ", today.minusDays(1), false);
         lesson(english, "Kể chuyện bằng thì quá khứ", today.plusDays(2), false);
         String tutor = math.getTutor().getUser().getEmail();
         String learner = student.getEmail();

@@ -21,5 +21,13 @@ interface Lessons extends ClassroomRepository<Lesson> {
             """)
     long overlaps(long student, long tutor, LocalDateTime start, LocalDateTime end);
     long countByBookingIdAndCompletedTrue(long bookingId);
+    @Query("""
+            select l from Lesson l join fetch l.booking b join fetch b.subject where
+            (b.student.email = :email or b.tutor.user.email = :email)
+            and b.status = com.example.tutormatch.entity.BookingStatus.ACCEPTED
+            and l.startsAt < :end and l.endsAt > :start order by l.startsAt, l.id
+            """)
+    List<Lesson> between(String email, LocalDateTime start, LocalDateTime end);
+
     boolean existsByBookingIdAndCompletedTrue(long bookingId);
 }

@@ -10,5 +10,6 @@ import lombok.Setter;
 @Setter
 public class ClassMessage extends ClassroomItem {
     private boolean fromTutor;
+    private LocalDateTime readAt;
     private LocalDateTime postedAt;
 }

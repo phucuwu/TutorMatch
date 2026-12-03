@@ -26,16 +26,16 @@ Vào chế độ `demo`, đăng nhập bằng **Học viên 1** rồi mở **L�
 
 | Chức năng | Thao tác trình diễn | Kết quả quan sát được |
 | --- | --- | --- |
-| Lịch và việc cần làm | Mở **Lịch và lớp học** ở tài khoản học viên. | Hai lớp dùng chung một lịch. Chọn một buổi hoặc bài cần nộp để đến đúng lớp. |
+| Lịch và việc cần làm | Mở **Lịch và lớp học** ở tài khoản học viên. | Lịch 7 ngày tô màu theo lớp và đánh dấu hạn nộp. Dùng mũi tên để đổi tuần. Chọn một buổi hoặc bài cần nộp để đến đúng lớp. |
 | Xếp lịch buổi học | Gia sư vào **Buổi học**, nhập chủ đề, giờ và thời lượng. Thử thêm một buổi trùng giờ. | Buổi mới xuất hiện cho hai bên. Hệ thống báo trùng lịch của gia sư hoặc học viên. |
 | Xuất lịch cá nhân | Nhấn **Tải lịch (.ics)** bên cạnh buổi vừa thêm. | Mở tệp trong ứng dụng lịch để xem đúng chủ đề và giờ học. Giao diện lớp dùng giờ Việt Nam. |
 | Mục tiêu chung | Trong **Mục tiêu**, thêm một mục tiêu rồi nhấn **Đánh dấu đạt**. | Hai bên thấy trạng thái mới và có thể mở lại mục tiêu. |
 | Giao, nộp và nhận xét bài | Học viên nộp bài đồ thị có sẵn. Gia sư mở **Bài chờ nhận xét** từ lịch lớp, ghi nhận xét. | Bài chuyển khỏi hàng đợi của từng người sau khi họ làm xong phần của mình. Học viên đọc được nhận xét. |
-| Trao đổi trong lớp | Gửi một câu hỏi trong **Tin nhắn**. Mở lại mục này ở cửa sổ gia sư và trả lời. | Cả hai thấy tên người gửi, nội dung và thời điểm gửi. |
+| Trao đổi trong lớp | Gửi một câu hỏi trong **Tin nhắn**. Giữ cửa sổ gia sư ở mục Tiến độ. Số tin chưa đọc xuất hiện khi cửa sổ được chọn hoặc trong 10 giây. Mở Tin nhắn và trả lời. | Cả hai thấy tên người gửi, nội dung và thời điểm gửi. |
 | Nhật ký tự học | Học viên ghi 30 phút luyện vẽ đồ thị trong **Nhật ký**. | Buổi tự học xuất hiện theo ngày cùng nội dung đã luyện. |
-| Biểu đồ tiến độ | Mở **Tiến độ** sau khi ghi nhật ký và đánh dấu mục tiêu. | Tổng tự học của lớp Toán tăng từ 70 lên 100 phút. Biểu đồ 7 ngày và số mục tiêu đã đạt phản ánh thay đổi. |
+| Biểu đồ tiến độ | Mở **Tiến độ** sau khi ghi nhật ký và đánh dấu mục tiêu. | Tổng tự học của lớp Toán tăng từ 70 lên 100 phút. Biểu đồ 7 ngày, chuỗi ngày tự học và thanh tiến độ mục tiêu cùng cập nhật. |
 | Thẻ ôn cách quãng | Trong **Thẻ ôn tập**, đoán đáp án, mở thẻ rồi chọn **Đã nhớ**. | Thẻ đầu tiên chuyển sang lịch ôn sau 2 ngày. Chọn **Ôn lại ngày mai** với thẻ khó. |
-| Đánh giá sau buổi học | Học viên vào **Đánh giá**, chọn số sao, viết nhận xét rồi mở hồ sơ công khai của gia sư. | Hồ sơ cập nhật điểm trung bình và nhận xét ẩn tên. Lớp Toán đã có buổi hoàn thành. Lớp tiếng Anh chưa đủ điều kiện đánh giá. |
+| Đánh giá sau buổi học | Học viên vào **Đánh giá**, chọn số sao, viết nhận xét rồi mở hồ sơ công khai của gia sư. | Hồ sơ cập nhật điểm trung bình và nhận xét ẩn tên. Lớp Toán đã có buổi hoàn thành. Ở lớp tiếng Anh, học viên có thể tự xác nhận buổi luyện phát âm đã kết thúc để mở đánh giá ngay. Điểm sao cũng xuất hiện khi tìm kiếm và so sánh gia sư đã lưu. |
 
 Với tài khoản mới, gửi và chấp nhận yêu cầu học để mở một lớp trống. Hai bên có thể vào phòng từ chính yêu cầu đã chấp nhận. Dữ liệu minh họa của hai lớp chỉ được tạo trong chế độ `demo`.
 

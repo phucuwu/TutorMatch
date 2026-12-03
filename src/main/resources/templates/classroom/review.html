@@ -1,7 +1,7 @@
 <div th:fragment="content" class="d-grid gap-3">
     <section class="panel"><h2>Đánh giá sau buổi học</h2>
 
-        <p th:unless="${eligible}">Học viên có thể đăng đánh giá khi gia sư xác nhận lớp đã hoàn thành ít nhất một buổi học.</p>
+        <p th:unless="${eligible}">Học viên có thể đăng đánh giá khi một trong hai bên xác nhận lớp đã hoàn thành ít nhất một buổi học.</p>
         <p th:if="${eligible and tutor and review == null}">Học viên chưa đăng đánh giá.</p>
         <blockquote th:if="${review}"><b th:text="|${review.stars}/5 sao|"></b><p th:text="${review.text}"></p></blockquote>
         <form class="stack" method="post" th:action="@{/classes/{room}/reviews(room=${room.id})}" th:if="${eligible and !tutor}">
