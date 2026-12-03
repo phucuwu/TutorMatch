@@ -356,6 +356,19 @@ class ClassroomFlowTest {
         assertThat(established.average()).isLessThan(newcomer.average());
     }
 
+    @Test
+    void viewportReceiptSkipsOlderMessagesOutsideTheViewport() throws Exception {
+        send(tutor, "messages", "body", "Tin ở cuối màn hình");
+        var thread = messages.findByBookingIdOrderByIdAsc(room.getId());
+        long visible = thread.get(thread.size()-1).getId();
+        mvc.perform(post(path + "/messages/seen").with(student).with(csrf()).param("ids", Long.toString(visible)))
+                .andExpect(status().isNoContent());
+        entityManager.clear();
+        var refreshed = messages.findByBookingIdOrderByIdAsc(room.getId());
+        assertThat(refreshed.get(0).getReadAt()).isNull();
+        assertThat(refreshed.get(refreshed.size()-1).getReadAt()).isNotNull();
+    }
+
     private void send(RequestPostProcessor actor, String action, String... params) throws Exception {
         var request = post(path + "/" + action).with(actor).with(csrf());
         for (int i = 0; i < params.length; i += 2) request.param(params[i], params[i + 1]);

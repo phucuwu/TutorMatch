@@ -177,6 +177,12 @@ public class ClassroomService implements TutorRatings {
                 tutor ? 0 : cards.countByBookingIdAndDueDateLessThanEqual(room, today()));
     }
 
+    public void markSeen(long room, String email, List<Long> ids) {
+        var booking = room(room, email);
+        if (ids.isEmpty() || ids.size() > 100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        messages.markSeen(room, !isTutor(booking, email), ids, now());
+    }
+
     public void readMessages(long room, String email, long through) {
         var booking = room(room, email);
         var lastVisible = find(messages, room, through);

@@ -21,5 +21,12 @@ interface Messages extends ClassroomRepository<ClassMessage> {
             """)
     int markRead(long room, boolean fromTutor, long through, LocalDateTime seenAt);
 
+    @Modifying
+    @Query("""
+            update ClassMessage m set m.readAt = :seenAt where m.booking.id = :room
+            and m.fromTutor = :fromTutor and m.readAt is null and m.id in :ids
+            """)
+    int markSeen(long room, boolean fromTutor, List<Long> ids, LocalDateTime seenAt);
+
     List<ClassMessage> findByBookingIdOrderByIdAsc(long bookingId);
 }

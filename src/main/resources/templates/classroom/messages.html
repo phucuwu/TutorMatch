@@ -3,15 +3,15 @@
     <div th:fragment="thread" data-thread th:attr="data-thread-url=@{/classes/{id}/conversation(id=${room.id})}">
     <p th:if="${messages.empty}">Chưa có tin nhắn trong lớp.</p>
     <div class="conversation">
-        <article class="chat-bubble" th:each="m : ${messages}" th:classappend="${m.fromTutor == tutor} ? 'outgoing'">
+        <article class="chat-bubble" th:attr="data-unseen-id=${m.fromTutor != tutor and m.readAt == null ? m.id : null}" th:each="m : ${messages}" th:classappend="${m.fromTutor == tutor} ? 'outgoing'">
             <strong th:text="${m.fromTutor ? room.tutor.user.fullName : room.student.fullName}"></strong>
             <p th:text="${m.text}"></p><small th:text="${#temporals.format(m.postedAt,'dd/MM/yyyy HH:mm')}"></small>
             <small th:if="${m.fromTutor == tutor}" th:attr="data-awaiting-read=${m.readAt == null ? true : null}" th:text="${m.readAt == null ? ' · Đã gửi' : ' · Đã xem ' + #temporals.format(m.readAt,'HH:mm')}"></small>
         </article>
     </div>
-    <form th:if="${!messages.empty and attention.messages > 0}" method="post" data-mark-read th:action="@{/classes/{id}/messages/read(id=${room.id})}">
+    <form th:if="${!messages.empty and attention.messages > 0}" method="post" data-mark-read th:attr="data-seen-url=@{/classes/{id}/messages/seen(id=${room.id})}" th:action="@{/classes/{id}/messages/read(id=${room.id})}">
         <input type="hidden" name="through" th:value="${messages[messages.size()-1].id}">
-        <button class="btn btn-sm btn-outline-secondary my-2">Đánh dấu đã đọc</button>
+        <button class="btn btn-sm btn-outline-secondary my-2">Đánh dấu tất cả tin đã tải là đã đọc</button>
     </form>
     </div>
     <a hidden data-new-messages th:href="@{/classes/{id}(id=${room.id},tab='messages')}">Có tin nhắn mới · Xem tin nhắn</a>

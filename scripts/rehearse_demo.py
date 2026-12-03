@@ -28,8 +28,13 @@ with sync_playwright() as a:
         p.locator(".room-tabs a").filter(has_text=label).click()
 
     s.get_by_role("link", name="Toán học · 2 thẻ đến hạn").click()
+    question = s.locator(".recall-card h3").inner_text()
     s.get_by_text("Xem đáp án", exact=True).click()
     s.get_by_role("button", name="Đã nhớ").click()
+    recalled = s.locator(".entry").filter(has_text=question)
+    expect(recalled).to_contain_text((today + dt.timedelta(days=2)).strftime("%d/%m/%Y"))
+    expect(recalled).to_contain_text("Sau 2 ngày")
+    expect(s.get_by_text("1 thẻ đến hạn", exact=True)).to_be_visible()
     t.locator(".room-tile").first.click()
     tab(t, "Buổi học")
     day = today + dt.timedelta(days=2)
@@ -59,6 +64,7 @@ with sync_playwright() as a:
     s.get_by_role("button", name="Ghi vào nhật ký").click()
     s.get_by_role("link", name="Xem biểu đồ 7 ngày").click()
     expect(s.get_by_text("100 phút")).to_be_visible()
+    expect(s.locator(".class-stats div").filter(has_text="Mục tiêu đạt được")).to_contain_text("2/2")
     tab(s, "Bài tập")
     s.locator("[name=answer]").fill("Đỉnh (2, −1), trục đối xứng x = 2")
     s.get_by_role("button", name="Lưu bài nộp").click()
@@ -66,6 +72,8 @@ with sync_playwright() as a:
     t.locator(".agenda-item").filter(has_text="Vẽ đồ thị").click()
     t.locator("[name=feedback]").fill("Đúng tọa độ đỉnh")
     t.get_by_role("button", name="Lưu nhận xét").click()
+    s.reload()
+    expect(s.get_by_text("Đúng tọa độ đỉnh", exact=True)).to_be_visible()
     tab(s, "Tin nhắn")
     s.locator("[name=body]").fill("Em nên luyện thêm bài nào?")
     s.get_by_role("button", name="Gửi tin nhắn").click()
@@ -93,6 +101,17 @@ with sync_playwright() as a:
     s.locator(".course").first.get_by_role("button", name="Lưu gia sư").click()
     s.goto(base + "/student/saved")
     expect(s.get_by_text("1 đánh giá", exact=True)).to_be_visible()
+    # Change the same vote to show the difference between raw and weighted ranking.
+    s.goto(base + "/classes")
+    s.locator(".room-tile").filter(has_text="Tiếng Anh").click()
+    tab(s, "Đánh giá")
+    s.locator("[name=stars]").select_option("1")
+    s.get_by_role("button", name="Đăng đánh giá").click()
+    s.goto(base + "/tutors?sort=rating")
+    expect(s.locator(".course").first).to_contain_text("Trần Quốc Bảo")
+    s.locator("#sort").select_option("weighted")
+    s.locator("form").get_by_role("button", name="Tìm gia sư", exact=True).click()
+    expect(s.locator(".course").last).to_contain_text("Trần Quốc Bảo")
     print(
         "Ten-feature two-session browser rehearsal passed; ICS event decoded; elapsed seconds",
         round(time.monotonic() - mark, 1),

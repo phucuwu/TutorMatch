@@ -87,6 +87,12 @@ public class ClassroomController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/{room}/messages/seen")
+    ResponseEntity<Void> markSeen(@PathVariable long room, Principal principal, @RequestParam List<Long> ids) {
+        classroom.markSeen(room, principal.getName(), ids);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/{room}/messages/read")
     String readMessages(@PathVariable long room, Principal principal, @RequestParam long through) {
         classroom.readMessages(room, principal.getName(), through);
