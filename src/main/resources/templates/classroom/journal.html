@@ -13,7 +13,7 @@
         <article class="entry" th:each="entry : ${entries}">
             <b th:text="|${entry.minutes} phút|"></b><small th:text="${#temporals.format(entry.studiedOn,' · dd/MM/yyyy')}"></small>
             <p th:text="${entry.text}"></p>
-        </article>
+        <form th:unless="${tutor}" method="post" data-confirm="Xóa mục nhật ký này?" th:action="@{/classes/{r}/journal/{id}/remove(r=${room.id},id=${entry.id})}"><button class="btn btn-sm btn-outline-secondary">Xóa mục nhật ký</button></form></article>
         <a th:href="@{/classes/{id}(id=${room.id},tab='progress')}">Xem biểu đồ 7 ngày</a>
     </section>
 </div>

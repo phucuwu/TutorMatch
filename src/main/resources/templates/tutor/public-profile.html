@@ -45,8 +45,8 @@
             </section>
             <section class="panel mb-4"><h2 class="h4">Đánh giá từ lớp đã học</h2>
                 <p th:if="${reviews.empty}">Chưa có đánh giá sau buổi học.</p>
-                <p th:unless="${reviews.empty}"><b th:text="|${#numbers.formatDecimal(averageStars,1,1)} / 5|"></b> · <span th:text="|${reviews.size()} đánh giá|"></span></p>
-                <article th:each="review : ${reviews}" class="border-top pt-2"><b th:text="|${review.stars}/5 sao|"></b><p class="text-break" th:text="${review.text}"></p></article>
+                <p th:unless="${reviews.empty}"><b th:text="|${#numbers.formatDecimal(averageStars,1,'POINT',1,'COMMA')} / 5|"></b> · <span th:text="|${reviews.size()} đánh giá|"></span></p>
+                <article th:each="review : ${reviews}" class="border-top pt-2"><b th:text="|${review.stars}/5 sao|"></b><small th:if="${review.editedAt}" th:text="| · Đã sửa ${#temporals.format(review.editedAt,'dd/MM/yyyy')}|"></small><p class="text-break" th:text="${review.text}"></p></article>
             </section>
             <a th:if="${profile.cvFilePath}" class="btn btn-outline-secondary" th:href="@{/tutors/{id}/cv(id=${profile.id})}">Tải CV (PDF)</a>
         </div>

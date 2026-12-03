@@ -24,18 +24,15 @@ Mở http://localhost:8080. Chế độ `demo` dùng H2 trong bộ nhớ. Mỗi 
 
 Vào chế độ `demo`, đăng nhập bằng **Học viên 1** rồi mở **Lịch và lớp học** ở thanh điều hướng. Học viên này có hai lớp mẫu. Chọn lớp Toán THPT với Nguyễn Minh Anh. Dùng một cửa sổ riêng tư để đăng nhập **Gia sư đã duyệt** và giữ cả hai vai trò trên màn hình. Hai tài khoản đều dùng mật khẩu `password123`.
 
-| Chức năng | Thao tác trình diễn | Kết quả quan sát được |
-| --- | --- | --- |
-| Lịch và việc cần làm | Mở **Lịch và lớp học** ở tài khoản học viên. | Lịch 7 ngày tô màu theo lớp và đánh dấu hạn nộp. Dùng mũi tên để đổi tuần. Chọn một buổi hoặc bài cần nộp để đến đúng lớp. |
-| Xếp lịch buổi học | Gia sư vào **Buổi học**, nhập chủ đề, giờ và thời lượng. Thử thêm một buổi trùng giờ. | Buổi mới xuất hiện cho hai bên. Hệ thống báo trùng lịch của gia sư hoặc học viên. |
-| Xuất lịch cá nhân | Nhấn **Tải lịch (.ics)** bên cạnh buổi vừa thêm. | Mở tệp trong ứng dụng lịch để xem đúng chủ đề và giờ học. Giao diện lớp dùng giờ Việt Nam. |
-| Mục tiêu chung | Trong **Mục tiêu**, thêm một mục tiêu rồi nhấn **Đánh dấu đạt**. | Hai bên thấy trạng thái mới và có thể mở lại mục tiêu. |
-| Giao, nộp và nhận xét bài | Học viên nộp bài đồ thị có sẵn. Gia sư mở **Bài chờ nhận xét** từ lịch lớp, ghi nhận xét. | Bài chuyển khỏi hàng đợi của từng người sau khi họ làm xong phần của mình. Học viên đọc được nhận xét. |
-| Trao đổi trong lớp | Gửi một câu hỏi trong **Tin nhắn**. Giữ cửa sổ gia sư ở mục Tiến độ. Số tin chưa đọc xuất hiện khi cửa sổ được chọn hoặc trong 10 giây. Mở Tin nhắn và trả lời. | Cả hai thấy tên người gửi, nội dung và thời điểm gửi. |
-| Nhật ký tự học | Học viên ghi 30 phút luyện vẽ đồ thị trong **Nhật ký**. | Buổi tự học xuất hiện theo ngày cùng nội dung đã luyện. |
-| Biểu đồ tiến độ | Mở **Tiến độ** sau khi ghi nhật ký và đánh dấu mục tiêu. | Tổng tự học của lớp Toán tăng từ 70 lên 100 phút. Biểu đồ 7 ngày, chuỗi ngày tự học và thanh tiến độ mục tiêu cùng cập nhật. |
-| Thẻ ôn cách quãng | Trong **Thẻ ôn tập**, đoán đáp án, mở thẻ rồi chọn **Đã nhớ**. | Thẻ đầu tiên chuyển sang lịch ôn sau 2 ngày. Chọn **Ôn lại ngày mai** với thẻ khó. |
-| Đánh giá sau buổi học | Học viên vào **Đánh giá**, chọn số sao, viết nhận xét rồi mở hồ sơ công khai của gia sư. | Hồ sơ cập nhật điểm trung bình và nhận xét ẩn tên. Lớp Toán đã có buổi hoàn thành. Ở lớp tiếng Anh, học viên có thể tự xác nhận buổi luyện phát âm đã kết thúc để mở đánh giá ngay. Điểm sao cũng xuất hiện khi tìm kiếm và so sánh gia sư đã lưu. |
+| Thời gian | Thao tác và kết quả |
+| --- | --- |
+| 0:00–0:30 | **Học viên** mở **Lịch và lớp học**. Chỉ vào hai màu lớp và hạn bài tập. Nhấn **Toán · 2 thẻ đến hạn**, mở đáp án, chọn **Đã nhớ**. Thẻ đầu chuyển sang ngày ôn sau 2 ngày. |
+| 0:30–1:15 | **Gia sư** vào lớp Toán → **Buổi học**. Nhập “Luyện vẽ parabol”, **19:00 ngày kia**, **60 phút**. Lịch tiếng Anh của học viên trùng giờ. Giữ chủ đề và thời lượng, đổi thành **20:00 ngày kia**, gửi lại. Nhấn **Tải lịch (.ics)** cho buổi mới. Mở tệp trong lịch trên máy trình diễn và đối chiếu 20:00–21:00 giờ Việt Nam, tên môn và hai người tham gia. |
+| 1:15–1:50 | **Học viên** mở **Mục tiêu**, đánh dấu đạt “Tự vẽ parabol khi biết ba điểm”. Vào **Nhật ký**, nhập “Vẽ parabol”, giữ ngày hôm nay, ghi **30 phút**. Nhấn **Xem biểu đồ 7 ngày**. Tổng tăng từ **70 lên 100 phút**, mục tiêu đạt **2/2**. |
+| 1:50–2:35 | **Học viên** mở **Bài tập**, nộp “Đỉnh (2, −1), trục đối xứng x = 2”. **Gia sư** mở **Bài chờ nhận xét** từ lịch chung, nhập “Đúng tọa độ đỉnh”. Bài rời hàng đợi và nhận xét xuất hiện trong lớp. |
+| 2:35–3:15 | **Học viên** nhắn “Em nên luyện thêm bài nào?”. **Gia sư** chọn cửa sổ lớp, mở huy hiệu **Tin nhắn**, trả lời “Em thử y = x² − 6x + 5 nhé”. Khi hai cửa sổ đang hiển thị, cuộc trò chuyện cập nhật mỗi 10 giây; người gửi thấy **Đã xem**. |
+| 3:15–4:10 | **Học viên** vào lớp tiếng Anh → **Buổi học** → **Xác nhận đã học** cho buổi phát âm hôm qua. Mở **Đánh giá**, chọn **5 sao**, nhập “Ví dụ phát âm dễ nhớ”, rồi đăng. Mở hồ sơ gia sư để xem nhận xét ẩn tên. |
+| 4:10–5:00 | Từ **Tìm gia sư**, chọn **Đánh giá cao nhất**, nhấn tìm. Trần Quốc Bảo đứng đầu dù học phí của một số gia sư thấp hơn. Nhấn **Lưu gia sư** rồi mở **Gia sư đã lưu** để xem số sao khi so sánh. |
 
 Với tài khoản mới, gửi và chấp nhận yêu cầu học để mở một lớp trống. Hai bên có thể vào phòng từ chính yêu cầu đã chấp nhận. Dữ liệu minh họa của hai lớp chỉ được tạo trong chế độ `demo`.
 

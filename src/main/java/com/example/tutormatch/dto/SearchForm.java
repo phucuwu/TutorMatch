@@ -8,7 +8,7 @@ import lombok.Data;
 @Data
 public class SearchForm {
     public static final List<String> FILTER_NAMES = List.of(
-            "subjectId", "level", "mode", "minRate", "maxRate", "city");
+            "subjectId", "level", "mode", "minRate", "maxRate", "city", "sort");
 
     public List<String> getFilterNames() {
         return FILTER_NAMES;
@@ -20,4 +20,6 @@ public class SearchForm {
     @PositiveOrZero(message="Học phí phải từ 0 trở lên.") private BigDecimal maxRate;
     private TeachingMode mode;
     private String city;
+    @Pattern(regexp="rate|rating", message="Thứ tự sắp xếp không hợp lệ.")
+    private String sort;
 }

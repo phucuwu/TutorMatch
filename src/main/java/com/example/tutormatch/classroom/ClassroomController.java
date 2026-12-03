@@ -23,6 +23,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ClassroomController {
     private final ClassroomService classroom;
     private final BookingService bookings;
+    private final com.example.tutormatch.service.SubjectCatalog subjects;
     private final Lessons lessons;
     private final Goals goals;
     private final Assignments assignments;
@@ -35,7 +36,7 @@ public class ClassroomController {
     String agenda(Principal principal, HttpServletRequest request, @RequestParam(defaultValue = "0") int week, Model model) {
         String email = principal.getName();
         if (week < -104 || week > 104) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        var start = ClassroomService.today().plusWeeks(week);
+        var start = classroom.today().plusWeeks(week);
         var end = start.plusDays(6);
         var scheduled = lessons.between(email, start.atStartOfDay(), end.plusDays(1).atStartOfDay());
         var due = assignments.dueBetween(email, start, end);
@@ -47,11 +48,15 @@ public class ClassroomController {
         model.addAttribute("week", week);
         boolean tutor = request.isUserInRole("TUTOR");
         var rooms = tutor ? bookings.forTutor(email) : bookings.forStudent(email);
-        model.addAttribute("rooms", rooms.stream().filter(b -> b.getStatus() == BookingStatus.ACCEPTED).toList());
-        model.addAttribute("lessons", lessons.upcoming(email, ClassroomService.now()));
+        var active = rooms.stream().filter(b -> b.getStatus() == BookingStatus.ACCEPTED).toList();
+        var ids = active.stream().map(com.example.tutormatch.entity.BookingRequest::getId).toList();
+        model.addAttribute("rooms", active);
+        model.addAttribute("unread", ids.isEmpty() ? java.util.Map.of() : RoomCount.byRoom(messages.unreadByRoom(ids, !tutor)));
+        model.addAttribute("dueCards", tutor || ids.isEmpty() ? java.util.Map.of() : RoomCount.byRoom(flashcards.dueByRoom(ids, classroom.today())));
+        model.addAttribute("lessons", lessons.upcoming(email, classroom.now()));
         model.addAttribute("work", assignments.awaitingAction(email));
         model.addAttribute("tutor", tutor);
-        model.addAttribute("today", ClassroomService.today());
+        model.addAttribute("today", classroom.today());
         return "classroom/agenda";
     }
 
@@ -62,6 +67,18 @@ public class ClassroomController {
     ResponseEntity<ClassroomService.Attention> attention(@PathVariable long room, Principal principal) {
         return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "private, no-store")
                 .body(classroom.attention(room, principal.getName()));
+    }
+
+    @GetMapping("/{room}/conversation")
+    String conversation(@PathVariable long room, Principal principal, Model model,
+                        jakarta.servlet.http.HttpServletResponse response) {
+        var booking = classroom.room(room, principal.getName());
+        model.addAttribute("room", booking);
+        model.addAttribute("tutor", ClassroomService.isTutor(booking, principal.getName()));
+        model.addAttribute("messages", messages.findByBookingIdOrderByIdAsc(room));
+        model.addAttribute("attention", classroom.attention(room, principal.getName()));
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "private, no-store");
+        return "classroom/messages :: thread";
     }
 
     @PostMapping(value = "/{room}/messages/read", produces = "application/json", headers = "Accept=application/json")
@@ -82,8 +99,8 @@ public class ClassroomController {
         var booking = classroom.room(room, principal.getName());
         model.addAttribute("room", booking);
         model.addAttribute("tutor", ClassroomService.isTutor(booking, principal.getName()));
-        model.addAttribute("today", ClassroomService.today());
-        model.addAttribute("now", ClassroomService.now());
+        model.addAttribute("today", classroom.today());
+        model.addAttribute("now", classroom.now());
         model.addAttribute("tab", tab);
         model.addAttribute("attention", classroom.attention(room, principal.getName()));
         switch (tab) {
@@ -96,7 +113,7 @@ public class ClassroomController {
             case "cards" -> {
                 var cards = flashcards.findByBookingIdOrderByDueDateAscIdAsc(room);
                 model.addAttribute("cards", cards);
-                model.addAttribute("ready", cards.stream().filter(c -> !c.getDueDate().isAfter(ClassroomService.today())).toList());
+                model.addAttribute("ready", cards.stream().filter(c -> !c.getDueDate().isAfter(classroom.today())).toList());
             }
             case "review" -> {
                 model.addAttribute("eligible", lessons.existsByBookingIdAndCompletedTrue(room));
@@ -109,19 +126,28 @@ public class ClassroomController {
 
     @GetMapping("/{room}/lessons/{id}.ics")
     ResponseEntity<String> calendar(@PathVariable long room, @PathVariable long id, Principal principal) {
-        classroom.room(room, principal.getName());
+        var booking = classroom.room(room, principal.getName());
         var lesson = lessons.findByBookingIdAndId(room, id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE, "text/calendar;charset=UTF-8")
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"tutormatch-" + id + ".ics\"")
-                .header(HttpHeaders.CACHE_CONTROL, "private, no-store").body(LessonCalendar.export(lesson));
+                .header(HttpHeaders.CACHE_CONTROL, "private, no-store").body(LessonCalendar.export(lesson, subjects.label(booking.getSubject().getName()),
+                        booking.getTutor().getUser().getFullName(), booking.getStudent().getFullName()));
     }
 
     @PostMapping("/{room}/lessons")
     String schedule(@PathVariable long room, Principal principal, RedirectAttributes flash,
                    @RequestParam String topic, @RequestParam LocalDateTime start, @RequestParam int minutes) {
-        return update(room, "schedule", flash, "Đã thêm buổi học.",
-                () -> classroom.schedule(room, principal.getName(), topic, start, minutes));
+        try {
+            classroom.schedule(room, principal.getName(), topic, start, minutes);
+            flash.addFlashAttribute("success", "Đã thêm buổi học.");
+        } catch (IllegalArgumentException error) {
+            flash.addFlashAttribute("error", error.getMessage());
+            flash.addFlashAttribute("draftTopic", topic);
+            flash.addFlashAttribute("draftStart", start.toString());
+            flash.addFlashAttribute("draftMinutes", minutes);
+        }
+        return "redirect:/classes/" + room + "?tab=schedule";
     }
 
     @PostMapping("/{room}/lessons/{id}/cancel")
@@ -185,6 +211,16 @@ public class ClassroomController {
                    @RequestParam String topic, @RequestParam LocalDate date, @RequestParam int minutes) {
         return update(room, "journal", flash, "Đã ghi thời gian tự học.",
                 () -> classroom.study(room, principal.getName(), topic, date, minutes));
+    }
+
+    @PostMapping("/{room}/cards/{id}/remove")
+    String removeCard(@PathVariable long room, @PathVariable long id, Principal principal, RedirectAttributes flash) {
+        return update(room, "cards", flash, "Đã xóa thẻ.", () -> classroom.removeCard(room, principal.getName(), id));
+    }
+
+    @PostMapping("/{room}/journal/{id}/remove")
+    String removeStudy(@PathVariable long room, @PathVariable long id, Principal principal, RedirectAttributes flash) {
+        return update(room, "journal", flash, "Đã xóa mục nhật ký.", () -> classroom.removeStudy(room, principal.getName(), id));
     }
 
     @PostMapping("/{room}/cards")

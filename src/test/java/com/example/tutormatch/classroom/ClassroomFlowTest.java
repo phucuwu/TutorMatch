@@ -26,6 +26,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 class ClassroomFlowTest {
+    @org.springframework.boot.test.context.TestConfiguration
+    static class TimeConfig {
+        @org.springframework.context.annotation.Bean
+        @org.springframework.context.annotation.Primary
+        java.time.Clock fixedClassTime() {
+            return java.time.Clock.fixed(java.time.Instant.parse("2026-12-04T09:30:15Z"), ClassroomService.VIETNAM);
+        }
+    }
+
     private static final String LEARNER = "student1@tutormatch.vn";
     private static final String TEACHER = "tutor1@tutormatch.vn";
     private final RequestPostProcessor student = user(LEARNER).roles("STUDENT");
@@ -65,7 +74,7 @@ class ClassroomFlowTest {
 
     @Test
     void schedulerRejectsOverlapAndExportsFoldedUtcCalendar() throws Exception {
-        var start = ClassroomService.today().plusDays(6).atTime(18, 30);
+        var start = classroom.today().plusDays(6).atTime(18, 30);
         String title = "Đồ thị, đạo hàm; ".repeat(7);
         send(tutor, "lessons", "topic", title, "start", start.toString(), "minutes", "60");
         var lesson = lessons.findByBookingIdOrderByStartsAt(room.getId()).stream()
@@ -83,7 +92,7 @@ class ClassroomFlowTest {
 
     @Test
     void homeworkMovesBetweenRoleQueuesAndProgressTracksWork() throws Exception {
-        send(tutor, "homework", "title","Đề chứng minh", "due", ClassroomService.today().toString());
+        send(tutor, "homework", "title","Đề chứng minh", "due", classroom.today().toString());
         var task = assignments.findByBookingIdOrderByDueDateAscIdAsc(room.getId()).stream()
                 .filter(a -> a.getText().equals("Đề chứng minh")).findFirst().orElseThrow();
         send(student, "homework/" + task.getId() + "/submit", "answer","Lời giải của em");
@@ -94,7 +103,7 @@ class ClassroomFlowTest {
         send(student, "goals", "title", "Nắm định lý");
         var goal = goals.findByBookingIdOrderById(room.getId()).stream().filter(g -> g.getText().equals("Nắm định lý")).findFirst().orElseThrow();
         send(student, "goals/" + goal.getId(), "achieved","true");
-        send(student, "journal","topic","Ôn tập","date",ClassroomService.today().toString(),"minutes","30");
+        send(student, "journal","topic","Ôn tập","date",classroom.today().toString(),"minutes","30");
         mvc.perform(get(path).with(tutor)).andExpect(content().string(containsString("100 phút")))
                 .andExpect(content().string(containsString("2/3"))).andExpect(content().string(containsString("1/2")));
     }
@@ -108,7 +117,7 @@ class ClassroomFlowTest {
         var card = cards.findByBookingIdOrderByDueDateAscIdAsc(room.getId()).stream()
                 .filter(c -> c.getText().equals("Một cộng một?")).findFirst().orElseThrow();
         send(student, "cards/" + card.getId() + "/rate","recalled","true");
-        assertThat(card.getDueDate()).isEqualTo(ClassroomService.today().plusDays(2));
+        assertThat(card.getDueDate()).isEqualTo(classroom.today().plusDays(2));
         mvc.perform(post(path + "/cards/" + card.getId() + "/rate").with(student).with(csrf()).param("recalled","true"))
                 .andExpect(flash().attributeExists("error"));
         send(student, "reviews","stars","5","comment","Giải thích dễ hiểu.");
@@ -125,7 +134,7 @@ class ClassroomFlowTest {
         mvc.perform(post(path + "/messages").with(outsider).with(csrf()).param("body","x")).andExpect(status().isNotFound());
         mvc.perform(post(path + "/messages").with(tutor).param("body","x")).andExpect(status().isForbidden());
         mvc.perform(post(path + "/homework").with(student).with(csrf()).param("title","x")
-                .param("due", ClassroomService.today().toString())).andExpect(status().isForbidden());
+                .param("due", classroom.today().toString())).andExpect(status().isForbidden());
         var english = bookingService.forTutor("tutor2@tutormatch.vn").get(0);
         var otherLesson = lessons.findByBookingIdOrderByStartsAt(english.getId()).get(0);
         mvc.perform(get(path + "/lessons/" + otherLesson.getId() + ".ics").with(student)).andExpect(status().isNotFound());
@@ -140,7 +149,7 @@ class ClassroomFlowTest {
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
     void concurrentSchedulingAcrossTwoClassesReservesTheStudentsTimeOnce() throws Exception {
         var otherRoom = bookingService.forTutor("tutor2@tutormatch.vn").get(0);
-        var start = ClassroomService.today().plusDays(8).atTime(16, 0);
+        var start = classroom.today().plusDays(8).atTime(16, 0);
         var gate = new java.util.concurrent.CyclicBarrier(2);
         var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
         try {
@@ -214,14 +223,53 @@ class ClassroomFlowTest {
         String rate = "cards/" + card.getId() + "/rate";
         card.setIntervalDays(2);
         send(student, rate, "recalled", "true");
-        assertThat(card.getDueDate()).isEqualTo(ClassroomService.today().plusDays(4));
-        card.setDueDate(ClassroomService.today());
+        assertThat(card.getDueDate()).isEqualTo(classroom.today().plusDays(4));
+        card.setDueDate(classroom.today());
         card.setIntervalDays(16);
         send(student, rate, "recalled", "true");
         assertThat(card.getIntervalDays()).isEqualTo(30);
-        card.setDueDate(ClassroomService.today());
+        card.setDueDate(classroom.today());
         send(student, rate, "recalled", "false");
-        assertThat(card.getDueDate()).isEqualTo(ClassroomService.today().plusDays(1));
+        assertThat(card.getDueDate()).isEqualTo(classroom.today().plusDays(1));
+    }
+
+    @Test
+    void inactiveReviewsDisappearAndReviewOrderIsSelectable() throws Exception {
+        send(student, "reviews", "stars","5","comment","Giảng rõ");
+        mvc.perform(get("/tutors").param("sort","rating")).andExpect(content().string(
+                stringContainsInOrder(room.getTutor().getUser().getFullName(),"Phạm Đức Huy")));
+        room.getStudent().setEnabled(false);
+        mvc.perform(get("/tutors/" + room.getTutor().getId())).andExpect(content().string(not(containsString("Giảng rõ"))));
+        mvc.perform(get("/tutors").param("sort","rating")).andExpect(content().string(not(containsString("1 đánh giá"))));
+    }
+
+    @Test
+    void deadlinesRolesAndRequestErrorsProtectExistingRecords() throws Exception {
+        var lesson = lessons.findByBookingIdOrderByStartsAt(room.getId()).get(0);
+        mvc.perform(post(path + "/lessons/" + lesson.getId() + "/cancel").with(tutor).with(csrf()))
+                .andExpect(flash().attributeExists("error"));
+        mvc.perform(get(path).param("tab","unknown").with(student)).andExpect(status().isNotFound());
+        mvc.perform(post(path + "/messages").with(student).with(csrf())).andExpect(status().isBadRequest());
+        var h = assignments.findByBookingIdOrderByDueDateAscIdAsc(room.getId()).get(0);
+        String action = "homework/" + h.getId();
+        mvc.perform(post(path + "/" + action + "/feedback").with(tutor).with(csrf()).param("feedback","Nhận xét"))
+                .andExpect(flash().attributeExists("error"));
+        send(student, action + "/submit","answer","Lời giải");
+        send(tutor, action + "/feedback","feedback","Đúng");
+        mvc.perform(post(path + "/" + action + "/submit").with(student).with(csrf()).param("answer","Đổi"))
+                .andExpect(flash().attributeExists("error"));
+        assertThat(h.getSubmission()).isEqualTo("Lời giải");
+    }
+
+    @Test
+    void conflictKeepsDraftAndOvernightLessonsShowBothDates() throws Exception {
+        var start = classroom.today().plusDays(2).atTime(19,0);
+        mvc.perform(post(path + "/lessons").with(tutor).with(csrf()).param("topic","Giữ nội dung")
+                .param("start",start.toString()).param("minutes","45")).andExpect(flash().attribute("draftTopic","Giữ nội dung"))
+                .andExpect(flash().attribute("draftStart",start.toString())).andExpect(flash().attribute("draftMinutes",45));
+        send(tutor,"lessons","topic","Buổi khuya","start",start.withHour(23).withMinute(30).toString(),"minutes","60");
+        mvc.perform(get(path).param("tab","schedule").with(student))
+                .andExpect(content().string(containsString("06/12/2026 23:30 – 07/12/2026 00:30")));
     }
 
     private void send(RequestPostProcessor actor, String action, String... params) throws Exception {

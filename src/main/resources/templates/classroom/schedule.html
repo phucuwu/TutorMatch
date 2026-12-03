@@ -1,9 +1,9 @@
 <div th:fragment="content" class="d-grid gap-3">
     <section class="panel" th:if="${tutor}"><h2>Lên lịch học</h2>
         <form class="stack" method="post" th:action="@{/classes/{room}/lessons(room=${room.id})}">
-            <label>Nội dung buổi học<input class="form-control" name="topic" type="text" maxlength="160" required></label>
-            <label>Bắt đầu (giờ Việt Nam, UTC+7)<input class="form-control" name="start" type="datetime-local" th:min="${#temporals.format(now,'yyyy-MM-dd''T''HH:mm')}" required></label>
-            <label>Thời lượng (phút)<input class="form-control" name="minutes" type="number" min="15" max="240" value="60" required></label>
+            <label>Nội dung buổi học<input class="form-control" name="topic" type="text" maxlength="160" th:value="${draftTopic}" required></label>
+            <label>Bắt đầu (giờ Việt Nam, UTC+7)<input class="form-control" name="start" type="datetime-local" th:value="${draftStart}" th:min="${#temporals.format(now.plusMinutes(1),'yyyy-MM-dd''T''HH:mm')}" required></label>
+            <label>Thời lượng (phút)<input class="form-control" name="minutes" type="number" min="15" max="240" th:value="${draftMinutes ?: 60}" required></label>
             <button class="btn btn-primary">Thêm buổi học</button>
         </form>
     </section>
@@ -12,7 +12,7 @@
         <p th:if="${lessons.empty}">Chưa có buổi học. Gia sư có thể thêm lịch cho lớp.</p>
         <article class="entry" th:id="|lesson-${lesson.id}|" th:each="lesson : ${lessons}">
             <h3 th:text="${lesson.text}"></h3>
-            <p th:text="|${#temporals.format(lesson.startsAt,'dd/MM/yyyy HH:mm')} – ${#temporals.format(lesson.endsAt,'HH:mm')} (UTC+7)|"></p>
+            <p th:text="|${#temporals.format(lesson.startsAt,'dd/MM/yyyy HH:mm')} – ${#temporals.format(lesson.endsAt,lesson.startsAt.toLocalDate().equals(lesson.endsAt.toLocalDate()) ? 'HH:mm' : 'dd/MM/yyyy HH:mm')} (UTC+7)|"></p>
             <p th:if="${lesson.completed}" class="status-pill ACCEPTED">Đã hoàn thành</p>
             <div class="d-flex flex-wrap gap-2">
                 <a class="btn btn-outline-primary" th:href="@{/classes/{r}/lessons/{id}.ics(r=${room.id},id=${lesson.id})}"><i class="bi bi-calendar-plus"></i> Tải lịch (.ics)</a>

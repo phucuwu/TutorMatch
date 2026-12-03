@@ -17,6 +17,7 @@ interface Lessons extends ClassroomRepository<Lesson> {
 
     @Query("""
             select count(l) from Lesson l where (l.booking.student.id = :student or l.booking.tutor.id = :tutor)
+            and l.booking.status = com.example.tutormatch.entity.BookingStatus.ACCEPTED
             and l.startsAt < :end and l.endsAt > :start
             """)
     long overlaps(long student, long tutor, LocalDateTime start, LocalDateTime end);

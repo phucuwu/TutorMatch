@@ -10,15 +10,19 @@ final class LessonCalendar {
     private static final DateTimeFormatter UTC = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'")
             .withZone(ZoneOffset.UTC);
 
-    static String export(Lesson lesson) {
-        String title = lesson.getText().replace("\\", "\\\\").replace("\r\n", "\n").replace('\r', '\n')
+    private static String escape(String value) {
+        return value.replace("\\", "\\\\").replace("\r\n", "\n").replace('\r', '\n')
                 .replace("\n", "\\n").replace(",", "\\,").replace(";", "\\;");
+    }
+
+    static String export(Lesson lesson, String subject, String tutor, String student) {
+        String details = subject + "\nGia sư: " + tutor + "\nHọc viên: " + student;
         return String.join("\r\n", "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TutorMatch//Lessons//VI",
                 "BEGIN:VEVENT", "UID:lesson-" + lesson.getId() + "@tutormatch",
                 "DTSTAMP:" + UTC.format(Instant.now()),
                 "DTSTART:" + UTC.format(lesson.getStartsAt().atZone(ClassroomService.VIETNAM)),
                 "DTEND:" + UTC.format(lesson.getEndsAt().atZone(ClassroomService.VIETNAM)),
-                fold("SUMMARY:" + title), "END:VEVENT", "END:VCALENDAR", "");
+                fold("SUMMARY:" + escape(lesson.getText())), fold("DESCRIPTION:" + escape(details)), "END:VEVENT", "END:VCALENDAR", "");
     }
 
     private static String fold(String line) {

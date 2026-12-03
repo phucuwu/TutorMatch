@@ -8,6 +8,12 @@ import org.springframework.data.jpa.repository.Query;
 interface Messages extends ClassroomRepository<ClassMessage> {
     long countByBookingIdAndFromTutorAndReadAtIsNull(long bookingId, boolean fromTutor);
 
+    @Query("""
+            select m.booking.id as roomId, count(m) as total from ClassMessage m
+            where m.booking.id in :rooms and m.fromTutor = :fromTutor and m.readAt is null group by m.booking.id
+            """)
+    List<RoomCount> unreadByRoom(List<Long> rooms, boolean fromTutor);
+
     @Modifying
     @Query("""
             update ClassMessage m set m.readAt = :seenAt where m.booking.id = :room

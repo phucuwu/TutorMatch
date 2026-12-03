@@ -27,6 +27,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional
 public class ClassroomService {
     static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
+    private final Clock clock;
     private final BookingQueries queries;
     private final BookingRequestRepository bookings;
     private final EntityManager entityManager;
@@ -70,8 +71,8 @@ public class ClassroomService {
         return booking;
     }
 
-    static LocalDate today() { return LocalDate.now(VIETNAM); }
-    static LocalDateTime now() { return LocalDateTime.now(VIETNAM); }
+    LocalDate today() { return LocalDate.now(clock); }
+    LocalDateTime now() { return LocalDateTime.now(clock); }
 
     private static ResponseStatusException missing() {
         return new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy lớp học hoặc nội dung này.");
@@ -100,7 +101,8 @@ public class ClassroomService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void schedule(long room, String email, String topic, LocalDateTime start, int minutes) {
         var booking = editAs(room, email, true);
-        require(start.isAfter(now()) && start.isBefore(now().plusYears(2)), "Chọn giờ bắt đầu trong hai năm tới.");
+        require(start.isAfter(now()), "Giờ bắt đầu phải ở tương lai.");
+        require(start.isBefore(now().plusYears(2)), "Chọn giờ bắt đầu trong hai năm tới.");
         require(minutes >= 15 && minutes <= 240, "Buổi học cần kéo dài từ 15 đến 240 phút.");
         var end = start.plusMinutes(minutes);
         // Separate bookings can share either participant. Lock both calendars in a stable order.
@@ -193,6 +195,16 @@ public class ClassroomService {
         studyEntries.save(entry);
     }
 
+    public void removeCard(long room, String email, long id) {
+        edit(room, email);
+        cards.delete(find(cards, room, id));
+    }
+
+    public void removeStudy(long room, String email, long id) {
+        editAs(room, email, false);
+        studyEntries.delete(find(studyEntries, room, id));
+    }
+
     public void addCard(long room, String email, String question, String answer) {
         var card = item(new Flashcard(), edit(room, email), question, 300);
         card.setAnswer(text(answer, 1000));
@@ -214,6 +226,7 @@ public class ClassroomService {
         require(lessons.existsByBookingIdAndCompletedTrue(room), "Cần hoàn thành một buổi học trước khi đánh giá.");
         require(stars >= 1 && stars <= 5, "Chọn từ 1 đến 5 sao.");
         var review = item(reviews.findByBookingId(room).orElseGet(TutorReview::new), booking, comment, 500);
+        if (review.getId() != null) review.setEditedAt(now());
         review.setStars(stars);
         reviews.save(review);
     }

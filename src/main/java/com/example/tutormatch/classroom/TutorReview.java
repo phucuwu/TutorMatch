@@ -10,4 +10,5 @@ import lombok.Setter;
 @Setter
 public class TutorReview extends ClassroomItem {
     private int stars;
+    private java.time.LocalDateTime editedAt;
 }

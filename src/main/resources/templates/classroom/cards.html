@@ -21,6 +21,6 @@
     </section>
     <section class="panel" th:unless="${cards.empty}"><h2>Lịch ôn thẻ</h2>
 
-        <div th:each="c : ${cards}" class="entry"><strong th:text="${c.text}"></strong><small class="d-block" th:text="|Ôn ngày ${#temporals.format(c.dueDate,'dd/MM/yyyy')}|"></small></div>
+        <div th:each="c : ${cards}" class="entry"><strong th:text="${c.text}"></strong><small th:if="${c.intervalDays > 0}" th:text="| · Sau ${c.intervalDays} ngày|"></small><small class="d-block" th:text="|Ôn ngày ${#temporals.format(c.dueDate,'dd/MM/yyyy')}|"></small><form method="post" data-confirm="Xóa thẻ này?" th:action="@{/classes/{r}/cards/{id}/remove(r=${room.id},id=${c.id})}"><button class="btn btn-sm btn-outline-secondary">Xóa thẻ</button></form></div>
     </section>
 </div>

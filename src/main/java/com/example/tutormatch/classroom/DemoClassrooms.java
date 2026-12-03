@@ -28,7 +28,7 @@ public class DemoClassrooms {
         var student = users.findByEmail("student1@tutormatch.vn").orElseThrow();
         var math = room(student, "tutor1@tutormatch.vn", "Math");
         var english = room(student, "tutor2@tutormatch.vn", "English");
-        LocalDate today = ClassroomService.today();
+        LocalDate today = classroom.today();
         lesson(math, "Đọc đồ thị hàm số", today.minusDays(2), true);
         lesson(math, "Tìm đỉnh của parabol", today.plusDays(1), false);
         lesson(english, "Luyện phát âm động từ quá khứ", today.minusDays(1), false);
