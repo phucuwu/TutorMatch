@@ -225,8 +225,13 @@ public class ClassroomService {
         var booking = editAs(room, email, false);
         require(lessons.existsByBookingIdAndCompletedTrue(room), "Cần hoàn thành một buổi học trước khi đánh giá.");
         require(stars >= 1 && stars <= 5, "Chọn từ 1 đến 5 sao.");
-        var review = item(reviews.findByBookingId(room).orElseGet(TutorReview::new), booking, comment, 500);
-        if (review.getId() != null) review.setEditedAt(now());
+        String note = text(comment, 500);
+        var review = reviews.findByBookingId(room).orElseGet(TutorReview::new);
+        if (review.getId() != null && (review.getStars() != stars || !note.equals(review.getText()))) {
+            review.setEditedAt(now());
+        }
+        review.setBooking(booking);
+        review.setText(note);
         review.setStars(stars);
         reviews.save(review);
     }

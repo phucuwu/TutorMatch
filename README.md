@@ -26,7 +26,7 @@ Vào chế độ `demo`, đăng nhập bằng **Học viên 1** rồi mở **L�
 
 | Thời gian | Thao tác và kết quả |
 | --- | --- |
-| 0:00–0:30 | **Học viên** mở **Lịch và lớp học**. Chỉ vào hai màu lớp và hạn bài tập. Nhấn **Toán · 2 thẻ đến hạn**, mở đáp án, chọn **Đã nhớ**. Thẻ đầu chuyển sang ngày ôn sau 2 ngày. |
+| 0:00–0:30 | **Học viên** mở **Lịch và lớp học**. Chỉ vào hai màu lớp và hạn bài tập. Nhấn **Toán học · 2 thẻ đến hạn**, mở đáp án, chọn **Đã nhớ**. Thẻ đầu chuyển sang ngày ôn sau 2 ngày. |
 | 0:30–1:15 | **Gia sư** vào lớp Toán → **Buổi học**. Nhập “Luyện vẽ parabol”, **19:00 ngày kia**, **60 phút**. Lịch tiếng Anh của học viên trùng giờ. Giữ chủ đề và thời lượng, đổi thành **20:00 ngày kia**, gửi lại. Nhấn **Tải lịch (.ics)** cho buổi mới. Mở tệp trong lịch trên máy trình diễn và đối chiếu 20:00–21:00 giờ Việt Nam, tên môn và hai người tham gia. |
 | 1:15–1:50 | **Học viên** mở **Mục tiêu**, đánh dấu đạt “Tự vẽ parabol khi biết ba điểm”. Vào **Nhật ký**, nhập “Vẽ parabol”, giữ ngày hôm nay, ghi **30 phút**. Nhấn **Xem biểu đồ 7 ngày**. Tổng tăng từ **70 lên 100 phút**, mục tiêu đạt **2/2**. |
 | 1:50–2:35 | **Học viên** mở **Bài tập**, nộp “Đỉnh (2, −1), trục đối xứng x = 2”. **Gia sư** mở **Bài chờ nhận xét** từ lịch chung, nhập “Đúng tọa độ đỉnh”. Bài rời hàng đợi và nhận xét xuất hiện trong lớp. |
@@ -35,6 +35,16 @@ Vào chế độ `demo`, đăng nhập bằng **Học viên 1** rồi mở **L�
 | 4:10–5:00 | Từ **Tìm gia sư**, chọn **Đánh giá cao nhất**, nhấn tìm. Trần Quốc Bảo đứng đầu dù học phí của một số gia sư thấp hơn. Nhấn **Lưu gia sư** rồi mở **Gia sư đã lưu** để xem số sao khi so sánh. |
 
 Với tài khoản mới, gửi và chấp nhận yêu cầu học để mở một lớp trống. Hai bên có thể vào phòng từ chính yêu cầu đã chấp nhận. Dữ liệu minh họa của hai lớp chỉ được tạo trong chế độ `demo`.
+
+### Chạy lại kịch bản bằng trình duyệt
+
+Kịch bản tự động thao tác trên hai phiên Chromium độc lập và đọc tệp lịch tải xuống bằng thư viện iCalendar. Khởi động một phiên demo mới trước mỗi lần chạy để khôi phục lịch, thẻ và bài tập mẫu. Cần Python 3 cùng các gói sau.
+
+```sh
+python -m pip install playwright icalendar
+python -m playwright install chromium
+python scripts/rehearse_demo.py http://localhost:8080
+```
 
 ## Chạy với MySQL
 

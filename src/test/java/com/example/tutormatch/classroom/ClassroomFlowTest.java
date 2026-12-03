@@ -85,6 +85,8 @@ class ClassroomFlowTest {
         var result = mvc.perform(get(path + "/lessons/" + lesson.getId() + ".ics").with(student))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("T113000Z")))
                 .andExpect(content().string(containsString("\\,"))).andReturn().getResponse().getContentAsString();
+        String unfolded = result.replace("\r\n ", "");
+        assertThat(unfolded).contains("DESCRIPTION:Toán học", room.getTutor().getUser().getFullName(), room.getStudent().getFullName());
         for (String line : result.split("\r\n")) assertThat(line.getBytes(java.nio.charset.StandardCharsets.UTF_8).length).isLessThanOrEqualTo(75);
         send(tutor, "lessons/" + lesson.getId() + "/cancel");
         assertThat(lessons.findById(lesson.getId())).isEmpty();
@@ -270,6 +272,48 @@ class ClassroomFlowTest {
         send(tutor,"lessons","topic","Buổi khuya","start",start.withHour(23).withMinute(30).toString(),"minutes","60");
         mvc.perform(get(path).param("tab","schedule").with(student))
                 .andExpect(content().string(containsString("06/12/2026 23:30 – 07/12/2026 00:30")));
+    }
+
+    @Autowired StudyEntries studyEntries;
+    @Autowired jakarta.persistence.EntityManager entityManager;
+
+    @Test
+    void conversationReceiptAndAgendaCountsAreVisibleToTheCorrectParticipant() throws Exception {
+        mvc.perform(get("/classes").with(student))
+                .andExpect(content().string(containsString("Toán học · 1 tin chưa đọc")))
+                .andExpect(content().string(containsString("Toán học · 2 thẻ đến hạn")));
+        mvc.perform(get(path + "/conversation").with(outsider)).andExpect(status().isNotFound());
+        mvc.perform(get(path + "/conversation").with(tutor)).andExpect(content().string(containsString("Đã gửi")));
+        long last = messages.findByBookingIdOrderByIdAsc(room.getId()).get(0).getId();
+        mvc.perform(post(path + "/messages/read").with(student).with(csrf()).param("through",Long.toString(last))
+                .accept("application/json")).andExpect(status().isNoContent());
+        entityManager.clear();
+        mvc.perform(get(path + "/conversation").with(tutor)).andExpect(content().string(containsString("Đã xem 16:30")));
+        mvc.perform(get("/classes").with(student)).andExpect(content().string(not(containsString("tin chưa đọc"))));
+    }
+
+    @Test
+    void inactiveClassReleasesTimeAndEditsAreLabelled() throws Exception {
+        var english = bookingService.forTutor("tutor2@tutormatch.vn").get(0);
+        english.setStatus(BookingStatus.CANCELLED);
+        bookings.saveAndFlush(english);
+        send(tutor,"lessons","topic","Ôn tập","start",classroom.today().plusDays(2).atTime(19,0).toString(),"minutes","60");
+        send(student,"reviews","stars","5","comment","Dễ hiểu");
+        send(student,"reviews","stars","5","comment","Dễ hiểu");
+        assertThat(reviews.findByBookingId(room.getId()).orElseThrow().getEditedAt()).isNull();
+        send(student,"reviews","stars","4","comment","Ví dụ dễ hiểu");
+        mvc.perform(get("/tutors/" + room.getTutor().getId())).andExpect(content().string(containsString("Đã sửa 04/12/2026")));
+    }
+
+    @Test
+    void removingJournalAndFlashcardUpdatesChartAndQueue() throws Exception {
+        var entry = studyEntries.findByBookingIdOrderByStudiedOnDescIdDesc(room.getId()).get(0);
+        var card = cards.findByBookingIdOrderByDueDateAscIdAsc(room.getId()).get(0);
+        mvc.perform(post(path + "/journal/" + entry.getId() + "/remove").with(tutor).with(csrf())).andExpect(status().isForbidden());
+        send(student,"journal/" + entry.getId() + "/remove");
+        send(student,"cards/" + card.getId() + "/remove");
+        mvc.perform(get(path).with(student)).andExpect(content().string(containsString("25 phút")));
+        mvc.perform(get("/classes").with(student)).andExpect(content().string(containsString("1 thẻ đến hạn")));
     }
 
     private void send(RequestPostProcessor actor, String action, String... params) throws Exception {

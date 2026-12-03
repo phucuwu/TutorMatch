@@ -22,8 +22,8 @@
             </a>
         </div>
         <div class="d-flex gap-2 flex-wrap mt-2" th:each="room : ${rooms}" th:with="id=${room.id},subject=${@subjectCatalog.label(room.subject.name)}">
-            <a class="btn btn-outline-primary btn-sm" th:if="${unread.containsKey(id)}" th:href="@{/classes/{id}(id=${id},tab='messages')}" th:text="|${subject} · ${unread[id]} tin chưa đọc|"></a>
-            <a class="btn btn-outline-primary btn-sm" th:if="${dueCards.containsKey(id)}" th:href="@{/classes/{id}(id=${id},tab='cards')}" th:text="|${subject} · ${dueCards[id]} thẻ đến hạn|"></a>
+            <a class="btn btn-outline-primary btn-sm" th:if="${unread.containsKey(id)}" th:href="@{/classes/{id}(id=${id},tab='messages')}" th:text="|${subject} · ${unread.get(id)} tin chưa đọc|"></a>
+            <a class="btn btn-outline-primary btn-sm" th:if="${dueCards.containsKey(id)}" th:href="@{/classes/{id}(id=${id},tab='cards')}" th:text="|${subject} · ${dueCards.get(id)} thẻ đến hạn|"></a>
         </div>
         <p th:if="${rooms.empty}">Lớp học mở khi gia sư chấp nhận yêu cầu học.</p>
         <a th:if="${rooms.empty}" th:href="${tutor} ? @{/tutor/dashboard} : @{/student/search}" th:text="${tutor ? 'Xem yêu cầu học' : 'Tìm gia sư'}"></a>
