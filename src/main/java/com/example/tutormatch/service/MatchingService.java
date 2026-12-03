@@ -1,7 +1,7 @@
 package com.example.tutormatch.service;
 
-import com.example.tutormatch.classroom.ClassroomService;
-import com.example.tutormatch.classroom.ClassroomService.Rating;
+import com.example.tutormatch.classroom.TutorRatings;
+import com.example.tutormatch.classroom.TutorRatings.Rating;
 import com.example.tutormatch.dto.SearchForm;
 import com.example.tutormatch.entity.*;
 import com.example.tutormatch.repository.MatchRepository;
@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class MatchingService {
     private final MatchRepository matches;
 
-    private final ClassroomService classroom;
+    private final TutorRatings tutorRatings;
     private static final Rating UNRATED = new Rating(0, 0);
 
     public record SearchResults(Map<TutorProfile,List<TutorSubject>> tutors, Map<Long,Rating> ratings) {}
@@ -26,7 +26,7 @@ public class MatchingService {
         List<TutorProfile> profiles = matches.search(form.getSubjectId(), form.getLevel(),
                 form.getMinRate(), form.getMaxRate(), form.getMode(),
                 city == null || city.isBlank() ? null : city.strip());
-        var ratings = classroom.ratings(profiles);
+        var ratings = tutorRatings.ratings(profiles);
         boolean weighted = "weighted".equals(form.getSort());
         if (weighted || "rating".equals(form.getSort())) {
             profiles = new ArrayList<>(profiles);

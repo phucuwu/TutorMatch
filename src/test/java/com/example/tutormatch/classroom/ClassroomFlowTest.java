@@ -350,8 +350,8 @@ class ClassroomFlowTest {
 
     @Test
     void weightedOrderingDistinguishesAnEstablishedRatingFromOneVote() {
-        var established = new ClassroomService.Rating(4.9, 30);
-        var newcomer = new ClassroomService.Rating(5.0, 1);
+        var established = new TutorRatings.Rating(4.9, 30);
+        var newcomer = new TutorRatings.Rating(5.0, 1);
         assertThat(established.weightedScore()).isGreaterThan(newcomer.weightedScore());
         assertThat(established.average()).isLessThan(newcomer.average());
     }

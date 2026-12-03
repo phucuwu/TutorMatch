@@ -25,7 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class ClassroomService {
+public class ClassroomService implements TutorRatings {
     static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
     private final Clock clock;
     private final BookingQueries queries;
@@ -281,10 +281,7 @@ public class ClassroomService {
         return length;
     }
 
-    public record Rating(double average, long votes) {
-        // Two neutral three-star votes temper the effect of a very small sample.
-        public double weightedScore() { return (average * votes + 6.0) / (votes + 2.0); }
-    }
+
 
     @Transactional(readOnly = true)
     public List<TutorReview> publicReviews(long tutorId) {
