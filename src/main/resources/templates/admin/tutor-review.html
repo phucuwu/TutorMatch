@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hồ sơ gia sư | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: dashboard('Hồ sơ gia sư', '/admin/tutors')}"></nav>
+<main class="container py-4">
+    <a th:href="@{/admin/tutors}">Quay lại danh sách hồ sơ</a>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+        <h1 class="mb-0" th:text="${tutor.user.fullName}"></h1>
+        <span th:replace="~{fragments/layout :: status(${tutor.approvalStatus}, 'approval')}"></span>
+    </div>
+    <p class="text-body-secondary mb-4" th:text="${tutor.user.email}"></p>
+    <dl class="panel row mx-0">
+        <th:block th:if="${tutor.education}">
+            <dt class="col-sm-3">Học vấn</dt>
+            <dd class="col-sm-9 text-break" th:text="${tutor.education}"></dd>
+        </th:block>
+        <th:block th:if="${tutor.experience}">
+            <dt class="col-sm-3">Kinh nghiệm</dt>
+            <dd class="col-sm-9 text-break" th:text="${tutor.experience}"></dd>
+        </th:block>
+        <th:block th:if="${tutor.yearsExperience != null}">
+            <dt class="col-sm-3">Số năm kinh nghiệm</dt>
+            <dd class="col-sm-9" th:text="${tutor.yearsExperience}"></dd>
+        </th:block>
+        <th:block th:if="${tutor.bio}">
+            <dt class="col-sm-3">Giới thiệu</dt>
+            <dd class="col-sm-9 text-break" th:text="${tutor.bio}"></dd>
+        </th:block>
+        <th:block th:if="${tutor.city}">
+            <dt class="col-sm-3">Thành phố</dt>
+            <dd class="col-sm-9" th:text="${tutor.city}"></dd>
+        </th:block>
+        <th:block th:if="${tutor.hourlyRate != null}">
+            <dt class="col-sm-3">Học phí</dt>
+            <dd class="col-sm-9" th:text="|${#numbers.formatDecimal(tutor.hourlyRate, 1, 'POINT', 0, 'COMMA')} đ/giờ|"></dd>
+        </th:block>
+        <th:block th:if="${tutor.teachingMode != null}">
+            <dt class="col-sm-3">Hình thức dạy</dt>
+            <dd class="col-sm-9" th:text="${tutor.teachingMode.name() == 'IN_PERSON' ? 'Tại nhà' : (tutor.teachingMode.name() == 'BOTH' ? 'Trực tuyến &amp; tại nhà' : 'Trực tuyến')}"></dd>
+        </th:block>
+        <th:block th:unless="${#lists.isEmpty(subjects)}">
+            <dt class="col-sm-3">Môn dạy</dt>
+            <dd class="col-sm-9">
+                <ul class="mb-0">
+                    <li th:each="offering : ${subjects}"
+                        ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></li>
+                </ul>
+            </dd>
+        </th:block>
+        <th:block th:if="${tutor.reviewedAt}">
+            <dt class="col-sm-3">Ngày xét duyệt</dt>
+            <dd class="col-sm-9" th:text="${#temporals.format(tutor.reviewedAt, 'dd/MM/yyyy')}"></dd>
+        </th:block>
+        <th:block th:if="${tutor.rejectionReason}">
+            <dt class="col-sm-3">Lý do từ chối</dt>
+            <dd class="col-sm-9 text-break" th:text="${tutor.rejectionReason}"></dd>
+        </th:block>
+        <dt class="col-sm-3">CV</dt>
+        <dd class="col-sm-9">
+            <object th:if="${tutor.cvFilePath}" class="cv-preview" type="application/pdf" th:data="@{/tutors/{id}/cv(id=${tutor.id})}">Sử dụng liên kết tải CV bên dưới.</object><a th:if="${!#strings.isEmpty(tutor.cvFilePath)}"
+               th:href="@{/tutors/{id}/cv(id=${tutor.id})}">Xem CV (PDF)</a>
+            <span th:if="${#strings.isEmpty(tutor.cvFilePath)}" class="text-body-secondary">Chưa tải CV lên.</span>
+        </dd>
+    </dl>
+    <div th:if="${tutor.approvalStatus.name() == 'PENDING'}" class="border-top mt-4 pt-4">
+        <form th:action="@{/admin/tutors/{id}/approve(id=${tutor.id})}" method="post" class="mb-4">
+            <button class="btn btn-success" type="submit">Duyệt hồ sơ</button>
+        </form>
+        <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#reject">Từ chối hồ sơ</button><div class="modal fade" id="reject" tabindex="-1" aria-label="Từ chối hồ sơ"><div class="modal-dialog"><div class="modal-content p-4"><button class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button><form data-confirm="Từ chối hồ sơ với lý do đã nhập?" th:action="@{/admin/tutors/{id}/reject(id=${tutor.id})}" method="post">
+            <label for="reason" class="form-label">Lý do từ chối</label>
+            <textarea id="reason" name="reason" class="form-control mb-2" required maxlength="2000" rows="3"></textarea>
+            <button class="btn btn-outline-danger" type="submit">Từ chối hồ sơ</button>
+        </form></div></div></div>
+    </div>
+</main>
+</body>
+</html>

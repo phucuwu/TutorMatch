@@ -1,0 +1,60 @@
+if (document.querySelector("#offering-rows")) {
+    const rows = document.querySelector("#offering-rows");
+    const add = document.querySelector("#add-offering");
+    const prototypeRow = rows.firstElementChild.cloneNode(true);
+
+    function renumberRows() {
+        Array.from(rows.children).forEach((row, index) => {
+            row.querySelectorAll("select").forEach((select) => {
+                select.name = `offerings[${index}].${select.dataset.field}`;
+                select.id = `offering-${index}-${select.dataset.field}`;
+            });
+        });
+    }
+
+    add.hidden = false;
+    rows.querySelectorAll("[data-remove-offering]").forEach((button) => {
+        button.hidden = false;
+    });
+
+    add.addEventListener("click", () => {
+        const row = prototypeRow.cloneNode(true);
+        row.querySelectorAll("select").forEach((select) => {
+            select.value = "";
+        });
+        row.querySelector("[data-remove-offering]").hidden = false;
+        rows.append(row);
+        renumberRows();
+        row.querySelector("select").focus();
+    });
+
+    rows.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-remove-offering]");
+        if (button) {
+            const row = button.closest("[data-offering-row]");
+            const neighbor = row.nextElementSibling || row.previousElementSibling;
+            row.remove();
+            renumberRows();
+            (neighbor?.querySelector("select") || add).focus();
+        }
+    });
+}
+
+document.querySelectorAll("form[data-confirm]").forEach(form => {
+    form.addEventListener("submit", event => {
+        if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+    });
+});
+
+document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(element => {
+    if (window.bootstrap) new bootstrap.Tooltip(element);
+});
+
+const cv = document.querySelector("#cv");
+cv?.addEventListener("change", () => {
+    document.querySelector("#cv-name").textContent = cv.files[0]?.name || "";
+});
+
+document.querySelectorAll(".flash-area .toast").forEach(element => {
+    if (window.bootstrap) bootstrap.Toast.getOrCreateInstance(element, {delay: 8000}).show();
+});

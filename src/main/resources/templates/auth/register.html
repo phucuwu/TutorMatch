@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng ký | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: nav}"></div>
+<main class="container py-5">
+    <div class="auth"><aside class="auth-art"><div class="auth-illustration" aria-hidden="true"><i class="bi bi-pencil"></i><i class="bi bi-mortarboard"></i><i class="bi bi-book"></i></div><h2>Mỗi buổi học, một bước tiến.</h2></aside><section class="card card-body">
+        <h1>Đăng ký</h1>
+        <form th:action="@{/register}" th:object="${form}" method="post">
+            <div>
+                <fieldset><legend class="h6">Loại tài khoản</legend><div class="role-cards"><label><input type="radio" th:field="*{role}" value="STUDENT" required> Học sinh</label><label><input type="radio" th:field="*{role}" value="TUTOR" required> Gia sư</label></div></fieldset>
+                <p class="text-danger" th:errors="*{role}" role="alert"></p>
+            </div>
+            <div>
+                <label class="form-label mt-2" for="fullName">Họ và tên</label>
+                <input class="form-control" id="fullName" th:field="*{fullName}" autocomplete="name" maxlength="120" required>
+                <p class="text-danger" th:errors="*{fullName}" role="alert"></p>
+            </div>
+            <div>
+                <label class="form-label mt-2" for="email">Email</label>
+                <input class="form-control" id="email" th:field="*{email}" type="email" autocomplete="email" maxlength="254" required>
+                <p class="text-danger" th:errors="*{email}" role="alert"></p>
+            </div>
+            <div>
+                <label class="form-label mt-2" for="password">Mật khẩu</label>
+                <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+                <p class="text-danger" th:errors="*{password}" role="alert"></p>
+            </div>
+            <button class="btn btn-primary my-3" type="submit">Tạo tài khoản</button>
+        </form>
+        <p>Đã có tài khoản? <a th:href="@{/login}">Đăng nhập</a>.</p>
+    </section></div>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

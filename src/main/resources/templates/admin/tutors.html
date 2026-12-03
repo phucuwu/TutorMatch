@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Duyệt hồ sơ gia sư | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: dashboard('Duyệt hồ sơ gia sư', '/admin/tutors')}"></nav>
+<main class="container py-4">
+    <h1 class="mb-4">Duyệt hồ sơ gia sư</h1>
+    <div th:replace="~{admin/fragments :: alerts}"></div>
+    <form th:action="@{/admin/tutors}" method="get" class="panel row mx-0 gy-2 gx-3 align-items-end mb-4">
+        <div class="col-auto">
+            <label for="status" class="form-label">Trạng thái hồ sơ</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">Tất cả</option>
+                <option th:each="status : ${statuses}" th:value="${status}" th:selected="${status == selectedStatus}"
+                        th:text="#{${'tutor.approval.' + status.name()}}"></option>
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-primary">Lọc</button></div>
+    </form>
+    <p th:if="${#lists.isEmpty(tutors)}" class="text-body-secondary">Không có hồ sơ phù hợp.</p>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(tutors)}"><table class="table table-hover align-middle"><thead><tr><th>Gia sư</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody><tr th:each="tutor : ${tutors}">
+        <td><h2 class="h5 mb-1" th:text="${tutor.user.fullName}"></h2>
+                    <p class="text-body-secondary" th:text="${tutor.user.email}"></p>
+                </td><td><span th:replace="~{fragments/layout :: status(${tutor.approvalStatus}, 'approval')}"></span></td><td>
+            <a th:href="@{/admin/tutors/{id}(id=${tutor.id})}" class="btn btn-primary btn-sm" data-bs-toggle="tooltip" title="Xem hồ sơ"><i class="bi bi-eye"></i><span class="visually-hidden">Xem hồ sơ</span></a>
+            <a th:if="${!#strings.isEmpty(tutor.cvFilePath)}" th:href="@{/tutors/{id}/cv(id=${tutor.id})}"
+               class="btn btn-outline-primary btn-sm" data-bs-toggle="tooltip" title="Xem CV (PDF)"><i class="bi bi-file-earmark-pdf"></i><span class="visually-hidden">Xem CV (PDF)</span></a>
+        </td></tr></tbody></table></div>
+</main>
+</body>
+</html>

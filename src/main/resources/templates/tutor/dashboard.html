@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bảng gia sư | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: dashboard('Bảng gia sư', '/tutor/dashboard')}"></nav>
+<main class="container py-5">
+    <h1>Bảng gia sư</h1><div class="tutor-stats"><div class="panel"><i class="tile-icon bi bi-clock"></i><h2 class="h6 mt-2">Chờ phản hồi</h2><strong th:text="${bookings.?[status.name() == 'PENDING'].size()}"></strong></div><div class="panel"><i class="tile-icon bi bi-check2"></i><h2 class="h6 mt-2">Đã chấp nhận</h2><strong th:text="${bookings.?[status.name() == 'ACCEPTED'].size()}"></strong></div><div class="panel"><i class="tile-icon bi bi-person-vcard"></i><h2 class="h6 mt-2">Trạng thái hồ sơ</h2><span th:if="${profile}"><span th:replace="~{fragments/layout :: status(${profile.approvalStatus}, 'approval')}"></span></span><span th:unless="${profile}">Chưa tạo</span></div></div>
+    <div class="flash-area" th:if="${success}"><div class="toast show alert alert-success" role="alert"><div class="d-flex gap-3"><span th:text="${success}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
+    <div class="flash-area" th:if="${error}"><div class="toast show alert alert-danger" role="alert"><div class="d-flex gap-3"><span th:text="${error}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
+
+    <section class="card card-body my-4">
+        <h2 class="h4">Mức độ hoàn thiện hồ sơ</h2><div th:with="pct=${profile == null ? 0 : 50 + (#strings.isEmpty(profile.education) ? 0 : 25) + (#strings.isEmpty(profile.experience) ? 0 : 25)}"><span th:text="|${pct}%|"></span><progress class="w-100" max="100" th:value="${pct}"></progress></div>
+        <p th:if="${profile == null}">Tạo hồ sơ để quản trị viên duyệt và hiển thị cho học viên.</p>
+        <th:block th:if="${profile != null}">
+            <span th:replace="~{fragments/layout :: status(${profile.approvalStatus}, 'approval')}"></span>
+            <p class="text-break" th:if="${profile.approvalStatus.name() == 'REJECTED' and profile.rejectionReason}"
+               th:text="|Lý do từ chối · ${profile.rejectionReason}|"></p>
+        </th:block>
+        <div>
+            <a class="btn btn-primary" th:href="@{/tutor/profile}" th:text="${profile == null ? 'Tạo hồ sơ' : 'Chỉnh sửa hồ sơ'}"></a>
+            <a th:if="${profile != null and profile.approvalStatus.name() == 'APPROVED'}" class="btn btn-outline-secondary"
+               th:href="@{/tutors/{id}(id=${profile.id})}">Xem hồ sơ công khai</a>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="h4">Yêu cầu học</h2>
+        <p th:if="${bookings.empty}">Bạn chưa nhận được yêu cầu học nào.</p>
+        <div class="table-responsive" th:unless="${bookings.empty}"><table class="table table-hover"><thead><tr><th>Học viên</th><th>Yêu cầu học</th><th>Phản hồi</th></tr></thead><tbody><tr th:each="booking : ${bookings}"><td>
+            <h3 class="h5" th:text="${booking.student.fullName}"></h3>
+            </td><td><div th:replace="~{tutor/booking-details :: details(${booking})}"></div>
+            </td><td><p th:if="${booking.status.name() == 'ACCEPTED'}">
+                <b>Email học viên</b> <a th:href="|mailto:${booking.student.email}|" th:text="${booking.student.email}"></a>
+            </p>
+            <div class="d-flex flex-wrap gap-2" th:if="${booking.status.name() == 'PENDING'}">
+                <form method="post" th:action="@{/tutor/requests/{id}/accept(id=${booking.id})}">
+                    <button class="btn btn-primary">Chấp nhận</button>
+                </form>
+                <form method="post" th:action="@{/tutor/requests/{id}/decline(id=${booking.id})}">
+                    <button class="btn btn-outline-danger">Từ chối</button>
+                </form>
+            </div>
+        </td></tr></tbody></table></div>
+    </section>
+</main>
+</body>
+</html>

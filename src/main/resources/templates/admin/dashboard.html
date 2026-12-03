@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tổng quan quản trị | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: dashboard('Tổng quan quản trị', '/admin')}"></nav>
+<main class="container py-4">
+    <h1 class="mb-4">Tổng quan quản trị</h1>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+        <div class="col">
+            <a class="card h-100 text-decoration-none" th:href="@{/admin/users(role='STUDENT')}">
+                <div class="card-body"><i class="tile-icon bi bi-person"></i>
+                    <h2 class="h6">Học viên</h2>
+                    <div class="fs-2" th:text="${overview.students}"></div>
+                </div>
+            </a>
+        </div>
+        <div class="col">
+            <a class="card h-100 text-decoration-none" th:href="@{/admin/users(role='TUTOR')}">
+                <div class="card-body">
+                    <i class="tile-icon bi bi-mortarboard"></i><h2 class="h6">Gia sư</h2>
+                    <div class="fs-2" th:text="${overview.tutors}"></div>
+                </div>
+            </a>
+        </div>
+        <div class="col">
+            <a class="card h-100 text-decoration-none" th:href="@{/admin/tutors(status='PENDING')}">
+                <div class="card-body">
+                    <i class="tile-icon bi bi-hourglass-split"></i><h2 class="h6">Hồ sơ chờ duyệt</h2>
+                    <div class="fs-2" th:text="${overview.pendingTutors}"></div>
+                </div>
+            </a>
+        </div>
+    <div class="col"><a class="card card-body h-100" th:href="@{/admin/bookings}"><i class="tile-icon bi bi-calendar3"></i><h2 class="h6">Yêu cầu học</h2><strong class="fs-2" th:text="${#aggregates.sum(overview.bookings.values())}"></strong></a></div></div>    <h2 class="h4 mb-3">Yêu cầu học theo trạng thái</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        <div class="col" th:each="status : ${bookingStatuses}">
+            <a class="card h-100 text-decoration-none" th:href="@{/admin/bookings(status=${status})}">
+                <div class="card-body">
+                    <h3 class="h6" th:text="#{${'tutor.booking.' + status.name()}}"></h3>
+                    <div class="fs-2" th:text="${overview.bookings.get(status)}"></div>
+                </div>
+            </a>
+        </div>
+    </div>
+<section class="panel mt-4"><h2 class="h4">Hồ sơ chờ duyệt</h2><p th:if="${overview.pendingTutors == 0}">Đã xử lý hết hồ sơ.</p><th:block th:if="${overview.pendingTutors > 0}"><div class="d-flex justify-content-between py-2" th:each="t : ${@adminService.tutors(null).?[approvalStatus.name() == 'PENDING']}"><strong th:text="${t.user.fullName}"></strong><a th:href="@{/admin/tutors/{id}(id=${t.id})}">Xét duyệt</a></div></th:block></section></main>
+</body>
+</html>

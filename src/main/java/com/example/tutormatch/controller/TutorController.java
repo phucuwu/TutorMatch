@@ -1,0 +1,116 @@
+package com.example.tutormatch.controller;
+import com.example.tutormatch.service.TutorProfileService;
+import com.example.tutormatch.dto.TutorProfileForm;
+import com.example.tutormatch.service.CvStorage;
+import com.example.tutormatch.service.BookingService;
+
+import com.example.tutormatch.entity.Level;
+import com.example.tutormatch.entity.TeachingMode;
+import com.example.tutormatch.entity.TutorProfile;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.security.Principal;
+
+@Controller
+public class TutorController {
+    private final TutorProfileService profiles;
+    private final BookingService bookings;
+    private final CvStorage cvStorage;
+
+    public TutorController(TutorProfileService profiles, BookingService bookings, CvStorage cvStorage) {
+        this.profiles = profiles;
+        this.bookings = bookings;
+        this.cvStorage = cvStorage;
+    }
+
+    @GetMapping("/tutor/dashboard")
+    String dashboard(Principal principal, Model model) {
+        model.addAttribute("profile", profiles.ownProfile(principal.getName()));
+        model.addAttribute("bookings", bookings.forTutor(principal.getName()));
+        return "tutor/dashboard";
+    }
+
+    @GetMapping("/tutor/profile")
+    String edit(Principal principal, Model model) {
+        TutorProfile profile = profiles.ownProfile(principal.getName());
+        TutorProfileForm form = new TutorProfileForm();
+        if (profile != null) {
+            form.setBio(profile.getBio());
+            form.setEducation(profile.getEducation());
+            form.setExperience(profile.getExperience());
+            form.setYearsExperience(profile.getYearsExperience());
+            form.setHourlyRate(profile.getHourlyRate());
+            form.setTeachingMode(profile.getTeachingMode());
+            form.setCity(profile.getCity());
+            profiles.offerings(profile.getId()).forEach(offering -> {
+                TutorProfileForm.OfferingRow row = new TutorProfileForm.OfferingRow();
+                row.setSubjectId(offering.getSubject().getId());
+                row.setLevel(offering.getLevel());
+                form.getOfferings().add(row);
+            });
+        }
+        model.addAttribute("profileForm", form);
+        return editPage(form, model);
+    }
+
+    @PostMapping("/tutor/profile")
+    String save(@Valid @ModelAttribute("profileForm") TutorProfileForm form, BindingResult validation,
+                @RequestParam(required = false) MultipartFile cv, Principal principal,
+                Model model, RedirectAttributes flash) {
+        if (validation.hasErrors()) {
+            return editPage(form, model);
+        }
+        try {
+            profiles.save(principal.getName(), form, cv);
+        } catch (IllegalArgumentException error) {
+            validation.reject("profile.invalid", error.getMessage());
+            return editPage(form, model);
+        }
+        flash.addFlashAttribute("success", "Đã gửi hồ sơ để quản trị viên duyệt.");
+        return "redirect:/tutor/dashboard";
+    }
+
+    @GetMapping("/tutors/{id}")
+    String show(@PathVariable Long id, Model model) {
+        TutorProfile profile = profiles.viewProfile(id, false);
+        model.addAttribute("profile", profile);
+        model.addAttribute("offerings", profiles.offerings(id));
+        return "tutor/public-profile";
+    }
+
+    @GetMapping("/tutors/{id}/cv")
+    ResponseEntity<Resource> download(@PathVariable Long id, HttpServletRequest request) {
+        TutorProfile profile = profiles.viewProfile(id, request.isUserInRole("ADMIN"));
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("cv.pdf").build().toString())
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(cvStorage.load(profile.getCvFilePath()));
+    }
+
+    private String editPage(TutorProfileForm form, Model model) {
+        if (form.getOfferings().isEmpty()) {
+            form.getOfferings().add(new TutorProfileForm.OfferingRow());
+        }
+        model.addAttribute("subjects", profiles.catalog());
+        model.addAttribute("levels", Level.values());
+        model.addAttribute("modes", TeachingMode.values());
+        return "tutor/profile-form";
+    }
+}

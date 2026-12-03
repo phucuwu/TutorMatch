@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hồ sơ gia sư | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="container py-5">
+    <div class="flash-area" th:if="${error}"><div class="toast show alert alert-danger" role="alert"><div class="d-flex gap-3"><span th:text="${error}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
+    <header class="panel profile-head mb-4"><span th:replace="~{fragments/layout :: avatar(${profile.user.fullName})}"></span>            <h1 th:text="${profile.user.fullName}"></h1>
+            <p class="lead" th:if="${profile.hourlyRate != null}" th:text="|${#numbers.formatDecimal(profile.hourlyRate, 1, 'POINT', 0, 'COMMA')} đ/giờ|"></p>
+            <p th:if="${profile.teachingMode != null}" th:text="${profile.teachingMode.name() == 'IN_PERSON' ? 'Tại nhà' : (profile.teachingMode.name() == 'BOTH' ? 'Trực tuyến &amp; tại nhà' : 'Trực tuyến')}"></p>
+            <p th:unless="${#strings.isEmpty(profile.city)}" th:text="${profile.city}"></p>
+<ul class="chips"><li th:each="offering : ${offerings}" ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></li></ul></header><div class="row g-4">
+        <div class="col-lg-7">
+            <section th:unless="${#strings.isEmpty(profile.bio)}" class="panel mb-4">
+                <h2 class="h4">Giới thiệu</h2>
+                <p class="text-break" style="white-space: pre-wrap" th:text="${profile.bio}"></p>
+            </section>
+            <section th:unless="${#strings.isEmpty(profile.education)}" class="panel mb-4">
+                <h2 class="h4">Học vấn</h2>
+                <p class="text-break" style="white-space: pre-wrap" th:text="${profile.education}"></p>
+            </section>
+            <section th:if="${profile.yearsExperience != null or !#strings.isEmpty(profile.experience)}" class="panel mb-4">
+                <h2 class="h4">Kinh nghiệm giảng dạy</h2>
+                <p th:if="${profile.yearsExperience != null}" th:text="|${profile.yearsExperience} năm|"></p>
+                <p th:unless="${#strings.isEmpty(profile.experience)}" class="text-break" style="white-space: pre-wrap" th:text="${profile.experience}"></p>
+            </section>
+            <section class="mb-4" th:unless="${offerings.empty}">
+                <h2 class="h4">Môn học và cấp học</h2>
+                <ul><li th:each="offering : ${offerings}" ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></li></ul>
+            </section>
+            <a th:if="${profile.cvFilePath}" class="btn btn-outline-secondary" th:href="@{/tutors/{id}/cv(id=${profile.id})}">Tải CV (PDF)</a>
+        </div>
+        <div class="col-lg-5" sec:authorize="hasRole('STUDENT')" th:unless="${offerings.empty}">
+            <form class="card card-body sticky-box" method="post" th:action="@{/student/requests}">
+                <h2 class="h4">Gửi yêu cầu học</h2>
+                <input type="hidden" name="tutorId" th:value="${profile.id}">
+                <div class="mb-3">
+                    <label for="offering" class="form-label">Môn học và cấp học</label>
+                    <select class="form-select" id="offering" name="offering" required>
+                        <option value="">Chọn môn và cấp học</option>
+                        <option th:each="offering : ${offerings}" th:value="|${offering.subject.id}:${offering.level}|"
+                                ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="preferredSchedule" class="form-label">Lịch học mong muốn</label>
+                    <input class="form-control" id="preferredSchedule" name="preferredSchedule" maxlength="255" required>
+                </div>
+                <div class="mb-3">
+                    <label for="message" class="form-label">Lời nhắn cho gia sư</label>
+                    <textarea class="form-control" id="message" name="message" rows="3" maxlength="1000"></textarea>
+                </div>
+                <button class="btn btn-primary">Gửi yêu cầu</button>
+            </form>
+        </div>
+        <div class="col-lg-5" sec:authorize="isAnonymous()">
+            <a class="btn btn-primary" th:href="@{/login}">Đăng nhập để gửi yêu cầu học</a>
+        </div>
+    </div>
+</main><footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

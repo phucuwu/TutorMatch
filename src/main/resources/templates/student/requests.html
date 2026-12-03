@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yêu cầu của tôi | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: dashboard('Yêu cầu của tôi', '/student/requests')}"></nav>
+<main class="container py-5">
+    <h1>Yêu cầu của tôi</h1>
+    <div class="flash-area" th:if="${success}"><div class="toast show alert alert-success" role="alert"><div class="d-flex gap-3"><span th:text="${success}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
+    <div class="flash-area" th:if="${error}"><div class="toast show alert alert-danger" role="alert"><div class="d-flex gap-3"><span th:text="${error}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
+
+    <p class="empty" th:if="${bookings.empty}"><i class="bi bi-calendar3"></i>Bạn chưa gửi yêu cầu học nào.</p>
+    <a class="btn btn-primary" th:href="@{/student/search}">Tìm gia sư</a>
+    <article class="card card-body my-3" th:each="booking : ${bookings}">
+        <h2 class="h5" th:text="${booking.tutor.user.fullName}"></h2>
+        <div th:replace="~{tutor/booking-details :: details(${booking})}"></div>
+        <p th:if="${booking.status.name() == 'ACCEPTED'}">
+            <b>Email gia sư</b> <a th:href="|mailto:${booking.tutor.user.email}|" th:text="${booking.tutor.user.email}"></a>
+        </p>
+        <form data-confirm="Hủy yêu cầu học này?" method="post" th:action="@{/student/requests/{id}/cancel(id=${booking.id})}" th:if="${booking.status.name() == 'PENDING'}">
+            <button class="btn btn-outline-danger">Hủy yêu cầu</button>
+        </form>
+    </article>
+</main>
+</body>
+</html>

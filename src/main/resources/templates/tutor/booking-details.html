@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<dl th:fragment="details(booking)" class="row mb-2">
+    <dt class="col-sm-3">Môn học</dt>
+    <dd class="col-sm-9" ><th:block th:replace="~{fragments/layout :: subject(${booking.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + booking.level.name())}"></th:block></dd>
+    <dt class="col-sm-3">Lịch học mong muốn</dt>
+    <dd class="col-sm-9 text-break" th:text="${booking.preferredSchedule}"></dd>
+    <dt class="col-sm-3" th:unless="${#strings.isEmpty(booking.message)}">Lời nhắn</dt>
+    <dd class="col-sm-9 text-break" style="white-space: pre-wrap" th:unless="${#strings.isEmpty(booking.message)}" th:text="${booking.message}"></dd>
+    <dt class="col-sm-3">Trạng thái</dt>
+    <dd class="col-sm-9"><span th:replace="~{fragments/layout :: status(${booking.status}, 'booking')}"></span></dd>
+    <dt class="col-sm-3">Đã gửi lúc</dt>
+    <dd class="col-sm-9" th:text="${#temporals.format(booking.createdAt, 'dd/MM/yyyy')}"></dd>
+</dl>
+</body>
+</html>

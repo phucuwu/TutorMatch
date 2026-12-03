@@ -1,0 +1,84 @@
+package com.example.tutormatch.controller;
+import com.example.tutormatch.service.BookingService;
+
+import com.example.tutormatch.entity.Level;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.security.Principal;
+
+@Controller
+public class BookingController {
+    private final BookingService bookings;
+
+    public BookingController(BookingService bookings) {
+        this.bookings = bookings;
+    }
+
+    @GetMapping("/student/requests")
+    String studentRequests(Principal principal, Model model) {
+        model.addAttribute("bookings", bookings.forStudent(principal.getName()));
+        return "student/requests";
+    }
+
+    @PostMapping("/student/requests")
+    String request(@RequestParam Long tutorId, @RequestParam String offering, @RequestParam String preferredSchedule,
+                   @RequestParam(defaultValue = "") String message, Principal principal, RedirectAttributes flash) {
+        try {
+            String[] parts = offering.split(":", 2);
+            if (parts.length != 2) {
+                throw new IllegalArgumentException("Hãy chọn môn học và cấp học.");
+            }
+            Long subjectId;
+            Level level;
+            try {
+                subjectId = Long.valueOf(parts[0]);
+                level = Level.valueOf(parts[1]);
+            } catch (IllegalArgumentException error) {
+                throw new IllegalArgumentException("Hãy chọn môn học và cấp học.");
+            }
+            bookings.create(principal.getName(), tutorId, subjectId, level, preferredSchedule, message);
+            flash.addFlashAttribute("success", "Đã gửi yêu cầu học.");
+            return "redirect:/student/requests";
+        } catch (IllegalArgumentException error) {
+            flash.addFlashAttribute("error", error.getMessage());
+            return "redirect:/tutors/" + tutorId;
+        }
+    }
+
+    @PostMapping("/student/requests/{id}/cancel")
+    String cancel(@PathVariable Long id, Principal principal, RedirectAttributes flash) {
+        try {
+            bookings.cancel(principal.getName(), id);
+            flash.addFlashAttribute("success", "Đã hủy yêu cầu.");
+        } catch (IllegalArgumentException error) {
+            flash.addFlashAttribute("error", error.getMessage());
+        }
+        return "redirect:/student/requests";
+    }
+
+    @PostMapping("/tutor/requests/{id}/accept")
+    String accept(@PathVariable Long id, Principal principal, RedirectAttributes flash) {
+        return respond(id, principal, flash, true, "Đã chấp nhận yêu cầu.");
+    }
+
+    @PostMapping("/tutor/requests/{id}/decline")
+    String decline(@PathVariable Long id, Principal principal, RedirectAttributes flash) {
+        return respond(id, principal, flash, false, "Đã từ chối yêu cầu.");
+    }
+
+    private String respond(Long id, Principal principal, RedirectAttributes flash, boolean accept, String message) {
+        try {
+            bookings.respond(principal.getName(), id, accept);
+            flash.addFlashAttribute("success", message);
+        } catch (IllegalArgumentException error) {
+            flash.addFlashAttribute("error", error.getMessage());
+        }
+        return "redirect:/tutor/dashboard";
+    }
+}

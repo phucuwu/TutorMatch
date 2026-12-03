@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="alerts">
+    <div class="flash-area" th:if="${success}"><div class="toast show alert alert-success" role="alert"><div class="d-flex gap-3"><span th:text="${success}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
+    <div class="flash-area" th:if="${error}"><div class="toast show alert alert-danger" role="alert"><div class="d-flex gap-3"><span th:text="${error}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
+</div>
+<nav th:fragment="pagination(page, previous, next)" th:if="${page.totalPages > 1}"
+     aria-label="Phân trang" class="d-flex align-items-center gap-3">
+    <a th:if="${page.hasPrevious()}" class="btn btn-outline-secondary" th:href="${previous}">Trang trước</a>
+    <span class="text-body-secondary" th:text="|Trang ${page.number + 1} / ${page.totalPages}|"></span>
+    <a th:if="${page.hasNext()}" class="btn btn-outline-secondary" th:href="${next}">Trang sau</a>
+</nav>
+</body>
+</html>

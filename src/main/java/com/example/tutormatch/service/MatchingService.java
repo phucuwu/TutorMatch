@@ -1,0 +1,31 @@
+package com.example.tutormatch.service;
+
+import com.example.tutormatch.dto.SearchForm;
+import com.example.tutormatch.entity.*;
+import com.example.tutormatch.repository.MatchRepository;
+import java.util.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class MatchingService {
+    private final MatchRepository matches;
+
+    public Map<TutorProfile,List<TutorSubject>> search(SearchForm form) {
+        String city = form.getMode() == TeachingMode.IN_PERSON ? form.getCity() : null;
+        List<TutorProfile> profiles = matches.search(form.getSubjectId(), form.getLevel(),
+                form.getMinRate(), form.getMaxRate(), form.getMode(),
+                city == null || city.isBlank() ? null : city.strip());
+        Map<TutorProfile,List<TutorSubject>> results = new LinkedHashMap<>();
+        for (TutorProfile profile : profiles) results.put(profile, new ArrayList<>());
+        if (!profiles.isEmpty()) {
+            for (TutorSubject pair : matches.subjectsFor(profiles)) {
+                results.get(pair.getTutorProfile()).add(pair);
+            }
+        }
+        return results;
+    }
+}

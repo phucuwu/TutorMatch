@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý tài khoản | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: dashboard('Quản lý tài khoản', '/admin/users')}"></nav>
+<main class="container py-4">
+    <h1 class="mb-4">Quản lý tài khoản</h1>
+    <div th:replace="~{admin/fragments :: alerts}"></div>
+    <form th:action="@{/admin/users}" method="get" class="panel row mx-0 gy-2 gx-3 align-items-end mb-4">
+        <div class="col-sm-auto">
+            <label for="q" class="form-label">Tên hoặc email</label>
+            <input id="q" type="search" name="q" th:value="${q}" class="form-control">
+        </div>
+        <div class="col-auto">
+            <label for="role" class="form-label">Vai trò</label>
+            <select id="role" name="role" class="form-select">
+                <option value="">Tất cả</option>
+                <option th:each="role : ${roles}" th:value="${role}" th:selected="${role == selectedRole}"
+                        th:text="#{${'admin.role.' + role.name()}}"></option>
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-primary">Tìm tài khoản</button></div>
+    </form>
+    <p th:if="${users.isEmpty()}" class="text-body-secondary">Không tìm thấy tài khoản.</p>
+    <div th:unless="${users.isEmpty()}" class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Họ tên</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Vai trò</th>
+                    <th scope="col">Trạng thái</th>
+                    <th scope="col">Ngày tạo</th><th scope="col">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="user : ${users.content}">
+                    <th scope="row" th:text="${user.fullName}"></th>
+                    <td th:text="${user.email}"></td>
+                    <td th:text="#{${'admin.role.' + user.role.name()}}"></td>
+                    <td th:text="${user.enabled ? 'Đang hoạt động' : 'Đã khóa'}"></td>
+                    <td th:text="${#temporals.format(user.createdAt,'dd/MM/yyyy')}"></td><td>
+                        <span th:if="${user.email.equalsIgnoreCase(currentEmail)}"
+                              class="text-body-secondary">Đang đăng nhập</span>
+                        <form th:unless="${user.email.equalsIgnoreCase(currentEmail)}"
+                              th:attr="data-confirm=${user.enabled ? 'Khóa tài khoản này?' : null}" th:action="@{/admin/users/{id}/enabled(id=${user.id})}" method="post">
+                            <input type="hidden" name="enabled" th:value="${!user.enabled}">
+                            <button type="submit" class="btn btn-sm"
+                                    th:classappend="${user.enabled ? 'btn-outline-danger' : 'btn-outline-success'}"
+                                    th:text="${user.enabled ? 'Khóa' : 'Mở khóa'}"></button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <nav th:replace="~{admin/fragments :: pagination(${users},
+        @{/admin/users(q=${q},role=${selectedRole},page=${users.number - 1})},
+        @{/admin/users(q=${q},role=${selectedRole},page=${users.number + 1})})}"></nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Quản lý yêu cầu học | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: dashboard('Quản lý yêu cầu học', '/admin/bookings')}"></nav>
+<main class="container py-4">
+    <h1 class="mb-4">Quản lý yêu cầu học</h1>
+    <form th:action="@{/admin/bookings}" method="get" class="panel row mx-0 gy-2 gx-3 align-items-end mb-4">
+        <div class="col-auto">
+            <label for="status" class="form-label">Trạng thái yêu cầu</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">Tất cả</option>
+                <option th:each="status : ${statuses}" th:value="${status}" th:selected="${status == selectedStatus}"
+                        th:text="#{${'tutor.booking.' + status.name()}}"></option>
+            </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-primary">Lọc</button></div>
+    </form>
+    <p th:if="${bookings.isEmpty()}" class="text-body-secondary">Không có yêu cầu phù hợp.</p>
+    <div th:unless="${bookings.isEmpty()}" class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Học viên</th>
+                    <th scope="col">Gia sư</th>
+                    <th scope="col">Môn học</th>
+                    <th scope="col">Lịch đề xuất</th>
+                    <th scope="col">Ngày gửi</th>
+                    <th scope="col">Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="booking : ${bookings.content}">
+                    <td th:text="${booking.student.fullName}"></td>
+                    <td th:text="${booking.tutor.user.fullName}"></td>
+                    <td><th:block th:replace="~{fragments/layout :: subject(${booking.subject.name})}"></th:block></td>
+                    <td class="text-break" th:text="${booking.preferredSchedule}"></td>
+                    <td th:text="${#temporals.format(booking.createdAt, 'dd/MM/yyyy')}"></td>
+                    <td><span th:replace="~{fragments/layout :: status(${booking.status}, 'booking')}"></span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <nav th:replace="~{admin/fragments :: pagination(${bookings},
+        @{/admin/bookings(status=${selectedStatus},page=${bookings.number - 1})},
+        @{/admin/bookings(status=${selectedStatus},page=${bookings.number + 1})})}"></nav>
+</main>
+</body>
+</html>

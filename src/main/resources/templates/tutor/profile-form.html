@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hồ sơ gia sư | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+    
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: dashboard('Hồ sơ gia sư', '/tutor/profile')}"></nav>
+<main class="container py-5">
+    <h1>Hồ sơ gia sư</h1>
+    <p class="text-body-secondary">Hồ sơ sẽ được quản trị viên duyệt sau mỗi lần bạn gửi.</p>
+    <form method="post" enctype="multipart/form-data" th:action="@{/tutor/profile}" th:object="${profileForm}" class="row g-3">
+        <div class="alert alert-danger" role="alert" th:if="${#fields.hasAnyErrors()}">
+            <ul class="mb-0"><li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li></ul>
+        </div>
+        <section class="panel"><h2 class="h5">Thông tin chung</h2><div class="col-12">
+            <label for="bio" class="form-label">Giới thiệu</label>
+            <textarea class="form-control" th:field="*{bio}" rows="4" maxlength="3000" required></textarea>
+            <div class="text-danger" th:errors="*{bio}"></div>
+        </div>
+        </section><section class="panel row g-3 mx-0"><h2 class="h5">Học vấn &amp; kinh nghiệm</h2><div class="col-md-6">
+            <label for="education" class="form-label">Học vấn</label>
+            <textarea class="form-control" th:field="*{education}" rows="3" maxlength="1500"></textarea>
+            <div class="text-danger" th:errors="*{education}"></div>
+        </div>
+        <div class="col-md-6">
+            <label for="experience" class="form-label">Kinh nghiệm giảng dạy</label>
+            <textarea class="form-control" th:field="*{experience}" rows="3" maxlength="2000"></textarea>
+            <div class="text-danger" th:errors="*{experience}"></div>
+        </div>
+        <div class="col-md-3">
+            <label for="yearsExperience" class="form-label">Số năm kinh nghiệm</label>
+            <input type="number" min="0" max="80" class="form-control" th:field="*{yearsExperience}">
+            <div class="text-danger" th:errors="*{yearsExperience}"></div>
+        </div>
+        <div class="col-md-3">
+            <label for="hourlyRate" class="form-label">Học phí (đ/giờ)</label>
+            <input type="number" min="0.01" max="9999999999.99" step="0.01" class="form-control" th:field="*{hourlyRate}" required>
+            <div class="text-danger" th:errors="*{hourlyRate}"></div>
+        </div>
+        <div class="col-md-3">
+            <label for="teachingMode" class="form-label">Hình thức dạy</label>
+            <select class="form-select" th:field="*{teachingMode}" required>
+                <option value="">Chọn hình thức</option>
+                <option th:each="mode : ${modes}" th:value="${mode}" th:text="${mode.name() == 'IN_PERSON' ? 'Tại nhà' : (mode.name() == 'BOTH' ? 'Trực tuyến &amp; tại nhà' : 'Trực tuyến')}"></option>
+            </select>
+            <div class="text-danger" th:errors="*{teachingMode}"></div>
+        </div>
+        <div class="col-md-3">
+            <label for="city" class="form-label">Tỉnh hoặc thành phố</label>
+            <input class="form-control" th:field="*{city}" maxlength="255" aria-describedby="city-help">
+            <div class="text-danger" th:errors="*{city}"></div>
+            <p id="city-help" class="form-text mb-0">Bắt buộc nếu có dạy trực tiếp.</p>
+        </div>
+        </section><fieldset class="panel"><legend class="float-none w-auto h5">Môn dạy</legend>
+            
+            <div id="offering-rows">
+                <div class="row g-2 align-items-end mb-3" data-offering-row th:each="row, status : *{offerings}">
+                    <label class="col-sm">
+                        <span class="form-label d-block">Môn học</span>
+                        <select class="form-select" data-field="subjectId" th:field="*{offerings[__${status.index}__].subjectId}" required>
+                            <option value="">Chọn môn học</option>
+                            <option th:each="subject : ${subjects}" th:value="${subject.id}"><th:block th:replace="~{fragments/layout :: subject(${subject.name})}"></th:block></option>
+                        </select>
+                    </label>
+                    <label class="col-sm">
+                        <span class="form-label d-block">Cấp học</span>
+                        <select class="form-select" data-field="level" th:field="*{offerings[__${status.index}__].level}" required>
+                            <option value="">Chọn cấp học</option>
+                            <option th:each="level : ${levels}" th:value="${level}"
+                                    th:text="${#messages.msg('tutor.level.' + level.name())}"></option>
+                        </select>
+                    </label>
+                    <div class="col-sm-auto">
+                        <button type="button" class="btn btn-outline-danger" data-remove-offering hidden>Xóa dòng</button>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-outline-primary" id="add-offering" hidden>+ Thêm môn</button>
+        </fieldset>
+        <div class="upload">
+            <label for="cv" class="form-label">CV</label>
+            <input id="cv" name="cv" type="file" class="form-control" accept="application/pdf,.pdf" aria-describedby="cv-help">
+            <output id="cv-name" th:with="existing=${@tutorProfileService.ownProfile(#authentication.name)}" th:text="${existing?.cvFilePath}"></output><p id="cv-help" class="form-text">Không bắt buộc. Tệp PDF tối đa 5 MB.</p>
+        </div>
+        <div>
+            <button class="btn btn-primary">Gửi hồ sơ để duyệt</button>
+            <a class="btn btn-link" th:href="@{/tutor/dashboard}">Quay lại</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
