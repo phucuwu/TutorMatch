@@ -2,14 +2,15 @@ package com.example.tutormatch.dto;
 import com.example.tutormatch.entity.*;
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
+import java.util.List;
 import lombok.Data;
 
 @Data
 public class SearchForm {
-    public static final java.util.List<String> FILTER_NAMES = java.util.List.of(
+    public static final List<String> FILTER_NAMES = List.of(
             "subjectId", "level", "mode", "minRate", "maxRate", "city");
 
-    public java.util.List<String> getFilterNames() {
+    public List<String> getFilterNames() {
         return FILTER_NAMES;
     }
 

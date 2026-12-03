@@ -85,6 +85,22 @@ class ShortlistTest {
     }
 
     @Test
+    void disablingAnApprovedTutorHidesTheProfileAndBlocksSavingAndBooking() throws Exception {
+        var profile = tutor(1);
+        var path = LIST + "/" + profile.getId();
+        mvc.perform(post(path).with(student).with(csrf())).andExpect(status().is3xxRedirection());
+        profile.getUser().setEnabled(false);
+
+        mvc.perform(get(LIST).with(student)).andExpect(model().attribute("unavailable", 1L))
+                .andExpect(model().attribute("tutors", aMapWithSize(0)));
+        mvc.perform(get("/tutors/" + profile.getId()).with(student)).andExpect(status().isNotFound());
+        mvc.perform(post(path).with(student).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(post("/student/requests").with(student).with(csrf())
+                    .param("tutorId", profile.getId().toString()).param("offering", "1:HIGH_SCHOOL")
+                    .param("preferredSchedule", "Saturday")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void clearingUnavailableTutorsPreservesPublicTutors() throws Exception {
         var first = tutor(1);
         var second = tutor(2);

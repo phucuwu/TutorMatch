@@ -4,7 +4,6 @@ import com.example.tutormatch.repository.TutorProfileQueries;
 import com.example.tutormatch.repository.TutorAccountQueries;
 import com.example.tutormatch.repository.BookingQueries;
 
-import com.example.tutormatch.entity.ApprovalStatus;
 import com.example.tutormatch.entity.BookingRequest;
 import com.example.tutormatch.entity.BookingStatus;
 import com.example.tutormatch.entity.Level;

@@ -1,32 +1,39 @@
 package com.example.tutormatch.controller;
 
 import com.example.tutormatch.dto.SearchForm;
-import java.util.Map;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import com.example.tutormatch.service.MatchingService;
 import com.example.tutormatch.service.ShortlistService;
 import java.security.Principal;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/student/saved")
 public class ShortlistController {
+    private static final int MIN_HOURS = 1;
+    private static final int MAX_HOURS = 20;
+    private static final int DEFAULT_HOURS = 2;
+
     private final ShortlistService shortlist;
     private final MatchingService matching;
 
     @GetMapping
-    String list(Principal principal, @RequestParam(defaultValue = "2") int weeklyHours, Model model) {
-        if (weeklyHours < 1 || weeklyHours > 20) {
+    String list(Principal principal, @RequestParam(required = false) Integer weeklyHours, Model model) {
+        int hours = weeklyHours == null ? DEFAULT_HOURS : weeklyHours;
+        if (!validHours(hours)) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Số giờ học mỗi tuần phải từ 1 đến 20.");
+                    HttpStatus.BAD_REQUEST, "Số giờ học mỗi tuần phải từ %d đến %d.".formatted(MIN_HOURS, MAX_HOURS));
         }
-        model.addAttribute("weeklyHours", weeklyHours);
+        model.addAttribute("weeklyHours", hours);
+        model.addAttribute("minHours", MIN_HOURS);
+        model.addAttribute("maxHours", MAX_HOURS);
         model.addAttribute("tutors", matching.saved(principal.getName()));
         model.addAttribute("unavailable", shortlist.unavailableCount(principal.getName()));
         return "student/saved";
@@ -70,8 +77,12 @@ public class ShortlistController {
         return returnToList(weeklyHours, redirect);
     }
 
+    private boolean validHours(int hours) {
+        return hours >= MIN_HOURS && hours <= MAX_HOURS;
+    }
+
     private String returnToList(Integer weeklyHours, RedirectAttributes redirect) {
-        if (weeklyHours != null && weeklyHours >= 1 && weeklyHours <= 20) {
+        if (weeklyHours != null && validHours(weeklyHours)) {
             redirect.addAttribute("weeklyHours", weeklyHours);
         }
         return "redirect:/student/saved";
