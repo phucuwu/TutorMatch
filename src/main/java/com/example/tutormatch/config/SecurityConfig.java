@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Locale;
+import org.springframework.security.web.savedrequest.DefaultSavedRequest;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -45,7 +47,7 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http, UserRepository users) throws Exception {
         http.authorizeHttpRequests(rules -> rules
                         .requestMatchers("/", "/login", "/register", "/register/**", "/css/**", "/js/**",
-                                "/images/**", "/error", "/tutors", "/tutors/*", "/tutors/*/cv").permitAll()
+                                "/images/**", "/vendor/**", "/error", "/tutors", "/tutors/*", "/tutors/*/cv").permitAll()
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/tutor", "/tutor/**").hasRole("TUTOR")
                         .requestMatchers("/student", "/student/**").hasRole("STUDENT")
@@ -61,6 +63,20 @@ public class SecurityConfig {
                                     })
                                     .findFirst()
                                     .orElse("/");
+                            var cache = new HttpSessionRequestCache();
+                            var saved = cache.getRequest(request, response);
+                            if (destination.equals("/student/search") && saved instanceof DefaultSavedRequest target) {
+                                String prefix = request.getContextPath();
+                                String path = target.getRequestURI().substring(prefix.length());
+                                if (path.matches("/student/book/[0-9]+")) {
+                                    destination = path;
+                                    String[] offerings = target.getParameterValues("offering");
+                                    if (offerings != null && offerings.length == 1 && offerings[0].matches("[0-9]+:[A-Z_]+")) {
+                                        destination += "?offering=" + offerings[0];
+                                    }
+                                }
+                            }
+                            cache.removeRequest(request, response);
                             response.sendRedirect(request.getContextPath() + destination);
                         })
                         .failureHandler((request, response, exception) -> response.sendRedirect(

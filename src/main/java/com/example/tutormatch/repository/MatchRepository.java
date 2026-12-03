@@ -8,8 +8,8 @@ import java.util.List;
 
 public interface MatchRepository extends Repository<TutorSubject, Long> {
     @Query("""
-        select t from TutorSubject pair join pair.tutorProfile t join fetch t.user
-        where pair.subject.id = :subjectId and pair.level = :level
+        select distinct t from TutorSubject pair join pair.tutorProfile t join fetch t.user
+        where (:subjectId is null or pair.subject.id = :subjectId) and (:level is null or pair.level = :level)
           and t.approvalStatus = com.example.tutormatch.entity.ApprovalStatus.APPROVED
           and t.user.enabled = true
           and (:minRate is null or t.hourlyRate >= :minRate)

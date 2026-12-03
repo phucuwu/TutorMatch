@@ -63,8 +63,8 @@
         </th:block>
         <dt class="col-sm-3">CV</dt>
         <dd class="col-sm-9">
-            <object th:if="${tutor.cvFilePath}" class="cv-preview" type="application/pdf" th:data="@{/tutors/{id}/cv(id=${tutor.id})}">Sử dụng liên kết tải CV bên dưới.</object><a th:if="${!#strings.isEmpty(tutor.cvFilePath)}"
-               th:href="@{/tutors/{id}/cv(id=${tutor.id})}">Xem CV (PDF)</a>
+            <a th:if="${!#strings.isEmpty(tutor.cvFilePath)}"
+               th:href="@{/tutors/{id}/cv(id=${tutor.id})}">Tải CV (PDF)</a>
             <span th:if="${#strings.isEmpty(tutor.cvFilePath)}" class="text-body-secondary">Chưa tải CV lên.</span>
         </dd>
     </dl>

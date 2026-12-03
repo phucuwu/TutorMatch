@@ -18,16 +18,15 @@ public class SearchController {
     private final SubjectRepository subjects;
     private final Validator validator;
 
-    @GetMapping("/student/search")
+    @GetMapping({"/student/search", "/tutors"})
     public String search(@ModelAttribute("form") SearchForm form, BindingResult errors,
-                         @RequestParam(defaultValue="false") boolean submitted, Model model) {
+                         Model model) {
         model.addAttribute("subjects", subjects.findAll(Sort.by("name")));
-        if (submitted) {
-            validator.validate(form).forEach(v -> errors.rejectValue(v.getPropertyPath().toString(), "invalid", v.getMessage()));
-            if (form.getMinRate() != null && form.getMaxRate() != null && form.getMinRate().compareTo(form.getMaxRate()) > 0)
-                errors.rejectValue("maxRate", "range", "Học phí tối đa phải bằng hoặc cao hơn mức tối thiểu.");
-            if (!errors.hasErrors()) model.addAttribute("results", matching.search(form));
-        }
+        validator.validate(form).forEach(v -> errors.rejectValue(v.getPropertyPath().toString(), "invalid", v.getMessage()));
+        if (form.getMinRate() != null && form.getMaxRate() != null && form.getMinRate().compareTo(form.getMaxRate()) > 0)
+            errors.rejectValue("maxRate", "range", "Học phí tối đa phải bằng hoặc cao hơn mức tối thiểu.");
+        if (!errors.hasErrors()) model.addAttribute("results", matching.search(form));
+        model.addAttribute("invalidSearch", errors.hasErrors());
         return "student/search";
     }
 }

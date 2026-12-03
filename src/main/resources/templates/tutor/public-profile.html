@@ -44,7 +44,7 @@
                     <select class="form-select" id="offering" name="offering" required>
                         <option value="">Chọn môn và cấp học</option>
                         <option th:each="offering : ${offerings}" th:value="|${offering.subject.id}:${offering.level}|"
-                                ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></option>
+                                th:selected="${selectedOffering == offering.subject.id + ':' + offering.level.name()}"><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></option>
                     </select>
                 </div>
                 <div class="mb-3">
@@ -59,7 +59,7 @@
             </form>
         </div>
         <div class="col-lg-5" sec:authorize="isAnonymous()">
-            <a class="btn btn-primary" th:href="@{/login}">Đăng nhập để gửi yêu cầu học</a>
+            <a class="btn btn-primary" th:href="@{/student/book/{id}(id=${profile.id},offering=${selectedOffering})}">Đăng nhập để gửi yêu cầu học</a>
         </div>
     </div>
 </main><footer th:replace="~{fragments/layout :: footer}"></footer>

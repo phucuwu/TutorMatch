@@ -11,10 +11,19 @@
 <main class="container py-5">
     <div class="auth"><aside class="auth-art"><div class="auth-illustration" aria-hidden="true"><i class="bi bi-pencil"></i><i class="bi bi-mortarboard"></i><i class="bi bi-book"></i></div><h2>Mỗi buổi học, một bước tiến.</h2></aside><section class="card card-body">
         <h1>Đăng nhập</h1>
-        <p th:if="${param.registered}" role="status">Đã tạo tài khoản. Bạn có thể đăng nhập ngay.</p>
-        <p th:if="${param.logout}" role="status">Bạn đã đăng xuất.</p>
-        <p th:if="${param.error}" role="alert">Email hoặc mật khẩu không đúng.</p>
-        <p th:if="${param.disabled}" role="alert">Tài khoản của bạn đã bị khóa.<span class="visually-hidden" lang="en">Your account has been disabled</span></p>
+        <p th:if="${param.registered}" role="status" class="alert alert-success">Đã tạo tài khoản. Bạn có thể đăng nhập ngay.</p>
+        <p th:if="${param.logout}" role="status" class="alert alert-success">Bạn đã đăng xuất.</p>
+        <p th:if="${param.error}" role="alert" class="alert alert-danger">Email hoặc mật khẩu không đúng.</p>
+        <p th:if="${param.disabled}" role="alert" class="alert alert-danger">Tài khoản của bạn đã bị khóa.<span class="visually-hidden" lang="en">Your account has been disabled</span></p>
+        <fieldset class="mb-3" th:if="${@environment.matchesProfiles('demo') and @environment.getProperty('app.seed.enabled') == 'true'}">
+            <legend class="h6">Điền tài khoản trình diễn</legend>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="student1">Học viên</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="tutor1">Gia sư đã duyệt</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="tutor5">Gia sư chờ duyệt</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="admin">Quản trị viên</button>
+            </div>
+        </fieldset>
         <form th:action="@{/login}" method="post">
             <div>
                 <label class="form-label mt-2" for="email">Email</label>

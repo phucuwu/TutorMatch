@@ -2,3 +2,6 @@ target/
 uploads/
 .idea/
 *.iml
+
+/TutorMatch.zip
+/TutorMatch-source.md

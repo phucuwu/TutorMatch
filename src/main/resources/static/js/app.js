@@ -58,3 +58,21 @@ cv?.addEventListener("change", () => {
 document.querySelectorAll(".flash-area .toast").forEach(element => {
     if (window.bootstrap) bootstrap.Toast.getOrCreateInstance(element, {delay: 8000}).show();
 });
+
+document.querySelectorAll("[data-demo-user]").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelector("#email").value = button.dataset.demoUser + "@tutormatch.vn";
+        document.querySelector("#password").value = "password123";
+        document.querySelector("#password").form.querySelector("[type=submit]").focus();
+    });
+});
+
+const teachingMode = document.querySelector("#filters #mode");
+if (teachingMode) {
+    const city = document.querySelector("#city");
+    function updateCityFilter() {
+        city.disabled = teachingMode.value !== "IN_PERSON";
+    }
+    teachingMode.addEventListener("change", updateCityFilter);
+    updateCityFilter();
+}

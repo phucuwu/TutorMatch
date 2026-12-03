@@ -86,8 +86,9 @@ public class TutorController {
         return "redirect:/tutor/dashboard";
     }
 
-    @GetMapping("/tutors/{id}")
-    String show(@PathVariable Long id, Model model) {
+    @GetMapping({"/tutors/{id}", "/student/book/{id}"})
+    String show(@PathVariable Long id, @RequestParam(required = false) String offering, Model model) {
+        model.addAttribute("selectedOffering", offering);
         TutorProfile profile = profiles.viewProfile(id, false);
         model.addAttribute("profile", profile);
         model.addAttribute("offerings", profiles.offerings(id));

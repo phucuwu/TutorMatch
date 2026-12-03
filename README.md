@@ -2,31 +2,49 @@
 
 Ứng dụng tìm gia sư dành cho đồ án đại học. Học viên tìm gia sư theo môn và cấp học, gửi yêu cầu học thử và theo dõi phản hồi. Gia sư nộp hồ sơ để quản trị viên xét duyệt trước khi xuất hiện trong kết quả tìm kiếm.
 
-## Chạy trên máy cá nhân
+## Chạy thử trong lớp
 
-Cài JDK 17, Maven 3.6.3 trở lên và MySQL 8. Nếu dùng Docker Compose, bạn có thể khởi động MySQL ngay trong thư mục chứa `pom.xml`:
+Cài JDK 17 và chạy lệnh sau trong thư mục chứa `pom.xml`. Lần đầu cần kết nối mạng để Maven Wrapper tải Maven và các thư viện.
+
+Windows PowerShell
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demo"
+```
+
+Linux hoặc macOS
 
 ```sh
-docker compose up -d
+sh mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+```
+
+Mở http://localhost:8080. Chế độ `demo` dùng H2 trong bộ nhớ. Mỗi lần khởi động, ứng dụng tạo lại tài khoản mẫu. Các yêu cầu học và thay đổi hồ sơ chỉ tồn tại trong phiên đó. Tệp CV tải lên nằm trong thư mục tạm của máy, bên dưới `tutormatch-demo-uploads`.
+
+## Chạy với MySQL
+
+Cài JDK 17 và MySQL 8. Nếu dùng Docker Compose, bạn có thể khởi động MySQL ngay trong thư mục chứa `pom.xml`:
+
+```sh
+docker compose up -d --wait
 ```
 
 Chờ MySQL sẵn sàng. Ứng dụng mặc định kết nối tới cổng 3306 trên localhost bằng tài khoản `root`, mật khẩu trống. Nếu dùng mật khẩu riêng, đặt biến môi trường `DB_PASSWORD` trước khi khởi tạo MySQL và chạy ứng dụng. Với MySQL cài sẵn, tài khoản cần quyền tạo cơ sở dữ liệu `tutormatch` và các bảng trong đó.
 
-Tr?n Windows PowerShell
+Trên Windows PowerShell
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-Tr?n Linux ho?c macOS
+Trên Linux hoặc macOS
 
 ```sh
 sh mvnw spring-boot:run
 ```
 
-N?u ?? c?i Maven, b?n c?ng c? th? ch?y `mvn spring-boot:run`.
+Nếu đã cài Maven, bạn cũng có thể chạy `mvn spring-boot:run`.
 
-Mở http://localhost:8080. Tệp PDF được lưu trong thư mục `uploads/` của thư mục chạy ứng dụng. Chạy `mvn test` để kiểm tra các quy tắc nghiệp vụ và truy vấn tìm kiếm bằng H2.
+Mở http://localhost:8080. Tệp PDF được lưu trong thư mục `uploads/` của thư mục chạy ứng dụng. Chạy `.\mvnw.cmd verify` trên Windows hoặc `sh mvnw verify` trên Linux và macOS để kiểm tra các quy tắc nghiệp vụ và truy vấn tìm kiếm bằng H2.
 
 ## Tài khoản mẫu
 
@@ -45,7 +63,7 @@ Hệ thống tạo dữ liệu mẫu khi chưa có tài khoản. Tất cả dùn
 
 ## Thử một lượt đặt lịch
 
-Đăng nhập bằng tài khoản học viên, chọn **Math** và **THPT** để tìm Nguyễn Minh Anh. Trên hồ sơ, chọn môn và cấp học, nhập lịch mong muốn rồi gửi yêu cầu. Đăng nhập bằng `tutor1@tutormatch.vn` để phản hồi. Khi gia sư chấp nhận, hai bên xem được email của nhau trong danh sách yêu cầu.
+Trong chế độ demo, chọn vai trò ở trang đăng nhập để điền tài khoản mẫu. Bạn cũng có thể tìm gia sư ngay từ trang chủ trước khi đăng nhập. Chọn **Toán học** và **THPT** để tìm Nguyễn Minh Anh. Trên hồ sơ, đăng nhập bằng tài khoản học viên nếu cần. Kiểm tra môn và cấp học, nhập lịch mong muốn rồi gửi yêu cầu. Đăng nhập bằng `tutor1@tutormatch.vn` để phản hồi. Khi gia sư chấp nhận, hai bên xem được email của nhau trong danh sách yêu cầu.
 
 ## Cách tìm gia sư
 
