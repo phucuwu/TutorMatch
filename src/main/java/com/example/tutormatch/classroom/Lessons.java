@@ -1,0 +1,25 @@
+package com.example.tutormatch.classroom;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.data.jpa.repository.Query;
+
+interface Lessons extends ClassroomRepository<Lesson> {
+    List<Lesson> findByBookingIdOrderByStartsAt(long bookingId);
+
+    @Query("""
+            select l from Lesson l join fetch l.booking b join fetch b.student join fetch b.tutor t
+            join fetch t.user join fetch b.subject where (b.student.email = :email or t.user.email = :email)
+            and b.status = com.example.tutormatch.entity.BookingStatus.ACCEPTED and l.endsAt > :now
+            order by l.startsAt, l.id
+            """)
+    List<Lesson> upcoming(String email, LocalDateTime now);
+
+    @Query("""
+            select count(l) from Lesson l where (l.booking.student.id = :student or l.booking.tutor.id = :tutor)
+            and l.startsAt < :end and l.endsAt > :start
+            """)
+    long overlaps(long student, long tutor, LocalDateTime start, LocalDateTime end);
+    long countByBookingIdAndCompletedTrue(long bookingId);
+    boolean existsByBookingIdAndCompletedTrue(long bookingId);
+}

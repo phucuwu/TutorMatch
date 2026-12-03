@@ -1,0 +1,19 @@
+<div th:fragment="content" class="d-grid gap-3">
+    <section class="panel" th:unless="${tutor}"><h2>Ghi buổi tự học</h2>
+        <form class="stack" method="post" th:action="@{/classes/{room}/journal(room=${room.id})}">
+            <label>Bạn đã học gì?<input class="form-control" name="topic" type="text" maxlength="240" required></label>
+            <label>Ngày học<input class="form-control" name="date" type="date" th:max="${today}" th:value="${today}" required></label>
+            <label>Số phút<input class="form-control" name="minutes" type="number" min="1" max="720" value="25" required></label>
+            <button class="btn btn-primary">Ghi vào nhật ký</button>
+        </form>
+    </section>
+    <section class="panel"><h2>Nhật ký tự học</h2>
+
+        <p th:if="${entries.empty}">Chưa có buổi tự học nào được ghi lại.</p>
+        <article class="entry" th:each="entry : ${entries}">
+            <b th:text="|${entry.minutes} phút|"></b><small th:text="${#temporals.format(entry.studiedOn,' · dd/MM/yyyy')}"></small>
+            <p th:text="${entry.text}"></p>
+        </article>
+        <a th:href="@{/classes/{id}(id=${room.id},tab='progress')}">Xem biểu đồ 7 ngày</a>
+    </section>
+</div>

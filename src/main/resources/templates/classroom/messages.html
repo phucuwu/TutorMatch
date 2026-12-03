@@ -1,0 +1,14 @@
+<div th:fragment="content" class="d-grid gap-3">
+    <section class="panel"><h2>Trao đổi trong lớp</h2>
+        <form class="stack" method="post" th:action="@{/classes/{room}/messages(room=${room.id})}">
+            <label>Tin nhắn cho lớp<textarea class="form-control" name="body" rows="3" maxlength="1000"  required></textarea></label>
+            <button class="btn btn-primary">Gửi tin nhắn</button>
+        </form>
+        <p th:if="${messages.empty}">Chưa có tin nhắn trong lớp.</p>
+        <article class="entry" th:each="m : ${messages}">
+            <b th:text="${m.fromTutor ? room.tutor.user.fullName : room.student.fullName}"></b>
+            <small th:text="${#temporals.format(m.postedAt,' · dd/MM/yyyy HH:mm')}"></small>
+            <p th:text="${m.text}"></p>
+        </article>
+    </section>
+</div>

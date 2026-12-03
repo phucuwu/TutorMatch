@@ -1,5 +1,7 @@
 package com.example.tutormatch.config;
 
+import com.example.tutormatch.classroom.DemoClassrooms;
+import org.springframework.beans.factory.ObjectProvider;
 import com.example.tutormatch.entity.ApprovalStatus;
 import com.example.tutormatch.entity.Level;
 import com.example.tutormatch.entity.Role;
@@ -39,9 +41,12 @@ public class DemoData implements ApplicationRunner {
     private final TutorProfileRepository profiles;
     private final TutorSubjectRepository tutorSubjects;
     private final PasswordEncoder encoder;
+    private final ObjectProvider<DemoClassrooms> classrooms;
 
     public DemoData(UserRepository users, SubjectRepository subjects, TutorProfileRepository profiles,
-                    TutorSubjectRepository tutorSubjects, PasswordEncoder encoder) {
+                    TutorSubjectRepository tutorSubjects, PasswordEncoder encoder,
+                    ObjectProvider<DemoClassrooms> classrooms) {
+        this.classrooms = classrooms;
         this.users = users;
         this.subjects = subjects;
         this.profiles = profiles;
@@ -65,6 +70,7 @@ public class DemoData implements ApplicationRunner {
             addSubject(profile, catalog.get(tutor.firstSubject()), Level.HIGH_SCHOOL);
             addSubject(profile, catalog.get(tutor.secondSubject()), Level.SECONDARY);
         }
+        classrooms.ifAvailable(DemoClassrooms::seed);
     }
 
     private Subject findOrCreateSubject(String name) {

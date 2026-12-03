@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lịch và lớp học | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/classroom.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: dashboard('Lịch và lớp học', '/classes')}"></nav>
+<main class="container classroom">
+    <header class="class-heading"><h1>Lịch và lớp học</h1><p th:text="|Ngày ${#temporals.format(today,'dd/MM/yyyy')} · Giờ Việt Nam (UTC+7)|"></p></header>
+    <section class="panel mb-4">
+        <h2>Lớp của tôi</h2>
+        <div class="room-grid">
+            <a class="room-tile" th:each="room : ${rooms}" th:href="@{/classes/{id}(id=${room.id})}">
+                <i class="tile-icon bi bi-book"></i>
+                <span><strong><th:block th:replace="~{fragments/layout :: subject(${room.subject.name})}"></th:block> · <span th:text="${#messages.msg('tutor.level.' + room.level.name())}"></span></strong>
+                <small th:text="${tutor ? room.student.fullName : room.tutor.user.fullName}"></small></span>
+                <i class="bi bi-arrow-right ms-auto"></i>
+            </a>
+        </div>
+        <p th:if="${rooms.empty}">Lớp học mở khi gia sư chấp nhận yêu cầu học.</p>
+        <a th:if="${rooms.empty}" th:href="${tutor} ? @{/tutor/dashboard} : @{/student/search}" th:text="${tutor ? 'Xem yêu cầu học' : 'Tìm gia sư'}"></a>
+    </section>
+    <div class="class-grid">
+        <section class="panel"><h2>Buổi học sắp tới</h2>
+            <p th:if="${lessons.empty}">Chưa có buổi học nào trong lịch.</p>
+            <a class="agenda-item" th:each="lesson : ${lessons}" th:href="@{/classes/{id}(id=${lesson.booking.id},tab='schedule')}">
+                <time th:text="${#temporals.format(lesson.startsAt,'dd/MM · HH:mm')}"></time>
+                <strong th:text="${lesson.text}"></strong>
+                <small th:text="${tutor ? lesson.booking.student.fullName : lesson.booking.tutor.user.fullName}"></small>
+            </a>
+        </section>
+        <section class="panel"><h2 th:text="${tutor ? 'Bài chờ nhận xét' : 'Bài cần nộp'}"></h2>
+            <p th:if="${work.empty}" th:text="${tutor ? 'Đã nhận xét hết các bài nộp.' : 'Bạn đã nộp hết bài tập.'}"></p>
+            <a class="agenda-item" th:each="h : ${work}" th:href="@{/classes/{id}(id=${h.booking.id},tab='homework')}">
+                <small th:text="|${h.dueDate.isBefore(today) and !tutor ? 'Quá hạn' : 'Hạn nộp'} · ${#temporals.format(h.dueDate,'dd/MM/yyyy')}|"></small>
+                <strong th:text="${h.text}"></strong>
+                <small th:text="${tutor ? h.booking.student.fullName : h.booking.tutor.user.fullName}"></small>
+            </a>
+        </section>
+    </div>
+</main>
+</body></html>

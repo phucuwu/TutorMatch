@@ -1,0 +1,17 @@
+<section th:fragment="content" aria-label="Tiến độ học tập">
+    <div class="class-stats">
+        <div><span>Buổi đã học</span><strong th:text="${progress.completedLessons}"></strong></div>
+        <div><span>Mục tiêu đạt được</span><strong th:text="|${progress.achieved}/${progress.totalGoals}|"></strong></div>
+        <div><span>Bài đã nộp</span><strong th:text="|${progress.submitted}/${progress.totalAssignments}|"></strong></div>
+    </div>
+    <section class="panel"><h2>Thời gian tự học</h2>
+        <p><b th:text="|${progress.weeklyMinutes} phút|"></b> trong 7 ngày qua</p>
+        <div class="study-chart" aria-label="Số phút tự học theo ngày">
+            <div th:each="day : ${progress.days}">
+                <span class="bar-track"><span class="study-bar" th:style="|height:${100.0 * day.minutes / progress.peak}%|"></span></span>
+                <b th:text="|${day.minutes}′|"></b><small th:text="${#temporals.format(day.date,'dd/MM')}"></small>
+            </div>
+        </div>
+        <a th:href="@{/classes/{id}(id=${room.id},tab='journal')}" th:text="${tutor ? 'Xem nhật ký tự học' : 'Ghi thời gian tự học'}"></a>
+    </section>
+</section>
