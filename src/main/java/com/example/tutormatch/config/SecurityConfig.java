@@ -48,6 +48,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(rules -> rules
                         .requestMatchers("/", "/login", "/register", "/register/**", "/css/**", "/js/**",
                                 "/images/**", "/vendor/**", "/error", "/tutors", "/tutors/*", "/tutors/*/cv").permitAll()
+                        .requestMatchers("/classes", "/classes/**").hasAnyRole("STUDENT", "TUTOR")
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/tutor", "/tutor/**").hasRole("TUTOR")
                         .requestMatchers("/student", "/student/**").hasRole("STUDENT")

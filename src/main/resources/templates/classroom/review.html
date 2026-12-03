@@ -1,0 +1,15 @@
+<div th:fragment="content" class="d-grid gap-3">
+    <section class="panel"><h2>Đánh giá sau buổi học</h2>
+
+        <p th:unless="${eligible}">Học viên có thể đăng đánh giá sau khi đã hoàn thành ít nhất một buổi với gia sư này. Với các buổi mới, cả hai bên cần xác nhận.</p>
+        <p th:if="${eligible and tutor and review == null}">Học viên chưa đăng đánh giá.</p>
+        <blockquote th:if="${review}"><b th:text="|${review.stars}/5 sao|"></b><p th:text="${review.text}"></p></blockquote>
+        <form class="stack" method="post" th:action="@{/classes/{room}/reviews(room=${room.id})}" th:if="${eligible and !tutor}">
+            <label>Số sao<select class="form-select" name="stars" required><option value="">Chọn số sao</option>
+                <option th:each="s : ${#numbers.sequence(5,1,-1)}" th:value="${s}" th:text="|${s} sao|" th:selected="${review != null and review.stars == s}"></option></select></label>
+            <label>Nhận xét công khai trên hồ sơ gia sư (ẩn tên học viên)<textarea class="form-control" name="comment" rows="3" maxlength="500" th:text="${review?.text}" required></textarea></label>
+            <button class="btn btn-primary">Đăng đánh giá</button>
+        </form>
+        <a class="d-inline-block mt-3" th:if="${room.tutor.user.enabled and room.tutor.approvalStatus.name() == 'APPROVED'}" th:href="@{/tutors/{id}(id=${room.tutor.id})}">Xem hồ sơ gia sư</a>
+    </section>
+</div>

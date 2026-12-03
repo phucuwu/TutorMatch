@@ -1,5 +1,6 @@
 package com.example.tutormatch.controller;
 
+import com.example.tutormatch.classroom.ClassroomService;
 import com.example.tutormatch.dto.SearchForm;
 import com.example.tutormatch.service.MatchingService;
 import com.example.tutormatch.service.ShortlistService;
@@ -23,6 +24,7 @@ public class ShortlistController {
 
     private final ShortlistService shortlist;
     private final MatchingService matching;
+    private final ClassroomService classroom;
 
     @GetMapping
     String list(Principal principal, @RequestParam(required = false) Integer weeklyHours, Model model) {
@@ -34,7 +36,9 @@ public class ShortlistController {
         model.addAttribute("weeklyHours", hours);
         model.addAttribute("minHours", MIN_HOURS);
         model.addAttribute("maxHours", MAX_HOURS);
-        model.addAttribute("tutors", matching.saved(principal.getName()));
+        var tutors = matching.saved(principal.getName());
+        model.addAttribute("tutors", tutors);
+        model.addAttribute("ratings", classroom.ratings(tutors.keySet()));
         model.addAttribute("unavailable", shortlist.unavailableCount(principal.getName()));
         return "student/saved";
     }

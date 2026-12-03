@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Phòng học | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/classroom.css}">
+    <script defer th:src="@{/js/classroom.js}"></script>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: dashboard('Phòng học', '/classes')}"></nav>
+<main class="container classroom">
+    <a class="back-link" th:href="@{/classes}"><i class="bi bi-arrow-left"></i> Lịch và lớp học</a>
+    <header class="class-heading">
+        <h1><th:block th:replace="~{fragments/layout :: subject(${room.subject.name})}"></th:block></h1>
+        <p><span th:text="${#messages.msg('tutor.level.' + room.level.name())}"></span> · <span th:text="${tutor ? 'Học viên ' + room.student.fullName : 'Gia sư ' + room.tutor.user.fullName}"></span></p>
+    </header>
+    <nav th:attr="data-attention-url=@{/classes/{id}/attention(id=${room.id})}" class="room-tabs" aria-label="Nội dung lớp học">
+        <a th:href="@{/classes/{id}(id=${room.id},tab='progress')}" th:attr="aria-current=${tab == 'progress' ? 'page' : null}"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> Tiến độ</a>
+        <a th:href="@{/classes/{id}(id=${room.id},tab='schedule')}" th:attr="aria-current=${tab == 'schedule' ? 'page' : null}"><i class="bi bi-calendar-event" aria-hidden="true"></i> Buổi học</a>
+        <a th:href="@{/classes/{id}(id=${room.id},tab='goals')}" th:attr="aria-current=${tab == 'goals' ? 'page' : null}"><i class="bi bi-bullseye" aria-hidden="true"></i> Mục tiêu</a>
+        <a th:href="@{/classes/{id}(id=${room.id},tab='homework')}" th:attr="aria-current=${tab == 'homework' ? 'page' : null}"><i class="bi bi-journal-check" aria-hidden="true"></i> Bài tập <span class="count-badge" data-count="homework" th:hidden="${attention.homework == 0}" th:text="${attention.homework}" title="bài cần xử lý"></span></a>
+        <a th:href="@{/classes/{id}(id=${room.id},tab='messages')}" th:attr="aria-current=${tab == 'messages' ? 'page' : null}"><i class="bi bi-chat-dots" aria-hidden="true"></i> Tin nhắn <span class="count-badge" data-count="messages" th:hidden="${attention.messages == 0}" th:text="${attention.messages}" title="tin chưa đọc"></span></a>
+        <a th:href="@{/classes/{id}(id=${room.id},tab='journal')}" th:attr="aria-current=${tab == 'journal' ? 'page' : null}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Nhật ký</a>
+        <a th:href="@{/classes/{id}(id=${room.id},tab='cards')}" th:attr="aria-current=${tab == 'cards' ? 'page' : null}"><i class="bi bi-stack" aria-hidden="true"></i> Thẻ ôn tập <span class="count-badge" data-count="cards" th:hidden="${attention.cards == 0}" th:text="${attention.cards}" title="thẻ đến hạn"></span></a>
+        <a th:href="@{/classes/{id}(id=${room.id},tab='review')}" th:attr="aria-current=${tab == 'review' ? 'page' : null}"><i class="bi bi-star" aria-hidden="true"></i> Đánh giá</a>
+    </nav>
+    <p th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></p>
+    <p th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></p>
+    <th:block th:replace="~{classroom/__${tab}__ :: content}"></th:block>
+</main>
+</body></html>

@@ -18,7 +18,8 @@ public class GlobalExceptionHandler {
         if (error instanceof ResponseStatusException e) {
             status = HttpStatus.valueOf(e.getStatusCode().value());
             message = e.getReason();
-        } else if (error instanceof org.springframework.web.method.annotation.MethodArgumentTypeMismatchException) {
+        } else if (error instanceof org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
+                || error instanceof org.springframework.web.bind.MissingServletRequestParameterException) {
             status = HttpStatus.BAD_REQUEST;
             message = "Giá trị đã nhập không hợp lệ.";
         } else if (error instanceof NoResourceFoundException) {

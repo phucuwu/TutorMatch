@@ -1,0 +1,14 @@
+<div th:fragment="content" class="d-grid gap-3">
+    <section class="panel"><h2>Mục tiêu của lớp</h2>
+        <form class="stack" method="post" th:action="@{/classes/{room}/goals(room=${room.id})}">
+            <label>Mục tiêu mới<input class="form-control" name="title" type="text" maxlength="180" placeholder="Ví dụ: Giải đúng 5 bài phương trình bậc hai" required></label>
+            <button class="btn btn-primary">Thêm mục tiêu</button>
+        </form>
+        <p th:if="${goals.empty}">Lớp chưa đặt mục tiêu.</p>
+        <form class="entry d-flex gap-3 align-items-center" th:each="goal : ${goals}" method="post" th:action="@{/classes/{room}/goals/{id}(room=${room.id},id=${goal.id})}">
+            <input type="hidden" name="achieved" th:value="${!goal.achieved}">
+            <span class="flex-grow-1" th:classappend="${goal.achieved} ? 'text-decoration-line-through'" th:text="${goal.text}"></span>
+            <button class="btn btn-outline-primary btn-sm" th:text="${goal.achieved ? 'Mở lại' : 'Đánh dấu đạt'}"></button>
+        </form>
+    </section>
+</div>

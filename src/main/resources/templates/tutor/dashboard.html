@@ -35,6 +35,7 @@
             <h3 class="h5" th:text="${booking.student.fullName}"></h3>
             </td><td><div th:replace="~{tutor/booking-details :: details(${booking})}"></div>
             </td><td><p th:if="${booking.status.name() == 'ACCEPTED'}">
+                <a class="btn btn-primary mb-2" th:href="@{/classes/{id}(id=${booking.id})}">Vào phòng học</a><br>
                 <b>Email học viên</b> <a th:href="|mailto:${booking.student.email}|" th:text="${booking.student.email}"></a>
             </p>
             <div class="d-flex flex-wrap gap-2" th:if="${booking.status.name() == 'PENDING'}">

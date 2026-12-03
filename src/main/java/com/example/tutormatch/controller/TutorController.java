@@ -1,4 +1,5 @@
 package com.example.tutormatch.controller;
+import com.example.tutormatch.classroom.ClassroomService;
 import com.example.tutormatch.service.TutorProfileService;
 import com.example.tutormatch.dto.TutorProfileForm;
 import com.example.tutormatch.service.CvStorage;
@@ -35,8 +36,11 @@ public class TutorController {
     private final CvStorage cvStorage;
 
     private final ShortlistService shortlist;
+    private final ClassroomService classroom;
 
-    public TutorController(TutorProfileService profiles, BookingService bookings, CvStorage cvStorage, ShortlistService shortlist) {
+    public TutorController(TutorProfileService profiles, BookingService bookings, CvStorage cvStorage, ShortlistService shortlist,
+                           ClassroomService classroom) {
+        this.classroom = classroom;
         this.shortlist = shortlist;
         this.profiles = profiles;
         this.bookings = bookings;
@@ -97,6 +101,9 @@ public class TutorController {
         model.addAttribute("selectedOffering", offering);
         TutorProfile profile = profiles.viewProfile(id, false);
         model.addAttribute("profile", profile);
+        var reviews = classroom.publicReviews(id);
+        model.addAttribute("reviews", reviews);
+        model.addAttribute("averageStars", reviews.stream().mapToInt(r -> r.getStars()).average().orElse(0));
         model.addAttribute("offerings", profiles.offerings(id));
         return "tutor/public-profile";
     }

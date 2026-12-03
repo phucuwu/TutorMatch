@@ -25,7 +25,11 @@ public class SearchController {
         validator.validate(form).forEach(v -> errors.rejectValue(v.getPropertyPath().toString(), "invalid", v.getMessage()));
         if (form.getMinRate() != null && form.getMaxRate() != null && form.getMinRate().compareTo(form.getMaxRate()) > 0)
             errors.rejectValue("maxRate", "range", "Học phí tối đa phải bằng hoặc cao hơn mức tối thiểu.");
-        if (!errors.hasErrors()) model.addAttribute("results", matching.search(form));
+        if (!errors.hasErrors()) {
+            var results = matching.search(form);
+            model.addAttribute("results", results.tutors());
+            model.addAttribute("ratings", results.ratings());
+        }
         if (request.isUserInRole("STUDENT")) {
             model.addAttribute("savedIds", matching.savedIds(request.getUserPrincipal().getName()));
         }
