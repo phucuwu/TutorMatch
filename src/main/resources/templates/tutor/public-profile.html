@@ -14,7 +14,14 @@
             <p class="lead" th:if="${profile.hourlyRate != null}" th:text="|${#numbers.formatDecimal(profile.hourlyRate, 1, 'POINT', 0, 'COMMA')} đ/giờ|"></p>
             <p th:if="${profile.teachingMode != null}" th:text="${profile.teachingMode.name() == 'IN_PERSON' ? 'Tại nhà' : (profile.teachingMode.name() == 'BOTH' ? 'Trực tuyến &amp; tại nhà' : 'Trực tuyến')}"></p>
             <p th:unless="${#strings.isEmpty(profile.city)}" th:text="${profile.city}"></p>
-<ul class="chips"><li th:each="offering : ${offerings}" ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></li></ul></header><div class="row g-4">
+<ul class="chips"><li th:each="offering : ${offerings}" ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></li></ul>
+        <div sec:authorize="hasRole('STUDENT')">
+            <a th:if="${saved}" th:href="@{/student/saved}" class="btn btn-outline-primary">Xem danh sách đã lưu</a>
+            <form th:unless="${saved}" method="post" th:action="@{/student/saved/{id}(id=${profile.id})}">
+                <button class="btn btn-outline-primary">Lưu gia sư</button>
+            </form>
+        </div>
+    </header><div class="row g-4">
         <div class="col-lg-7">
             <section th:unless="${#strings.isEmpty(profile.bio)}" class="panel mb-4">
                 <h2 class="h4">Giới thiệu</h2>

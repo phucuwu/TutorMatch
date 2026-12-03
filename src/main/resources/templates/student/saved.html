@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gia sư đã lưu | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: dashboard('Gia sư đã lưu', '/student/saved')}"></nav>
+<main class="container py-5">
+    <h1>Gia sư đã lưu</h1>
+    <p th:if="${tutors.empty}">Chưa có gia sư nào để hiển thị. Mở hồ sơ và chọn “Lưu gia sư” để so sánh tại đây.</p>
+    <div class="panel table-responsive mb-3" th:unless="${tutors.empty}">
+        <table class="table align-middle">
+            <caption>So sánh gia sư theo học phí từ thấp đến cao</caption>
+            <thead><tr><th>Gia sư</th><th>Môn và cấp học</th><th>Học phí/giờ</th><th>Hình thức học</th><th></th></tr></thead>
+            <tbody><tr th:each="entry : ${tutors}" th:with="t=${entry.key}">
+                <th scope="row"><a th:href="@{/tutors/{id}(id=${t.id})}" th:text="${t.user.fullName}"></a></th>
+                <td><ul class="list-unstyled mb-0"><li th:each="pair : ${entry.value}">
+                    <th:block th:replace="~{fragments/layout :: subject(${pair.subject.name})}"></th:block> ·
+                    <span th:text="${#messages.msg('tutor.level.' + pair.level.name())}"></span>
+                </li></ul></td>
+                <td class="text-nowrap" th:text="|${#numbers.formatDecimal(t.hourlyRate,1,'POINT',0,'COMMA')} đ|"></td>
+                <td><span th:text="${#messages.msg('tutor.mode.' + t.teachingMode.name())}"></span>
+                    <small class="d-block" th:if="${t.city != null and t.teachingMode.name() != 'ONLINE'}" th:text="${t.city}"></small></td>
+                <td><form method="post" th:action="@{/student/saved/{id}/remove(id=${t.id})}">
+                    <button class="btn btn-outline-secondary btn-sm" th:attr="aria-label=|Bỏ lưu ${t.user.fullName}|">Bỏ lưu</button>
+                </form></td>
+            </tr></tbody>
+        </table>
+    </div>
+    <a class="btn btn-outline-primary" th:href="@{/student/search}">Tìm thêm gia sư</a>
+</main>
+</body>
+</html>

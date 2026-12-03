@@ -20,6 +20,16 @@ public interface MatchRepository extends Repository<TutorSubject, Long> {
         """)
     List<TutorProfile> search(Long subjectId, Level level, BigDecimal minRate, BigDecimal maxRate, TeachingMode mode, String city);
 
+    @Query("""
+        select t from User s join s.savedTutors t join fetch t.user
+        where s.email = :email and t.approvalStatus = com.example.tutormatch.entity.ApprovalStatus.APPROVED
+          and t.user.enabled = true order by t.hourlyRate, t.id
+        """)
+    List<TutorProfile> savedProfiles(String email);
+
+    @Query("select count(t) > 0 from User s join s.savedTutors t where s.email = :email and t.id = :id")
+    boolean isSaved(String email, Long id);
+
     @Query("select p from TutorSubject p join fetch p.subject where p.tutorProfile in :profiles order by p.subject.name, p.level")
     List<TutorSubject> subjectsFor(List<TutorProfile> profiles);
 }

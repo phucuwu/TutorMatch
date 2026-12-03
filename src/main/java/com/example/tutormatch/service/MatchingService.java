@@ -19,6 +19,14 @@ public class MatchingService {
         List<TutorProfile> profiles = matches.search(form.getSubjectId(), form.getLevel(),
                 form.getMinRate(), form.getMaxRate(), form.getMode(),
                 city == null || city.isBlank() ? null : city.strip());
+        return withOfferings(profiles);
+    }
+
+    public Map<TutorProfile,List<TutorSubject>> saved(String email) {
+        return withOfferings(matches.savedProfiles(email));
+    }
+
+    private Map<TutorProfile,List<TutorSubject>> withOfferings(List<TutorProfile> profiles) {
         Map<TutorProfile,List<TutorSubject>> results = new LinkedHashMap<>();
         for (TutorProfile profile : profiles) results.put(profile, new ArrayList<>());
         if (!profiles.isEmpty()) {
