@@ -20,6 +20,6 @@ public class SearchForm {
     @PositiveOrZero(message="Học phí phải từ 0 trở lên.") private BigDecimal maxRate;
     private TeachingMode mode;
     private String city;
-    @Pattern(regexp="rate|rating", message="Thứ tự sắp xếp không hợp lệ.")
+    @Pattern(regexp="rate|rating|weighted", message="Thứ tự sắp xếp không hợp lệ.")
     private String sort;
 }

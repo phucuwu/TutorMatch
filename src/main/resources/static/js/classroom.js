@@ -38,7 +38,7 @@ if (navigation) {
                 thread = fresh;
                 const list = thread.querySelector('.conversation');
                 list.scrollTop = list.scrollHeight;
-                newMessages.hidden = true;
+                if (newMessages) newMessages.hidden = true;
             }
         } catch {
             // Links, initial counts and the read button remain available offline.

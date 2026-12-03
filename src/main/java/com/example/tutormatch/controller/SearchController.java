@@ -30,11 +30,13 @@ public class SearchController {
         if (!errors.hasErrors()) {
             var results = matching.search(form);
             var ratings = classroom.ratings(results.keySet());
-            if ("rating".equals(form.getSort())) {
+            boolean weighted = "weighted".equals(form.getSort());
+            if (weighted || "rating".equals(form.getSort())) {
                 var entries = new java.util.ArrayList<>(results.entrySet());
                 entries.sort(java.util.Comparator.comparingDouble(entry -> {
                     var rating = ratings.get(entry.getKey().getId());
-                    return rating == null ? 0 : -rating.average();
+                    if (rating == null) return 0.0;
+                    return weighted ? -rating.weightedScore() : -rating.average();
                 }));
                 results = new java.util.LinkedHashMap<>();
                 for (var entry : entries) results.put(entry.getKey(), entry.getValue());

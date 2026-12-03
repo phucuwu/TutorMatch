@@ -116,7 +116,8 @@ public class ClassroomController {
                 model.addAttribute("ready", cards.stream().filter(c -> !c.getDueDate().isAfter(classroom.today())).toList());
             }
             case "review" -> {
-                model.addAttribute("eligible", lessons.existsByBookingIdAndTutorConfirmedAtIsNotNullAndStudentConfirmedAtIsNotNull(room));
+                model.addAttribute("eligible", lessons.existsByBookingStudentIdAndBookingTutorIdAndCompletedTrue(
+                booking.getStudent().getId(), booking.getTutor().getId()));
                 model.addAttribute("review", reviews.findFirstByBookingStudentIdAndBookingTutorIdOrderByIdDesc(
                         booking.getStudent().getId(), booking.getTutor().getId()).orElse(null));
             }

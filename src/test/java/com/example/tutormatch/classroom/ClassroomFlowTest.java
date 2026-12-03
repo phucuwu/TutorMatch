@@ -329,13 +329,31 @@ class ClassroomFlowTest {
         lesson.setEndsAt(classroom.now().minusHours(1));
         lessons.saveAndFlush(lesson);
         send(student,"lessons/" + lesson.getId() + "/complete");
-        mvc.perform(post(path + "/reviews").with(student).with(csrf()).param("stars","5").param("comment","Tự xác nhận"))
-                .andExpect(flash().attributeExists("error"));
+        assertThat(lesson.isCompleted()).isFalse();
+        send(student,"reviews","stars","4","comment","Cập nhật nhận xét từ lớp trước");
         send(tutor,"lessons/" + lesson.getId() + "/complete");
         send(student,"reviews","stars","5","comment","Sau hai buổi");
         var votes = reviews.published(room.getTutor().getId());
         assertThat(votes).singleElement().satisfies(r -> assertThat(r.getStars()).isEqualTo(5));
         mvc.perform(get("/tutors")).andExpect(content().string(containsString("1 đánh giá")));
+    }
+
+    @Test
+    void historicCompletionStillQualifiesWithoutInventingAttendanceTimes() throws Exception {
+        var historic = lessons.findByBookingIdOrderByStartsAt(room.getId()).get(0);
+        historic.setTutorConfirmedAt(null);
+        historic.setStudentConfirmedAt(null);
+        send(student,"reviews","stars","4","comment","Buổi học trước khi nâng cấp");
+        assertThat(historic.getTutorConfirmedAt()).isNull();
+        assertThat(historic.getStudentConfirmedAt()).isNull();
+    }
+
+    @Test
+    void weightedOrderingDistinguishesAnEstablishedRatingFromOneVote() {
+        var established = new ClassroomService.Rating(4.9, 30);
+        var newcomer = new ClassroomService.Rating(5.0, 1);
+        assertThat(established.weightedScore()).isGreaterThan(newcomer.weightedScore());
+        assertThat(established.average()).isLessThan(newcomer.average());
     }
 
     private void send(RequestPostProcessor actor, String action, String... params) throws Exception {

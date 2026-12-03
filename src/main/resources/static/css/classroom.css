@@ -55,3 +55,11 @@
 .classroom summary { color:var(--hust-red-dark); font-weight:600; cursor:pointer; }
 .recall-card { background:#fff6df; border-left:4px solid #c08728; padding:1.2rem; border-radius:.6rem; }
 @media(max-width:720px) { .room-grid,.class-grid { grid-template-columns:1fr; } .class-stats div {padding:.65rem;} .class-stats span {font-size:.85rem;} .classroom {padding-block:1rem 2rem;} }
+
+.lesson-row { display:grid; grid-template-columns:3.6rem minmax(0,1fr); align-items:start; gap:1rem; }
+.lesson-date { overflow:hidden; text-align:center; border:1px solid #d5dce0; border-radius:.6rem; background:white; }
+.lesson-date small { display:block; background:#374856; color:white; font-size:.72rem; padding:.15rem; }
+.lesson-date b { font-size:1.45rem; font-variant-numeric:tabular-nums; }
+.lesson-row .status-pill { margin-bottom:.5rem; }
+.lesson-row:target { outline:2px solid #9e1831; outline-offset:.2rem; border-radius:.4rem; }
+@media(max-width:480px) { .lesson-row { grid-template-columns:2.8rem minmax(0,1fr); gap:.65rem; } }

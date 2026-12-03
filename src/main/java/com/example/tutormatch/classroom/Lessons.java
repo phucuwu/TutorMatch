@@ -16,11 +16,11 @@ interface Lessons extends ClassroomRepository<Lesson> {
     List<Lesson> upcoming(String email, LocalDateTime now);
 
     @Query("""
-            select count(l) from Lesson l where (l.booking.student.id = :student or l.booking.tutor.id = :tutor)
+            select count(l) from Lesson l where (l.booking.student.id in :participants or l.booking.tutor.user.id in :participants)
             and l.booking.status = com.example.tutormatch.entity.BookingStatus.ACCEPTED
             and l.startsAt < :end and l.endsAt > :start
             """)
-    long overlaps(long student, long tutor, LocalDateTime start, LocalDateTime end);
+    long overlaps(List<Long> participants, LocalDateTime start, LocalDateTime end);
     long countByBookingIdAndCompletedTrue(long bookingId);
     @Query("""
             select l from Lesson l join fetch l.booking b join fetch b.subject where
@@ -30,5 +30,5 @@ interface Lessons extends ClassroomRepository<Lesson> {
             """)
     List<Lesson> between(String email, LocalDateTime start, LocalDateTime end);
 
-    boolean existsByBookingIdAndTutorConfirmedAtIsNotNullAndStudentConfirmedAtIsNotNull(long bookingId);
+    boolean existsByBookingStudentIdAndBookingTutorIdAndCompletedTrue(long studentId, long tutorId);
 }

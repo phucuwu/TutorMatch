@@ -10,15 +10,20 @@
     <section class="panel"><h2>Lịch của lớp</h2>
 
         <p th:if="${lessons.empty}">Chưa có buổi học. Gia sư có thể thêm lịch cho lớp.</p>
-        <article class="entry" th:id="|lesson-${lesson.id}|" th:each="lesson : ${lessons}">
-            <h3 th:text="${lesson.text}"></h3>
+        <article class="entry lesson-row" th:id="|lesson-${lesson.id}|" th:each="lesson : ${lessons}">
+            <div class="lesson-date" aria-hidden="true">
+                <small th:text="|Tháng ${lesson.startsAt.monthValue}|"></small>
+                <b th:text="${#temporals.format(lesson.startsAt,'dd')}"></b>
+            </div>
+            <div><h3 th:text="${lesson.text}"></h3>
             <p th:text="|${#temporals.format(lesson.startsAt,'dd/MM/yyyy HH:mm')} – ${#temporals.format(lesson.endsAt,lesson.startsAt.toLocalDate().equals(lesson.endsAt.toLocalDate()) ? 'HH:mm' : 'dd/MM/yyyy HH:mm')} (UTC+7)|"></p>
             <p th:if="${lesson.completed}" class="status-pill ACCEPTED">Đã hoàn thành</p>
             <small th:if="${!lesson.completed and (lesson.tutorConfirmedAt != null or lesson.studentConfirmedAt != null)}" th:text="${lesson.tutorConfirmedAt != null ? 'Gia sư đã xác nhận · Chờ học viên' : 'Học viên đã xác nhận · Chờ gia sư'}"></small>
             <div class="d-flex flex-wrap gap-2">
                 <a class="btn btn-outline-primary" th:href="@{/classes/{r}/lessons/{id}.ics(r=${room.id},id=${lesson.id})}"><i class="bi bi-calendar-plus"></i> Tải lịch (.ics)</a>
                 <form th:if="${tutor and lesson.startsAt.isAfter(now)}" data-confirm="Hủy buổi học này?" method="post" th:action="@{/classes/{room}/lessons/{id}/cancel(room=${room.id},id=${lesson.id})}"><button class="btn btn-outline-danger">Hủy buổi</button></form>
-                <form th:if="${!lesson.endsAt.isAfter(now) and (tutor ? lesson.tutorConfirmedAt == null : lesson.studentConfirmedAt == null)}" method="post" th:action="@{/classes/{room}/lessons/{id}/complete(room=${room.id},id=${lesson.id})}"><button class="btn btn-primary">Xác nhận đã học</button></form>
+                <form th:if="${!lesson.completed and !lesson.endsAt.isAfter(now) and (tutor ? lesson.tutorConfirmedAt == null : lesson.studentConfirmedAt == null)}" method="post" th:action="@{/classes/{room}/lessons/{id}/complete(room=${room.id},id=${lesson.id})}"><button class="btn btn-primary">Xác nhận đã học</button></form>
+            </div>
             </div>
         </article>
     </section>

@@ -34,6 +34,8 @@ Vào chế độ `demo`, đăng nhập bằng **Học viên 1** rồi mở **L�
 | 3:15–4:10 | **Học viên** vào lớp tiếng Anh → **Buổi học** → **Xác nhận đã học** cho buổi phát âm hôm qua mà gia sư đã xác nhận. Cả hai xác nhận mới mở được đánh giá. Mỗi học viên có một phiếu cho mỗi gia sư, kể cả khi học nhiều lớp. Mở **Đánh giá**, chọn **5 sao**, nhập “Ví dụ phát âm dễ nhớ”, rồi đăng. Mở hồ sơ gia sư để xem nhận xét ẩn tên. |
 | 4:10–5:00 | Từ **Tìm gia sư**, chọn **Đánh giá cao nhất**, nhấn tìm. Trần Quốc Bảo đứng đầu dù học phí của một số gia sư thấp hơn. Nhấn **Lưu gia sư** rồi mở **Gia sư đã lưu** để xem số sao khi so sánh. |
 
+Chọn **Điểm và số lượt đánh giá** để cân nhắc cỡ mẫu, hoặc **Đánh giá cao nhất** để xếp theo điểm trung bình thuần. Khi nâng cấp dữ liệu cũ, buổi đã đánh dấu hoàn thành vẫn được tính; hệ thống giữ nguyên lịch sử, không tạo giờ xác nhận giả. Học viên quay lại có thể cập nhật cùng một nhận xét ở bất kỳ lớp đã chấp nhận nào với gia sư đó.
+
 Với tài khoản mới, gửi và chấp nhận yêu cầu học để mở một lớp trống. Hai bên có thể vào phòng từ chính yêu cầu đã chấp nhận. Dữ liệu minh họa của hai lớp chỉ được tạo trong chế độ `demo`.
 
 ### Chạy lại kịch bản bằng trình duyệt

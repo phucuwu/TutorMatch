@@ -109,7 +109,7 @@ public class ClassroomService {
         var participants = List.of(booking.getStudent(), booking.getTutor().getUser()).stream()
                 .sorted(Comparator.comparing(User::getId)).toList();
         for (var person : participants) entityManager.lock(person, LockModeType.PESSIMISTIC_WRITE);
-        require(lessons.overlaps(booking.getStudent().getId(), booking.getTutor().getId(), start, end) == 0,
+        require(lessons.overlaps(participants.stream().map(User::getId).toList(), start, end) == 0,
                 "Gia sư hoặc học viên đã có buổi học trùng giờ.");
         var lesson = item(new Lesson(), booking, topic, 160);
         lesson.setStartsAt(start);
@@ -229,7 +229,8 @@ public class ClassroomService {
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public void review(long room, String email, int stars, String comment) {
         var booking = editAs(room, email, false);
-        require(lessons.existsByBookingIdAndTutorConfirmedAtIsNotNullAndStudentConfirmedAtIsNotNull(room), "Cần hoàn thành một buổi học trước khi đánh giá.");
+        require(lessons.existsByBookingStudentIdAndBookingTutorIdAndCompletedTrue(
+                booking.getStudent().getId(), booking.getTutor().getId()), "Cần hoàn thành một buổi học trước khi đánh giá.");
         require(stars >= 1 && stars <= 5, "Chọn từ 1 đến 5 sao.");
         String note = text(comment, 500);
         entityManager.lock(booking.getStudent(), LockModeType.PESSIMISTIC_WRITE);
@@ -280,7 +281,10 @@ public class ClassroomService {
         return length;
     }
 
-    public record Rating(double average, long votes) {}
+    public record Rating(double average, long votes) {
+        // Two neutral three-star votes temper the effect of a very small sample.
+        public double weightedScore() { return (average * votes + 6.0) / (votes + 2.0); }
+    }
 
     @Transactional(readOnly = true)
     public List<TutorReview> publicReviews(long tutorId) {
