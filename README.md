@@ -48,6 +48,13 @@ python -m playwright install chromium
 python scripts/rehearse_demo.py http://localhost:8080
 ```
 
+## Phạm vi của đồ án
+
+- Lịch hiển thị theo giờ Việt Nam (UTC+7). Tệp xuất dùng UTC để ứng dụng lịch của người nhận có thể đổi sang giờ địa phương.
+- Gia sư quản lý lịch. Khi đổi giờ, gia sư hủy buổi cũ và tạo buổi mới; học viên có thể đề nghị giờ khác qua tin nhắn trong lớp.
+- Huy hiệu và tin nhắn cập nhật khi mở ứng dụng. Phiên bản này chưa gửi email hay thông báo đẩy.
+- Hibernate cập nhật bảng với `ddl-auto=update`. Đường nâng cấp từ dữ liệu lớp cũ đã được thử trên MySQL 8.4. Khi cần đổi tên cột hoặc siết ràng buộc dữ liệu, dự án sẽ cần các migration có phiên bản.
+
 ## Chạy với MySQL
 
 Cài JDK 17 và MySQL 8. Nếu dùng Docker Compose, bạn có thể khởi động MySQL ngay trong thư mục chứa `pom.xml`:

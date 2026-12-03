@@ -1,6 +1,5 @@
 package com.example.tutormatch.controller;
 
-import com.example.tutormatch.classroom.ClassroomService;
 import com.example.tutormatch.dto.SearchForm;
 import com.example.tutormatch.service.SubjectCatalog;
 import com.example.tutormatch.service.MatchingService;
@@ -16,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class SearchController {
     private final MatchingService matching;
-    private final ClassroomService classroom;
     private final SubjectCatalog subjects;
     private final Validator validator;
 
@@ -29,20 +27,8 @@ public class SearchController {
             errors.rejectValue("maxRate", "range", "Học phí tối đa phải bằng hoặc cao hơn mức tối thiểu.");
         if (!errors.hasErrors()) {
             var results = matching.search(form);
-            var ratings = classroom.ratings(results.keySet());
-            boolean weighted = "weighted".equals(form.getSort());
-            if (weighted || "rating".equals(form.getSort())) {
-                var entries = new java.util.ArrayList<>(results.entrySet());
-                entries.sort(java.util.Comparator.comparingDouble(entry -> {
-                    var rating = ratings.get(entry.getKey().getId());
-                    if (rating == null) return 0.0;
-                    return weighted ? -rating.weightedScore() : -rating.average();
-                }));
-                results = new java.util.LinkedHashMap<>();
-                for (var entry : entries) results.put(entry.getKey(), entry.getValue());
-            }
-            model.addAttribute("results", results);
-            model.addAttribute("ratings", ratings);
+            model.addAttribute("results", results.tutors());
+            model.addAttribute("ratings", results.ratings());
         }
         if (request.isUserInRole("STUDENT")) {
             model.addAttribute("savedIds", matching.savedIds(request.getUserPrincipal().getName()));
