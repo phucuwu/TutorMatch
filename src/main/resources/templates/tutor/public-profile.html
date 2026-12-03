@@ -29,7 +29,7 @@
                 <p th:if="${profile.yearsExperience != null}" th:text="|${profile.yearsExperience} năm|"></p>
                 <p th:unless="${#strings.isEmpty(profile.experience)}" class="text-break" style="white-space: pre-wrap" th:text="${profile.experience}"></p>
             </section>
-            <section class="mb-4" th:unless="${offerings.empty}">
+            <section class="panel mb-4" th:unless="${offerings.empty}">
                 <h2 class="h4">Môn học và cấp học</h2>
                 <ul><li th:each="offering : ${offerings}" ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></li></ul>
             </section>
