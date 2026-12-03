@@ -18,7 +18,8 @@
         <fieldset class="mb-3" th:if="${@environment.matchesProfiles('demo') and @environment.getProperty('app.seed.enabled') == 'true'}">
             <legend class="h6">Điền tài khoản trình diễn</legend>
             <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="student1">Học viên</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="student1">Học viên 1</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="student2">Học viên 2</button>
                 <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="tutor1">Gia sư đã duyệt</button>
                 <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="tutor5">Gia sư chờ duyệt</button>
                 <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="admin">Quản trị viên</button>

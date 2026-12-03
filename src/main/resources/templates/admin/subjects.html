@@ -21,6 +21,7 @@
     <p th:if="${#lists.isEmpty(subjects)}" class="text-body-secondary">Chưa có môn học.</p>
     <div th:unless="${#lists.isEmpty(subjects)}" class="table-responsive"><table class="table table-hover"><thead><tr><th>Tên môn học</th><th>Thao tác</th></tr></thead><tbody>
         <tr th:each="subject : ${subjects}"><td>
+            <strong><th:block th:replace="~{fragments/layout :: subject(${subject.name})}"></th:block></strong>
             <form th:action="@{/admin/subjects/{id}(id=${subject.id})}" method="post" class="d-flex gap-2">
                 <label class="visually-hidden" th:for="|subject-${subject.id}|"
                        th:text="|Tên môn ${subject.name}|"></label>

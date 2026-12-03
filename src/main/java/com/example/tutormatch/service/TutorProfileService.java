@@ -12,11 +12,9 @@ import com.example.tutormatch.entity.TeachingMode;
 import com.example.tutormatch.entity.TutorProfile;
 import com.example.tutormatch.entity.TutorSubject;
 import com.example.tutormatch.entity.User;
-import com.example.tutormatch.repository.SubjectRepository;
 import com.example.tutormatch.repository.TutorProfileRepository;
 import com.example.tutormatch.repository.TutorSubjectRepository;
 import com.example.tutormatch.repository.UserRepository;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,12 +38,12 @@ public class TutorProfileService {
     private final TutorSubjectQueries subjectQueries;
     private final TutorAccountQueries accounts;
     private final UserRepository users;
-    private final SubjectRepository catalog;
+    private final SubjectCatalog catalog;
     private final CvStorage cvStorage;
 
     public TutorProfileService(TutorProfileRepository profiles, TutorSubjectRepository subjects,
                                TutorProfileQueries profileQueries, TutorSubjectQueries subjectQueries,
-                               TutorAccountQueries accounts, UserRepository users, SubjectRepository catalog,
+                               TutorAccountQueries accounts, UserRepository users, SubjectCatalog catalog,
                                CvStorage cvStorage) {
         this.profiles = profiles;
         this.subjects = subjects;
@@ -74,7 +72,7 @@ public class TutorProfileService {
     }
 
     public List<Subject> catalog() {
-        return catalog.findAll(Sort.by("name"));
+        return catalog.all();
     }
 
     @Transactional

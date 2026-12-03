@@ -112,10 +112,6 @@ public class AdminService {
         user.setEnabled(enabled);
     }
 
-    public List<Subject> subjects() {
-        return subjects.findAll(Sort.by("name", "id"));
-    }
-
     @Transactional
     public void addSubject(String name) {
         String normalized = subjectName(name);

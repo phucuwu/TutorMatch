@@ -42,7 +42,7 @@
         </th:block>
         <th:block th:if="${tutor.teachingMode != null}">
             <dt class="col-sm-3">Hình thức dạy</dt>
-            <dd class="col-sm-9" th:text="${tutor.teachingMode.name() == 'IN_PERSON' ? 'Tại nhà' : (tutor.teachingMode.name() == 'BOTH' ? 'Trực tuyến &amp; tại nhà' : 'Trực tuyến')}"></dd>
+            <dd class="col-sm-9" th:text="${#messages.msg('tutor.mode.' + tutor.teachingMode.name())}"></dd>
         </th:block>
         <th:block th:unless="${#lists.isEmpty(subjects)}">
             <dt class="col-sm-3">Môn dạy</dt>

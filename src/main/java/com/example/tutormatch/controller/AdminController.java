@@ -1,4 +1,5 @@
 package com.example.tutormatch.controller;
+import com.example.tutormatch.service.SubjectCatalog;
 import com.example.tutormatch.service.AdminService;
 import com.example.tutormatch.exception.AdminRuleException;
 
@@ -24,7 +25,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminController {
     private final AdminService service;
 
-    public AdminController(AdminService service) {
+    private final SubjectCatalog catalog;
+
+    public AdminController(AdminService service, SubjectCatalog catalog) {
+        this.catalog = catalog;
         this.service = service;
     }
 
@@ -86,7 +90,7 @@ public class AdminController {
 
     @GetMapping("/subjects")
     public String subjects(Model model) {
-        model.addAttribute("subjects", service.subjects());
+        model.addAttribute("subjects", catalog.all());
         return "admin/subjects";
     }
 

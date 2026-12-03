@@ -65,6 +65,17 @@ class ShortlistTest {
     }
 
     @Test
+    void savingFromResultsKeepsActiveFilters() throws Exception {
+        var profile = tutor(1);
+        mvc.perform(post(LIST + "/" + profile.getId() + "/from-search").with(student).with(csrf())
+                        .param("level", "HIGH_SCHOOL").param("maxRate", "250000"))
+                .andExpect(redirectedUrl("/student/search?level=HIGH_SCHOOL&maxRate=250000"));
+        mvc.perform(get("/student/search").param("level", "HIGH_SCHOOL").param("maxRate", "250000").with(student))
+                .andExpect(status().isOk()).andExpect(model().attribute("savedIds", hasItem(profile.getId())))
+                .andExpect(content().string(containsString("Đã lưu · Xem danh sách")));
+    }
+
+    @Test
     void clearingUnavailableTutorsPreservesPublicTutors() throws Exception {
         var first = tutor(1);
         var second = tutor(2);

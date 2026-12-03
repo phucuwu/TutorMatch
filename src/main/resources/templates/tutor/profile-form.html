@@ -45,7 +45,7 @@
             <label for="teachingMode" class="form-label">Hình thức dạy</label>
             <select class="form-select" th:field="*{teachingMode}" required>
                 <option value="">Chọn hình thức</option>
-                <option th:each="mode : ${modes}" th:value="${mode}" th:text="${mode.name() == 'IN_PERSON' ? 'Tại nhà' : (mode.name() == 'BOTH' ? 'Trực tuyến &amp; tại nhà' : 'Trực tuyến')}"></option>
+                <option th:each="mode : ${modes}" th:value="${mode}" th:text="${#messages.msg('tutor.mode.' + mode.name())}"></option>
             </select>
             <div class="text-danger" th:errors="*{teachingMode}"></div>
         </div>

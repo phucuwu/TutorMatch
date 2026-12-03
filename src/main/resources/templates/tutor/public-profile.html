@@ -7,12 +7,13 @@
     <th:block th:replace="~{fragments/layout :: assets}"></th:block>
 </head>
 <body>
-<nav th:replace="~{fragments/layout :: nav}"></nav>
+<th:block sec:authorize="!hasRole('STUDENT')"><nav th:replace="~{fragments/layout :: nav}"></nav></th:block>
+<th:block sec:authorize="hasRole('STUDENT')"><nav th:replace="~{fragments/layout :: dashboard('Hồ sơ gia sư', '/student/search')}"></nav></th:block>
 <main class="container py-5">
     <div class="flash-area" th:if="${error}"><div class="toast show alert alert-danger" role="alert"><div class="d-flex gap-3"><span th:text="${error}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
     <header class="panel profile-head mb-4"><span th:replace="~{fragments/layout :: avatar(${profile.user.fullName})}"></span>            <h1 th:text="${profile.user.fullName}"></h1>
             <p class="lead" th:if="${profile.hourlyRate != null}" th:text="|${#numbers.formatDecimal(profile.hourlyRate, 1, 'POINT', 0, 'COMMA')} đ/giờ|"></p>
-            <p th:if="${profile.teachingMode != null}" th:text="${profile.teachingMode.name() == 'IN_PERSON' ? 'Tại nhà' : (profile.teachingMode.name() == 'BOTH' ? 'Trực tuyến &amp; tại nhà' : 'Trực tuyến')}"></p>
+            <p th:if="${profile.teachingMode != null}" th:text="${#messages.msg('tutor.mode.' + profile.teachingMode.name())}"></p>
             <p th:unless="${#strings.isEmpty(profile.city)}" th:text="${profile.city}"></p>
 <ul class="chips"><li th:each="offering : ${offerings}" ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></li></ul>
         <div sec:authorize="hasRole('STUDENT')">
@@ -71,6 +72,6 @@
             <a class="btn btn-primary" th:href="@{/student/book/{id}(id=${profile.id},offering=${selectedOffering})}">Đăng nhập để gửi yêu cầu học</a>
         </div>
     </div>
-</main><footer th:replace="~{fragments/layout :: footer}"></footer>
+</main><th:block sec:authorize="!hasRole('STUDENT')"><footer th:replace="~{fragments/layout :: footer}"></footer></th:block>
 </body>
 </html>

@@ -22,6 +22,10 @@ public class MatchingService {
         return withOfferings(profiles);
     }
 
+    public Set<Long> savedIds(String email) {
+        return matches.savedIds(email);
+    }
+
     public Map<TutorProfile,List<TutorSubject>> saved(String email) {
         return withOfferings(matches.savedProfiles(email));
     }

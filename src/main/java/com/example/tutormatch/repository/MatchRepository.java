@@ -1,5 +1,6 @@
 package com.example.tutormatch.repository;
 
+import java.util.Set;
 import com.example.tutormatch.entity.*;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
@@ -32,6 +33,9 @@ public interface MatchRepository extends Repository<TutorSubject, Long> {
           and (t.approvalStatus <> com.example.tutormatch.entity.ApprovalStatus.APPROVED or t.user.enabled = false)
         """)
     long unavailableCount(String email);
+
+    @Query("select t.id from User s join s.savedTutors t where s.email = :email")
+    Set<Long> savedIds(String email);
 
     @Query("select count(t) > 0 from User s join s.savedTutors t where s.email = :email and t.id = :id")
     boolean isSaved(String email, Long id);

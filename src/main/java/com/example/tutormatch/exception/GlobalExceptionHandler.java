@@ -1,4 +1,5 @@
 package com.example.tutormatch.exception;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.slf4j.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
@@ -17,6 +18,9 @@ public class GlobalExceptionHandler {
         if (error instanceof ResponseStatusException e) {
             status = HttpStatus.valueOf(e.getStatusCode().value());
             message = e.getReason();
+        } else if (error instanceof NoResourceFoundException) {
+            status = HttpStatus.NOT_FOUND;
+            message = "Không tìm thấy trang.";
         } else if (error instanceof AccessDeniedException) {
             status = HttpStatus.FORBIDDEN;
             message = "Bạn không có quyền thực hiện thao tác này.";
@@ -27,6 +31,7 @@ public class GlobalExceptionHandler {
             log.error("Lỗi khi xử lý yêu cầu", error);
         }
         ModelAndView view = new ModelAndView("error", "detail", message);
+        view.addObject("status", status.value());
         view.setStatus(status);
         return view;
     }

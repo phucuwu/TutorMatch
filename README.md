@@ -67,7 +67,7 @@ Trong chế độ demo, chọn vai trò ở trang đăng nhập để điền t�
 
 ## So sánh gia sư trước khi đặt lịch
 
-Đăng nhập bằng tài khoản học viên và mở hồ sơ của hai gia sư từ trang tìm kiếm. Nhấn **Lưu gia sư** trên mỗi hồ sơ. Mục **Gia sư đã lưu** hiển thị môn, cấp học, học phí và hình thức dạy để so sánh. Nhấn tên để mở lại hồ sơ và gửi yêu cầu học, hoặc **Bỏ lưu** để xóa khỏi danh sách cá nhân.
+Đăng nhập bằng tài khoản học viên và mở hồ sơ của hai gia sư từ trang tìm kiếm. Nhấn **Lưu gia sư** trên hồ sơ hoặc ngay trong kết quả để giữ bộ lọc đang dùng. Mục **Gia sư đã lưu** hiển thị môn, cấp học, kinh nghiệm, học vấn, học phí và hình thức dạy để so sánh. Nhấn tên để mở lại hồ sơ và gửi yêu cầu học, hoặc **Bỏ lưu** để xóa khỏi danh sách cá nhân.
 
 ## Cách tìm gia sư
 
