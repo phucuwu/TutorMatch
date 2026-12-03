@@ -23,12 +23,13 @@ public class ShortlistService {
 
     @Transactional(readOnly = true)
     public long unavailableCount(String email) {
-        return matches.unavailableCount(email);
+        return matches.unavailableIds(email).size();
     }
 
     public void clearUnavailable(String email) {
         User student = accounts.lockByEmail(email).orElseThrow();
-        student.getSavedTutors().removeIf(profile -> !BookingService.isPublic(profile));
+        var unavailable = matches.unavailableIds(email);
+        student.getSavedTutors().removeIf(profile -> unavailable.contains(profile.getId()));
     }
 
     public void save(String email, Long id) {

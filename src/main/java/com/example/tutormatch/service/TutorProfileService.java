@@ -62,8 +62,7 @@ public class TutorProfileService {
     }
 
     public TutorProfile viewProfile(Long id, boolean administrator) {
-        return profileQueries.findWithUserById(id)
-                .filter(profile -> administrator || BookingService.isPublic(profile))
+        return (administrator ? profileQueries.findWithUserById(id) : profileQueries.findPublicById(id))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 

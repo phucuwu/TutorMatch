@@ -65,6 +65,15 @@ class ShortlistTest {
     }
 
     @Test
+    void estimatesFourWeeksAtTheSelectedHours() throws Exception {
+        mvc.perform(post(LIST + "/" + tutor(1).getId()).with(student).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        mvc.perform(get(LIST).param("weeklyHours", "3").with(student))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("2.640.000 đ")));
+        mvc.perform(get(LIST).param("weeklyHours", "0").with(student)).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void savingFromResultsKeepsActiveFilters() throws Exception {
         var profile = tutor(1);
         mvc.perform(post(LIST + "/" + profile.getId() + "/from-search").with(student).with(csrf())

@@ -52,8 +52,7 @@ public class BookingService {
             throw new IllegalArgumentException("Nhập lịch học tối đa 255 ký tự và lời nhắn tối đa 1.000 ký tự.");
         }
 
-        TutorProfile tutor = profiles.findWithUserById(tutorId)
-                .filter(BookingService::isPublic)
+        TutorProfile tutor = profiles.findPublicById(tutorId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         TutorSubject offering = subjects.findByTutorProfileIdAndSubjectIdAndLevel(tutorId, subjectId, level)
                 .orElseThrow(() -> new IllegalArgumentException("Hãy chọn môn học và cấp học mà gia sư đang dạy."));
@@ -124,10 +123,6 @@ public class BookingService {
         if (user.getRole() != role || !user.isEnabled()) {
             throw forbidden();
         }
-    }
-
-    static boolean isPublic(TutorProfile tutor) {
-        return tutor.getApprovalStatus() == ApprovalStatus.APPROVED && tutor.getUser().isEnabled();
     }
 
     private static ResponseStatusException forbidden() {

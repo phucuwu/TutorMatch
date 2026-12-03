@@ -20,7 +20,7 @@
             <p role="status" class="text-success mb-2" th:if="${justSaved}">Đã lưu gia sư vào danh sách của bạn.</p>
             <a th:if="${saved}" th:href="@{/student/saved}" class="btn btn-outline-primary">Xem danh sách đã lưu</a>
             <form th:unless="${saved}" method="post" th:action="@{/student/saved/{id}(id=${profile.id})}">
-                <input th:if="${selectedOffering}" type="hidden" name="offering" th:value="${selectedOffering}">
+                <input id="saved-offering" type="hidden" name="offering" th:value="${selectedOffering}">
                 <button class="btn btn-outline-primary">Lưu gia sư</button>
             </form>
         </div>

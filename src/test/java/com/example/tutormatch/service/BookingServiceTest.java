@@ -88,10 +88,9 @@ public class BookingServiceTest {
     }
 
     @Test
-    void rejectsRequestsForUnapprovedTutor() {
-        profile.setApprovalStatus(ApprovalStatus.PENDING);
+    void rejectsRequestsForUnavailableProfile() {
         when(accounts.lockByEmail(student.getEmail())).thenReturn(Optional.of(student));
-        when(profiles.findWithUserById(profile.getId())).thenReturn(Optional.of(profile));
+        when(profiles.findPublicById(profile.getId())).thenReturn(Optional.empty());
 
         assertThatThrownBy(this::create).isInstanceOfSatisfying(ResponseStatusException.class,
                 error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
@@ -101,7 +100,7 @@ public class BookingServiceTest {
     @Test
     void rejectsSubjectAndLevelNotOfferedByTutor() {
         when(accounts.lockByEmail(student.getEmail())).thenReturn(Optional.of(student));
-        when(profiles.findWithUserById(profile.getId())).thenReturn(Optional.of(profile));
+        when(profiles.findPublicById(profile.getId())).thenReturn(Optional.of(profile));
 
         assertThatThrownBy(this::create).isInstanceOf(IllegalArgumentException.class);
         verifyNoInteractions(bookings);
@@ -161,7 +160,7 @@ public class BookingServiceTest {
 
     private void givenPublicOffering() {
         when(accounts.lockByEmail(student.getEmail())).thenReturn(Optional.of(student));
-        when(profiles.findWithUserById(profile.getId())).thenReturn(Optional.of(profile));
+        when(profiles.findPublicById(profile.getId())).thenReturn(Optional.of(profile));
         when(subjects.findByTutorProfileIdAndSubjectIdAndLevel(profile.getId(), subject.getId(), Level.HIGH_SCHOOL))
                 .thenReturn(Optional.of(offering));
     }

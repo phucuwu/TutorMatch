@@ -1,7 +1,9 @@
 package com.example.tutormatch.controller;
 
-import java.util.List;
+import com.example.tutormatch.dto.SearchForm;
 import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.example.tutormatch.service.MatchingService;
 import com.example.tutormatch.service.ShortlistService;
 import java.security.Principal;
@@ -19,7 +21,12 @@ public class ShortlistController {
     private final MatchingService matching;
 
     @GetMapping
-    String list(Principal principal, Model model) {
+    String list(Principal principal, @RequestParam(defaultValue = "2") int weeklyHours, Model model) {
+        if (weeklyHours < 1 || weeklyHours > 20) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Số giờ học mỗi tuần phải từ 1 đến 20.");
+        }
+        model.addAttribute("weeklyHours", weeklyHours);
         model.addAttribute("tutors", matching.saved(principal.getName()));
         model.addAttribute("unavailable", shortlist.unavailableCount(principal.getName()));
         return "student/saved";
@@ -29,7 +36,7 @@ public class ShortlistController {
     String save(@PathVariable Long id, @RequestParam(required = false) String offering,
                 Principal principal, RedirectAttributes redirect) {
         shortlist.save(principal.getName(), id);
-        if (offering != null && !offering.isBlank()) {
+        if (offering != null && offering.matches("[0-9]{1,19}:[A-Z_]{1,16}")) {
             redirect.addAttribute("offering", offering);
         }
         redirect.addFlashAttribute("justSaved", true);
@@ -40,7 +47,7 @@ public class ShortlistController {
     String saveFromSearch(@PathVariable Long id, Principal principal, @RequestParam Map<String, String> filters,
                           RedirectAttributes redirect) {
         shortlist.save(principal.getName(), id);
-        for (String key : List.of("subjectId", "level", "mode", "minRate", "maxRate", "city")) {
+        for (String key : SearchForm.FILTER_NAMES) {
             String value = filters.get(key);
             if (value != null && !value.isBlank()) {
                 redirect.addAttribute(key, value);
@@ -50,16 +57,23 @@ public class ShortlistController {
     }
 
     @PostMapping("/clear-unavailable")
-    String clearUnavailable(Principal principal, RedirectAttributes redirect) {
+    String clearUnavailable(Principal principal, @RequestParam(required = false) Integer weeklyHours, RedirectAttributes redirect) {
         shortlist.clearUnavailable(principal.getName());
         redirect.addFlashAttribute("notice", "Đã bỏ lưu các hồ sơ không công khai.");
-        return "redirect:/student/saved";
+        return returnToList(weeklyHours, redirect);
     }
 
     @PostMapping("/{id}/remove")
-    String remove(@PathVariable Long id, Principal principal, RedirectAttributes redirect) {
+    String remove(@PathVariable Long id, Principal principal, @RequestParam(required = false) Integer weeklyHours, RedirectAttributes redirect) {
         shortlist.remove(principal.getName(), id);
         redirect.addFlashAttribute("notice", "Đã bỏ lưu gia sư.");
+        return returnToList(weeklyHours, redirect);
+    }
+
+    private String returnToList(Integer weeklyHours, RedirectAttributes redirect) {
+        if (weeklyHours != null && weeklyHours >= 1 && weeklyHours <= 20) {
+            redirect.addAttribute("weeklyHours", weeklyHours);
+        }
         return "redirect:/student/saved";
     }
 }

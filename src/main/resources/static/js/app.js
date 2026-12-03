@@ -76,3 +76,11 @@ if (teachingMode) {
     teachingMode.addEventListener("change", updateCityFilter);
     updateCityFilter();
 }
+
+const bookingOffering = document.querySelector("#offering");
+const savedOffering = document.querySelector("#saved-offering");
+if (bookingOffering && savedOffering) {
+    savedOffering.form.addEventListener("submit", () => {
+        savedOffering.value = bookingOffering.value;
+    });
+}

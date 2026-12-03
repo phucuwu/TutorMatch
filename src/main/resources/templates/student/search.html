@@ -20,7 +20,7 @@
 <div sec:authorize="hasRole('STUDENT')" class="mt-2">
     <a th:if="${savedIds.contains(t.id)}" th:href="@{/student/saved}">Đã lưu · Xem danh sách</a>
     <form th:unless="${savedIds.contains(t.id)}" method="post" th:action="@{/student/saved/{id}/from-search(id=${t.id})}">
-        <input th:each="key : ${ {'subjectId','level','mode','minRate','maxRate','city'} }" th:if="${form[key] != null}" type="hidden" th:name="${key}" th:value="${form[key]}">
+        <input th:each="key : ${form.filterNames}" th:if="${form[key] != null}" type="hidden" th:name="${key}" th:value="${form[key]}">
         <button class="btn btn-outline-secondary btn-sm">Lưu gia sư</button>
     </form>
 </div></article></div></section></div></main></body></html>
