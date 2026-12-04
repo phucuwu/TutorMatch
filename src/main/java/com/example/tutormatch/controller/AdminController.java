@@ -1,6 +1,12 @@
 package com.example.tutormatch.controller;
 import com.example.tutormatch.service.SubjectCatalog;
 import com.example.tutormatch.service.AdminService;
+import com.example.tutormatch.service.ReportService;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import java.nio.charset.StandardCharsets;
 import com.example.tutormatch.exception.AdminRuleException;
 
 import java.security.Principal;
@@ -26,8 +32,10 @@ public class AdminController {
     private final AdminService service;
 
     private final SubjectCatalog catalog;
+    private final ReportService reports;
 
-    public AdminController(AdminService service, SubjectCatalog catalog) {
+    public AdminController(AdminService service, SubjectCatalog catalog, ReportService reports) {
+        this.reports = reports;
         this.catalog = catalog;
         this.service = service;
     }
@@ -37,6 +45,22 @@ public class AdminController {
         model.addAttribute("overview", service.overview());
         model.addAttribute("bookingStatuses", BookingStatus.values());
         return "admin/dashboard";
+    }
+
+    @GetMapping("/reports")
+    public String reports(Model model) {
+        model.addAttribute("rows", reports.tutorPerformance());
+        return "admin/reports";
+    }
+
+    @GetMapping("/reports/tutors.csv")
+    public ResponseEntity<String> reportCsv() {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename("bao-cao-gia-su.csv").build().toString())
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+                .body(reports.tutorPerformanceCsv());
     }
 
     @GetMapping("/tutors")

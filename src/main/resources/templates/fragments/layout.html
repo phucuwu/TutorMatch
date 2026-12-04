@@ -17,6 +17,7 @@
 <a sec:authorize="hasRole('ADMIN')" th:classappend="${active == '/admin/users' ? 'selected' : ''}" th:href="@{/admin/users}"><i class="bi bi-people"></i>Tài khoản</a>
 <a sec:authorize="hasRole('ADMIN')" th:classappend="${active == '/admin/subjects' ? 'selected' : ''}" th:href="@{/admin/subjects}"><i class="bi bi-book"></i>Môn học</a>
 <a sec:authorize="hasRole('ADMIN')" th:classappend="${active == '/admin/bookings' ? 'selected' : ''}" th:href="@{/admin/bookings}"><i class="bi bi-calendar3"></i>Yêu cầu học</a>
+<a sec:authorize="hasRole('ADMIN')" th:classappend="${active == '/admin/reports' ? 'selected' : ''}" th:href="@{/admin/reports}"><i class="bi bi-bar-chart"></i>Báo cáo</a>
 <a sec:authorize="hasRole('STUDENT')" th:classappend="${active == '/student/search' ? 'selected' : ''}" th:href="@{/student/search}"><i class="bi bi-search"></i>Tìm gia sư</a>
 <a sec:authorize="hasRole('STUDENT')" th:classappend="${active == '/student/saved' ? 'selected' : ''}" th:href="@{/student/saved}"><i class="bi bi-bookmark"></i>Gia sư đã lưu</a>
 <a sec:authorize="hasRole('STUDENT')" th:classappend="${active == '/student/requests' ? 'selected' : ''}" th:href="@{/student/requests}"><i class="bi bi-calendar3"></i>Yêu cầu của tôi</a>
