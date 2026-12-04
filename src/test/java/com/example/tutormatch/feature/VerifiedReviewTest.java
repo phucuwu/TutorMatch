@@ -5,6 +5,7 @@ import com.example.tutormatch.repository.BookingRequestRepository;
 import com.example.tutormatch.repository.SubjectRepository;
 import com.example.tutormatch.repository.TutorProfileQueries;
 import com.example.tutormatch.repository.UserRepository;
+import com.example.tutormatch.service.RatingService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -15,6 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasEntry;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -40,6 +43,27 @@ class VerifiedReviewTest {
 
     private Long tutor1Id() {
         return profiles.findByUserId(users.findByEmail("tutor1@tutormatch.vn").orElseThrow().getId()).orElseThrow().getId();
+    }
+
+    @Test
+    void disablingAStudentHidesTheirTrialReviewAndRecalculatesThePublicRating() throws Exception {
+        var trial = yesterdaysTrial();
+        String comment = "Nhận xét của học viên bị khóa";
+        String base = "/student/requests/" + trial.getId();
+        mvc.perform(post(base + "/attended").with(student1).with(csrf()));
+        mvc.perform(post(base + "/review").with(student1).with(csrf()).param("rating", "1").param("comment", comment))
+                .andExpect(flash().attribute("success", "Cảm ơn bạn đã đánh giá."));
+
+        mvc.perform(post("/admin/users/" + trial.getStudent().getId() + "/enabled")
+                        .with(user("admin@tutormatch.vn").roles("ADMIN")).with(csrf()).param("enabled", "false"))
+                .andExpect(flash().attribute("success", "Đã khóa tài khoản."));
+
+        Long tutorId = tutor1Id();
+        mvc.perform(get("/tutors/" + tutorId))
+                .andExpect(content().string(not(containsString(comment))))
+                .andExpect(model().attribute("rating", new RatingService.Summary(5, 1)));
+        mvc.perform(get("/tutors"))
+                .andExpect(model().attribute("trialRatings", hasEntry(tutorId, new RatingService.Summary(5, 1))));
     }
 
     @Test

@@ -1,4 +1,5 @@
 package com.example.tutormatch.service;
+import com.example.tutormatch.classroom.ParticipantSchedule;
 import com.example.tutormatch.repository.TutorSubjectQueries;
 import com.example.tutormatch.repository.TutorProfileQueries;
 import com.example.tutormatch.repository.TutorAccountQueries;
@@ -43,6 +44,7 @@ public class BookingServiceTest {
     @Mock private TutorProfileQueries profiles;
     @Mock private TutorSubjectQueries subjects;
     @Mock private com.example.tutormatch.repository.TutorAvailabilityRepository availability;
+    @Mock private ParticipantSchedule schedule;
     private BookingService service;
 
     private final User student = user(1L, "student@example.com", Role.STUDENT);
@@ -53,7 +55,7 @@ public class BookingServiceTest {
 
     @BeforeEach
     void fixtures() {
-        service = new BookingService(bookings, bookingQueries, accounts, users, profiles, subjects, availability,
+        service = new BookingService(bookings, bookingQueries, accounts, users, profiles, subjects, availability, schedule,
                 java.time.Clock.systemDefaultZone());
         profile.setId(5L);
         profile.setUser(tutor);
@@ -116,7 +118,7 @@ public class BookingServiceTest {
             when(users.findByEmail(student.getEmail())).thenReturn(Optional.of(student));
             service.cancel(student.getEmail(), booking.getId());
         } else {
-            when(accounts.lockByEmail(tutor.getEmail())).thenReturn(Optional.of(tutor));
+            when(users.findByEmail(tutor.getEmail())).thenReturn(Optional.of(tutor));
             service.respond(tutor.getEmail(), booking.getId(), status == BookingStatus.ACCEPTED);
         }
 
@@ -128,7 +130,7 @@ public class BookingServiceTest {
     void rejectsTutorRespondingToAnotherTutorsRequest() {
         BookingRequest booking = givenBooking(BookingStatus.PENDING);
         User otherTutor = user(20L, "other@example.com", Role.TUTOR);
-        when(accounts.lockByEmail(otherTutor.getEmail())).thenReturn(Optional.of(otherTutor));
+        when(users.findByEmail(otherTutor.getEmail())).thenReturn(Optional.of(otherTutor));
 
         assertThatThrownBy(() -> service.respond(otherTutor.getEmail(), booking.getId(), true))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
@@ -152,7 +154,7 @@ public class BookingServiceTest {
     @EnumSource(value = BookingStatus.class, names = {"ACCEPTED", "DECLINED", "CANCELLED"})
     void preventsReopeningTerminalBooking(BookingStatus status) {
         BookingRequest booking = givenBooking(status);
-        when(accounts.lockByEmail(tutor.getEmail())).thenReturn(Optional.of(tutor));
+        when(users.findByEmail(tutor.getEmail())).thenReturn(Optional.of(tutor));
 
         assertThatThrownBy(() -> service.respond(tutor.getEmail(), booking.getId(), true))
                 .isInstanceOf(IllegalArgumentException.class);

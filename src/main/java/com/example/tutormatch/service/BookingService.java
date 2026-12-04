@@ -1,4 +1,5 @@
 package com.example.tutormatch.service;
+import com.example.tutormatch.classroom.ParticipantSchedule;
 import com.example.tutormatch.repository.TutorSubjectQueries;
 import com.example.tutormatch.repository.TutorProfileQueries;
 import com.example.tutormatch.repository.TutorAccountQueries;
@@ -15,6 +16,7 @@ import com.example.tutormatch.repository.BookingRequestRepository;
 import com.example.tutormatch.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -34,6 +36,7 @@ public class BookingService {
     private final TutorProfileQueries profiles;
     private final TutorSubjectQueries subjects;
     private final TutorAvailabilityRepository availability;
+    private final ParticipantSchedule participantSchedule;
     private final Clock clock;
 
     public static final int MAX_DAYS_AHEAD = 60;
@@ -42,8 +45,9 @@ public class BookingService {
     public BookingService(BookingRequestRepository bookings, BookingQueries bookingQueries,
                           TutorAccountQueries accounts, UserRepository users,
                           TutorProfileQueries profiles, TutorSubjectQueries subjects,
-                          TutorAvailabilityRepository availability, Clock clock) {
+                          TutorAvailabilityRepository availability, ParticipantSchedule participantSchedule, Clock clock) {
         this.availability = availability;
+        this.participantSchedule = participantSchedule;
         this.clock = clock;
         this.bookings = bookings;
         this.bookingQueries = bookingQueries;
@@ -99,31 +103,28 @@ public class BookingService {
         bookings.save(booking);
     }
 
-    @Transactional
+    // Read the current reservations after taking the participant locks, including on MySQL.
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void respond(String email, Long id, boolean accept) {
-        // Lock order for every acceptance: tutor account, booking, student account. Tutors and students are
-        // disjoint roles, so this order cannot form a cycle with other booking operations.
-        User tutor = accounts.lockByEmail(email).orElseThrow(BookingService::forbidden);
-        requireRole(tutor, Role.TUTOR);
+        User tutor = account(email, Role.TUTOR);
         BookingRequest booking = findForUpdate(id);
         if (!booking.getTutor().getUser().getId().equals(tutor.getId())) {
             throw forbidden();
         }
         if (accept && booking.getProposedStart() != null && booking.getStatus() == BookingStatus.PENDING) {
-            accounts.lockById(booking.getStudent().getId());
+            participantSchedule.lockParticipants(booking);
             LocalDateTime start = booking.getProposedStart();
+            LocalDateTime end = booking.getProposedEnd();
             if (!start.isAfter(LocalDateTime.now(clock))) {
                 throw new IllegalArgumentException("Giờ học thử này đã qua. Hãy từ chối để học viên chọn giờ khác.");
             }
             if (!fitsWeeklyHours(booking.getTutor().getId(), start)) {
                 throw new IllegalArgumentException("Giờ học thử không còn nằm trong giờ dạy hằng tuần của bạn.");
             }
-            if (!bookingQueries.lockTutorBookingsAt(booking.getTutor().getId(), BookingStatus.ACCEPTED, start,
-                    booking.getId()).isEmpty()) {
+            if (participantSchedule.overlaps(List.of(tutor.getId()), start, end)) {
                 throw new IllegalArgumentException("Bạn đã nhận một buổi học khác vào giờ này.");
             }
-            if (!bookingQueries.lockStudentBookingsAt(booking.getStudent().getId(), BookingStatus.ACCEPTED, start,
-                    booking.getId()).isEmpty()) {
+            if (participantSchedule.overlaps(List.of(booking.getStudent().getId()), start, end)) {
                 throw new IllegalArgumentException("Học viên đã có buổi học khác vào giờ này.");
             }
         }
