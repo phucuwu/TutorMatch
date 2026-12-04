@@ -11,6 +11,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @Controller
 public class BookingController {
@@ -27,8 +31,12 @@ public class BookingController {
     }
 
     @PostMapping("/student/requests")
-    String request(@RequestParam Long tutorId, @RequestParam String offering, @RequestParam String preferredSchedule,
-                   @RequestParam(defaultValue = "") String message, Principal principal, RedirectAttributes flash) {
+    String request(@RequestParam Long tutorId, @RequestParam String offering,
+                   @RequestParam(defaultValue = "") String preferredSchedule,
+                   @RequestParam(defaultValue = "") String message,
+                   @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate proposedDate,
+                   @RequestParam(required = false) Integer proposedHour,
+                   Principal principal, RedirectAttributes flash) {
         try {
             String[] parts = offering.split(":", 2);
             if (parts.length != 2) {
@@ -42,7 +50,14 @@ public class BookingController {
             } catch (IllegalArgumentException error) {
                 throw new IllegalArgumentException("Hãy chọn môn học và cấp học.");
             }
-            bookings.create(principal.getName(), tutorId, subjectId, level, preferredSchedule, message);
+            LocalDateTime proposedStart = null;
+            if (proposedDate != null || proposedHour != null) {
+                if (proposedDate == null || proposedHour == null || proposedHour < 0 || proposedHour > 23) {
+                    throw new IllegalArgumentException("Hãy chọn cả ngày và giờ học thử.");
+                }
+                proposedStart = LocalDateTime.of(proposedDate, LocalTime.of(proposedHour, 0));
+            }
+            bookings.create(principal.getName(), tutorId, subjectId, level, preferredSchedule, message, proposedStart);
             flash.addFlashAttribute("success", "Đã gửi yêu cầu học.");
             return "redirect:/student/requests";
         } catch (IllegalArgumentException error) {

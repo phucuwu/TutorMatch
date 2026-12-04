@@ -18,6 +18,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.example.tutormatch.entity.TutorAvailability;
+import com.example.tutormatch.repository.TutorAvailabilityRepository;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -28,10 +33,18 @@ public class BookingService {
     private final UserRepository users;
     private final TutorProfileQueries profiles;
     private final TutorSubjectQueries subjects;
+    private final TutorAvailabilityRepository availability;
+    private final Clock clock;
+
+    public static final int MAX_DAYS_AHEAD = 60;
+    private static final DateTimeFormatter SLOT = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy");
 
     public BookingService(BookingRequestRepository bookings, BookingQueries bookingQueries,
                           TutorAccountQueries accounts, UserRepository users,
-                          TutorProfileQueries profiles, TutorSubjectQueries subjects) {
+                          TutorProfileQueries profiles, TutorSubjectQueries subjects,
+                          TutorAvailabilityRepository availability, Clock clock) {
+        this.availability = availability;
+        this.clock = clock;
         this.bookings = bookings;
         this.bookingQueries = bookingQueries;
         this.accounts = accounts;
@@ -43,12 +56,21 @@ public class BookingService {
     @Transactional
     public void create(String email, Long tutorId, Long subjectId, Level level,
                        String preferredSchedule, String message) {
+        create(email, tutorId, subjectId, level, preferredSchedule, message, null);
+    }
+
+    @Transactional
+    public void create(String email, Long tutorId, Long subjectId, Level level,
+                       String preferredSchedule, String message, LocalDateTime proposedStart) {
         User student = accounts.lockByEmail(email).orElseThrow(BookingService::forbidden);
         requireRole(student, Role.STUDENT);
-        String schedule = preferredSchedule.strip();
-        String note = message.strip();
+        String schedule = preferredSchedule == null ? "" : preferredSchedule.strip();
+        if (schedule.isEmpty() && proposedStart != null) {
+            schedule = "Học thử lúc " + proposedStart.format(SLOT);
+        }
+        String note = message == null ? "" : message.strip();
         if (schedule.isEmpty() || schedule.length() > 255 || note.length() > 1000) {
-            throw new IllegalArgumentException("Nhập lịch học tối đa 255 ký tự và lời nhắn tối đa 1.000 ký tự.");
+            throw new IllegalArgumentException("Chọn giờ học thử hoặc nhập lịch mong muốn (tối đa 255 ký tự); lời nhắn tối đa 1.000 ký tự.");
         }
 
         TutorProfile tutor = profiles.findPublicById(tutorId)
@@ -58,6 +80,9 @@ public class BookingService {
         if (bookingQueries.existsByStudentIdAndTutorIdAndStatus(student.getId(), tutorId, BookingStatus.PENDING)) {
             throw new IllegalArgumentException("Bạn đã gửi một yêu cầu đang chờ gia sư trả lời.");
         }
+        if (proposedStart != null) {
+            validateTrialTime(tutorId, proposedStart);
+        }
 
         BookingRequest booking = new BookingRequest();
         booking.setStudent(student);
@@ -66,18 +91,64 @@ public class BookingService {
         booking.setLevel(offering.getLevel());
         booking.setPreferredSchedule(schedule);
         booking.setMessage(note);
+        booking.setProposedStart(proposedStart);
         booking.setStatus(BookingStatus.PENDING);
         bookings.save(booking);
     }
 
     @Transactional
     public void respond(String email, Long id, boolean accept) {
-        User tutor = account(email, Role.TUTOR);
+        // Lock order for every acceptance: tutor account, booking, student account. Tutors and students are
+        // disjoint roles, so this order cannot form a cycle with other booking operations.
+        User tutor = accounts.lockByEmail(email).orElseThrow(BookingService::forbidden);
+        requireRole(tutor, Role.TUTOR);
         BookingRequest booking = findForUpdate(id);
         if (!booking.getTutor().getUser().getId().equals(tutor.getId())) {
             throw forbidden();
         }
+        if (accept && booking.getProposedStart() != null && booking.getStatus() == BookingStatus.PENDING) {
+            accounts.lockById(booking.getStudent().getId());
+            LocalDateTime start = booking.getProposedStart();
+            if (!start.isAfter(LocalDateTime.now(clock))) {
+                throw new IllegalArgumentException("Giờ học thử này đã qua. Hãy từ chối để học viên chọn giờ khác.");
+            }
+            if (!fitsWeeklyHours(booking.getTutor().getId(), start)) {
+                throw new IllegalArgumentException("Giờ học thử không còn nằm trong giờ dạy hằng tuần của bạn.");
+            }
+            if (!bookingQueries.lockTutorBookingsAt(booking.getTutor().getId(), BookingStatus.ACCEPTED, start,
+                    booking.getId()).isEmpty()) {
+                throw new IllegalArgumentException("Bạn đã nhận một buổi học khác vào giờ này.");
+            }
+            if (!bookingQueries.lockStudentBookingsAt(booking.getStudent().getId(), BookingStatus.ACCEPTED, start,
+                    booking.getId()).isEmpty()) {
+                throw new IllegalArgumentException("Học viên đã có buổi học khác vào giờ này.");
+            }
+        }
         transition(booking, accept ? BookingStatus.ACCEPTED : BookingStatus.DECLINED);
+    }
+
+    private void validateTrialTime(Long tutorId, LocalDateTime start) {
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (start.getMinute() != 0 || start.getSecond() != 0 || start.getNano() != 0) {
+            throw new IllegalArgumentException("Giờ học thử phải bắt đầu đúng giờ.");
+        }
+        if (!start.isAfter(now) || start.isAfter(now.plusDays(MAX_DAYS_AHEAD))) {
+            throw new IllegalArgumentException("Hãy chọn giờ học thử trong vòng " + MAX_DAYS_AHEAD + " ngày tới.");
+        }
+        if (!fitsWeeklyHours(tutorId, start)) {
+            throw new IllegalArgumentException("Giờ học thử phải nằm trong giờ dạy hằng tuần của gia sư.");
+        }
+        if (bookingQueries.existsByTutorIdAndStatusAndProposedStart(tutorId, BookingStatus.ACCEPTED, start)) {
+            throw new IllegalArgumentException("Gia sư đã có buổi học vào giờ này. Hãy chọn giờ khác.");
+        }
+    }
+
+    /** A tutor with no published hours accepts any hour; otherwise the whole trial must fit one window. */
+    private boolean fitsWeeklyHours(Long tutorId, LocalDateTime start) {
+        List<TutorAvailability> hours = availability.findByTutorProfileIdOrderByDayOfWeekAscStartHourAsc(tutorId);
+        int hour = start.getHour();
+        return hours.isEmpty() || hours.stream().anyMatch(slot -> slot.getDayOfWeek() == start.getDayOfWeek()
+                && slot.getStartHour() <= hour && hour + BookingRequest.TRIAL_HOURS <= slot.getEndHour());
     }
 
     @Transactional
@@ -88,6 +159,10 @@ public class BookingService {
             throw forbidden();
         }
         transition(booking, BookingStatus.CANCELLED);
+    }
+
+    public LocalDateTime now() {
+        return LocalDateTime.now(clock);
     }
 
     @Transactional(readOnly = true)

@@ -130,6 +130,9 @@ public class TutorController {
         model.addAttribute("profile", profile);
         model.addAttribute("offerings", profiles.offerings(id));
         model.addAttribute("availability", availability.forProfile(id));
+        java.time.LocalDateTime now = bookings.now();
+        model.addAttribute("trialMinDate", now.toLocalDate());
+        model.addAttribute("trialMaxDate", now.plusDays(BookingService.MAX_DAYS_AHEAD).toLocalDate());
         return "tutor/public-profile";
     }
 

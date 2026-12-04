@@ -61,9 +61,25 @@
                                 th:selected="${selectedOffering == offering.subject.id + ':' + offering.level.name()}"><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></option>
                     </select>
                 </div>
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6">Giờ học thử (1 giờ)</legend>
+                    <div class="row g-2">
+                        <div class="col-7"><label for="proposedDate" class="visually-hidden">Ngày học thử</label>
+                            <input class="form-control" type="date" id="proposedDate" name="proposedDate"
+                                   th:min="${trialMinDate}" th:max="${trialMaxDate}"></div>
+                        <div class="col-5"><label for="proposedHour" class="visually-hidden">Giờ bắt đầu</label>
+                            <select class="form-select" id="proposedHour" name="proposedHour">
+                                <option value="">Giờ</option>
+                                <option th:each="h : ${#numbers.sequence(0, 23)}" th:value="${h}" th:text="|${h}:00|"></option>
+                            </select></div>
+                    </div>
+                    <small class="text-body-secondary" th:unless="${availability.empty}">Chọn giờ nằm trong giờ dạy hằng tuần của gia sư.</small>
+                </fieldset>
                 <div class="mb-3">
-                    <label for="preferredSchedule" class="form-label">Lịch học mong muốn</label>
-                    <input class="form-control" id="preferredSchedule" name="preferredSchedule" maxlength="255" required>
+                    <label for="preferredSchedule" class="form-label">Lịch học mong muốn sau buổi thử</label>
+                    <input class="form-control" id="preferredSchedule" name="preferredSchedule" maxlength="255"
+                           placeholder="Ví dụ: tối thứ Ba và thứ Năm">
+                    <small class="text-body-secondary">Không bắt buộc nếu bạn đã chọn giờ học thử.</small>
                 </div>
                 <div class="mb-3">
                     <label for="message" class="form-label">Lời nhắn cho gia sư</label>

@@ -13,6 +13,19 @@ import java.util.List;
 import java.util.Optional;
 
 public interface BookingQueries extends Repository<BookingRequest, Long> {
+    /** Locking read, so it sees the latest committed acceptances even under REPEATABLE READ. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select b from BookingRequest b where b.tutor.id = :tutorId and b.status = :status and b.proposedStart = :start and b.id <> :id")
+    List<BookingRequest> lockTutorBookingsAt(@Param("tutorId") Long tutorId, @Param("status") BookingStatus status,
+                                             @Param("start") java.time.LocalDateTime start, @Param("id") Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select b from BookingRequest b where b.student.id = :studentId and b.status = :status and b.proposedStart = :start and b.id <> :id")
+    List<BookingRequest> lockStudentBookingsAt(@Param("studentId") Long studentId, @Param("status") BookingStatus status,
+                                               @Param("start") java.time.LocalDateTime start, @Param("id") Long id);
+
+    boolean existsByTutorIdAndStatusAndProposedStart(Long tutorId, BookingStatus status, java.time.LocalDateTime start);
+
     boolean existsByStudentIdAndTutorIdAndStatus(Long studentId, Long tutorId, BookingStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

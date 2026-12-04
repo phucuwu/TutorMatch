@@ -21,7 +21,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
@@ -43,7 +42,8 @@ public class BookingServiceTest {
     @Mock private UserRepository users;
     @Mock private TutorProfileQueries profiles;
     @Mock private TutorSubjectQueries subjects;
-    @InjectMocks private BookingService service;
+    @Mock private com.example.tutormatch.repository.TutorAvailabilityRepository availability;
+    private BookingService service;
 
     private final User student = user(1L, "student@example.com", Role.STUDENT);
     private final User tutor = user(2L, "tutor@example.com", Role.TUTOR);
@@ -53,6 +53,8 @@ public class BookingServiceTest {
 
     @BeforeEach
     void fixtures() {
+        service = new BookingService(bookings, bookingQueries, accounts, users, profiles, subjects, availability,
+                java.time.Clock.systemDefaultZone());
         profile.setId(5L);
         profile.setUser(tutor);
         profile.setApprovalStatus(ApprovalStatus.APPROVED);
@@ -114,7 +116,7 @@ public class BookingServiceTest {
             when(users.findByEmail(student.getEmail())).thenReturn(Optional.of(student));
             service.cancel(student.getEmail(), booking.getId());
         } else {
-            when(users.findByEmail(tutor.getEmail())).thenReturn(Optional.of(tutor));
+            when(accounts.lockByEmail(tutor.getEmail())).thenReturn(Optional.of(tutor));
             service.respond(tutor.getEmail(), booking.getId(), status == BookingStatus.ACCEPTED);
         }
 
@@ -126,7 +128,7 @@ public class BookingServiceTest {
     void rejectsTutorRespondingToAnotherTutorsRequest() {
         BookingRequest booking = givenBooking(BookingStatus.PENDING);
         User otherTutor = user(20L, "other@example.com", Role.TUTOR);
-        when(users.findByEmail(otherTutor.getEmail())).thenReturn(Optional.of(otherTutor));
+        when(accounts.lockByEmail(otherTutor.getEmail())).thenReturn(Optional.of(otherTutor));
 
         assertThatThrownBy(() -> service.respond(otherTutor.getEmail(), booking.getId(), true))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
@@ -150,7 +152,7 @@ public class BookingServiceTest {
     @EnumSource(value = BookingStatus.class, names = {"ACCEPTED", "DECLINED", "CANCELLED"})
     void preventsReopeningTerminalBooking(BookingStatus status) {
         BookingRequest booking = givenBooking(status);
-        when(users.findByEmail(tutor.getEmail())).thenReturn(Optional.of(tutor));
+        when(accounts.lockByEmail(tutor.getEmail())).thenReturn(Optional.of(tutor));
 
         assertThatThrownBy(() -> service.respond(tutor.getEmail(), booking.getId(), true))
                 .isInstanceOf(IllegalArgumentException.class);

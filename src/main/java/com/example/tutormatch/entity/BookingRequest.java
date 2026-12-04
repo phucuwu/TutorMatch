@@ -35,18 +35,28 @@ public class BookingRequest {
     @Column(length = 2000)
     private String message;
 
+    /** Start of a one-hour trial lesson, in Vietnam local time. Null for free-text requests. */
+    private LocalDateTime proposedStart;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private BookingStatus status = BookingStatus.PENDING;
 
     @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt = LocalDateTime.now(com.example.tutormatch.config.TimeConfig.ZONE);
 
     @Column(nullable = false)
-    private LocalDateTime updatedAt = LocalDateTime.now();
+    private LocalDateTime updatedAt = LocalDateTime.now(com.example.tutormatch.config.TimeConfig.ZONE);
+
+    public LocalDateTime getProposedEnd() {
+        return proposedStart == null ? null : proposedStart.plusHours(TRIAL_HOURS);
+    }
+
+    public static final int TRIAL_HOURS = 1;
+
 
     @PreUpdate
     void touch() {
-        updatedAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now(com.example.tutormatch.config.TimeConfig.ZONE);
     }
 }
