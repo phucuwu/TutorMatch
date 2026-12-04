@@ -43,6 +43,10 @@
                 <h2 class="h4">Môn học và cấp học</h2>
                 <ul><li th:each="offering : ${offerings}" ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></li></ul>
             </section>
+            <section class="panel mb-4" th:unless="${availability.empty}">
+                <h2 class="h4">Giờ dạy hằng tuần</h2>
+                <ul class="list-unstyled mb-0"><li th:each="slot : ${availability}"><b th:text="#{${'day.' + slot.dayOfWeek.name()}}"></b> · <span th:text="|${slot.startHour}:00 – ${slot.endHour}:00|"></span></li></ul>
+            </section>
             <a th:if="${profile.cvFilePath}" class="btn btn-outline-secondary" th:href="@{/tutors/{id}/cv(id=${profile.id})}">Tải CV (PDF)</a>
         </div>
         <div class="col-lg-5" sec:authorize="hasRole('STUDENT')" th:unless="${offerings.empty}">

@@ -28,6 +28,32 @@
         </div>
     </section>
 
+    <section id="gio-day" class="card card-body my-4" th:if="${profile != null}">
+        <h2 class="h4"><i class="bi bi-calendar-week"></i> Giờ dạy hằng tuần</h2>
+        <p class="text-body-secondary">Học viên thấy các khung giờ này trên hồ sơ công khai khi chọn lịch học.</p>
+        <p th:if="${availability.empty}">Bạn chưa thêm khung giờ nào.</p>
+        <ul class="list-unstyled availability-list" th:unless="${availability.empty}">
+            <li th:each="slot : ${availability}" class="d-flex align-items-center gap-2 py-1">
+                <span class="fw-semibold" th:text="#{${'day.' + slot.dayOfWeek.name()}}"></span>
+                <span th:text="|${slot.startHour}:00 – ${slot.endHour}:00|"></span>
+                <form method="post" class="ms-auto" th:action="@{/tutor/availability/{id}/delete(id=${slot.id})}">
+                    <button class="btn btn-outline-secondary btn-sm" th:attr="aria-label=|Xóa khung giờ ${slot.startHour}:00 – ${slot.endHour}:00|">Xóa</button>
+                </form>
+            </li>
+        </ul>
+        <form method="post" th:action="@{/tutor/availability}" class="row g-2 align-items-end">
+            <div class="col-sm-4"><label for="dayOfWeek" class="form-label">Ngày</label>
+                <select id="dayOfWeek" name="dayOfWeek" class="form-select" required>
+                    <option th:each="day : ${days}" th:value="${day}" th:text="#{${'day.' + day.name()}}"></option>
+                </select></div>
+            <div class="col-sm-3"><label for="startHour" class="form-label">Từ (giờ)</label>
+                <input id="startHour" name="startHour" type="number" min="0" max="23" value="18" class="form-control" required></div>
+            <div class="col-sm-3"><label for="endHour" class="form-label">Đến (giờ)</label>
+                <input id="endHour" name="endHour" type="number" min="1" max="24" value="20" class="form-control" required></div>
+            <div class="col-sm-2"><button class="btn btn-primary w-100">Thêm</button></div>
+        </form>
+    </section>
+
     <section>
         <h2 class="h4">Yêu cầu học</h2>
         <p th:if="${bookings.empty}">Bạn chưa nhận được yêu cầu học nào.</p>

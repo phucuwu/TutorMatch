@@ -5,14 +5,17 @@ import com.example.tutormatch.entity.Level;
 import com.example.tutormatch.entity.Role;
 import com.example.tutormatch.entity.Subject;
 import com.example.tutormatch.entity.TeachingMode;
+import com.example.tutormatch.entity.TutorAvailability;
 import com.example.tutormatch.entity.TutorProfile;
 import com.example.tutormatch.entity.TutorSubject;
 import com.example.tutormatch.entity.User;
 import com.example.tutormatch.repository.SubjectRepository;
+import com.example.tutormatch.repository.TutorAvailabilityRepository;
 import com.example.tutormatch.repository.TutorProfileRepository;
 import com.example.tutormatch.repository.TutorSubjectRepository;
 import com.example.tutormatch.repository.UserRepository;
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.boot.ApplicationArguments;
@@ -39,9 +42,12 @@ public class DemoData implements ApplicationRunner {
     private final TutorProfileRepository profiles;
     private final TutorSubjectRepository tutorSubjects;
     private final PasswordEncoder encoder;
+    private final TutorAvailabilityRepository availability;
 
     public DemoData(UserRepository users, SubjectRepository subjects, TutorProfileRepository profiles,
-                    TutorSubjectRepository tutorSubjects, PasswordEncoder encoder) {
+                    TutorSubjectRepository tutorSubjects, PasswordEncoder encoder,
+                    TutorAvailabilityRepository availability) {
+        this.availability = availability;
         this.users = users;
         this.subjects = subjects;
         this.profiles = profiles;
@@ -64,6 +70,8 @@ public class DemoData implements ApplicationRunner {
             var profile = createProfile(tutor, index + 1, index < 4);
             addSubject(profile, catalog.get(tutor.firstSubject()), Level.HIGH_SCHOOL);
             addSubject(profile, catalog.get(tutor.secondSubject()), Level.SECONDARY);
+            addHours(profile, DayOfWeek.SATURDAY, 8 + index, 10 + index);
+            addHours(profile, DayOfWeek.values()[index % 5], 18, 21);
         }
     }
 
@@ -107,6 +115,15 @@ public class DemoData implements ApplicationRunner {
         tutorSubject.setSubject(subject);
         tutorSubject.setLevel(level);
         tutorSubjects.save(tutorSubject);
+    }
+
+    private void addHours(TutorProfile profile, DayOfWeek day, int start, int end) {
+        TutorAvailability slot = new TutorAvailability();
+        slot.setTutorProfile(profile);
+        slot.setDayOfWeek(day);
+        slot.setStartHour(start);
+        slot.setEndHour(end);
+        availability.save(slot);
     }
 
     private record DemoTutor(String name, String city, TeachingMode mode, int years, int rate,
