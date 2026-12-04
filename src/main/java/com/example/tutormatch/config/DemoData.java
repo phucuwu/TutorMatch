@@ -88,6 +88,12 @@ public class DemoData implements ApplicationRunner {
         LocalDateTime thisHour = LocalDateTime.now(clock).truncatedTo(ChronoUnit.HOURS);
         // Yesterday's trial is ready for the student to confirm and rate during a live demo.
         pastTrial(student1, created.get(0), catalog.get(0), thisHour.minusDays(1), false, null, null);
+        // Earlier, already-reviewed trials so ratings appear in search results from the start.
+        pastTrial(student2, created.get(0), catalog.get(0), thisHour.minusDays(9), true, 5,
+                "Giải thích dễ hiểu, có bài tập về nhà rõ ràng.");
+        pastTrial(student1, created.get(1), catalog.get(4), thisHour.minusDays(6), true, 4,
+                "Buổi học đúng giờ, phát âm chuẩn.");
+        pastTrial(student2, created.get(2), catalog.get(2), thisHour.minusDays(4), true, 5, null);
     }
 
     private void pastTrial(User student, TutorProfile tutor, Subject subject, LocalDateTime start,
@@ -104,6 +110,9 @@ public class DemoData implements ApplicationRunner {
         booking.setCreatedAt(start.minusDays(3));
         if (reviewed) {
             booking.setAttendanceConfirmedAt(start.plusHours(2));
+            booking.setRating(rating);
+            booking.setReviewComment(comment);
+            booking.setRatedAt(start.plusHours(2));
         }
         bookings.save(booking);
     }

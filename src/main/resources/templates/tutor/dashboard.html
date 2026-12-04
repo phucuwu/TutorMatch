@@ -9,7 +9,7 @@
 <body>
 <nav th:replace="~{fragments/layout :: dashboard('Bảng gia sư', '/tutor/dashboard')}"></nav>
 <main class="container py-5">
-    <h1>Bảng gia sư</h1><div class="tutor-stats"><div class="panel"><i class="tile-icon bi bi-clock"></i><h2 class="h6 mt-2">Chờ phản hồi</h2><strong th:text="${bookings.?[status.name() == 'PENDING'].size()}"></strong></div><div class="panel"><i class="tile-icon bi bi-check2"></i><h2 class="h6 mt-2">Đã chấp nhận</h2><strong th:text="${bookings.?[status.name() == 'ACCEPTED'].size()}"></strong></div><div class="panel"><i class="tile-icon bi bi-person-vcard"></i><h2 class="h6 mt-2">Trạng thái hồ sơ</h2><span th:if="${profile}"><span th:replace="~{fragments/layout :: status(${profile.approvalStatus}, 'approval')}"></span></span><span th:unless="${profile}">Chưa tạo</span></div></div>
+    <h1>Bảng gia sư</h1><div class="tutor-stats"><div class="panel"><i class="tile-icon bi bi-clock"></i><h2 class="h6 mt-2">Chờ phản hồi</h2><strong th:text="${bookings.?[status.name() == 'PENDING'].size()}"></strong></div><div class="panel"><i class="tile-icon bi bi-check2"></i><h2 class="h6 mt-2">Đã chấp nhận</h2><strong th:text="${bookings.?[status.name() == 'ACCEPTED'].size()}"></strong></div><div class="panel"><i class="tile-icon bi bi-star"></i><h2 class="h6 mt-2">Đánh giá</h2><span th:replace="~{fragments/layout :: stars(${rating})}"></span><span th:if="${rating.count == 0}">Chưa có</span></div><div class="panel"><i class="tile-icon bi bi-person-vcard"></i><h2 class="h6 mt-2">Trạng thái hồ sơ</h2><span th:if="${profile}"><span th:replace="~{fragments/layout :: status(${profile.approvalStatus}, 'approval')}"></span></span><span th:unless="${profile}">Chưa tạo</span></div></div>
     <div class="flash-area" th:if="${success}"><div class="toast show alert alert-success" role="alert"><div class="d-flex gap-3"><span th:text="${success}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
     <div class="flash-area" th:if="${error}"><div class="toast show alert alert-danger" role="alert"><div class="d-flex gap-3"><span th:text="${error}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
 
@@ -60,6 +60,7 @@
         <div class="table-responsive" th:unless="${bookings.empty}"><table class="table table-hover"><thead><tr><th>Học viên</th><th>Yêu cầu học</th><th>Phản hồi</th></tr></thead><tbody><tr th:each="booking : ${bookings}"><td>
             <h3 class="h5" th:text="${booking.student.fullName}"></h3>
             <small class="d-block text-success" th:if="${booking.attendanceConfirmedAt}"><i class="bi bi-check2-circle"></i> Học viên đã xác nhận buổi học</small>
+            <small class="d-block" th:if="${booking.rating}" th:text="|Đánh giá: ${booking.rating}/5|"></small>
             </td><td><div th:replace="~{tutor/booking-details :: details(${booking})}"></div>
             </td><td><p th:if="${booking.status.name() == 'ACCEPTED'}">
                 <b>Email học viên</b> <a th:href="|mailto:${booking.student.email}|" th:text="${booking.student.email}"></a>

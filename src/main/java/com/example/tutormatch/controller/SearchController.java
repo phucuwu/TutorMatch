@@ -3,6 +3,7 @@ package com.example.tutormatch.controller;
 import com.example.tutormatch.dto.SearchForm;
 import com.example.tutormatch.service.SubjectCatalog;
 import com.example.tutormatch.service.MatchingService;
+import com.example.tutormatch.service.RatingService;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,6 +18,7 @@ public class SearchController {
     private final MatchingService matching;
     private final SubjectCatalog subjects;
     private final Validator validator;
+    private final RatingService ratings;
 
     @GetMapping({"/student/search", "/tutors"})
     public String search(@ModelAttribute("form") SearchForm form, BindingResult errors,
@@ -28,6 +30,7 @@ public class SearchController {
         if (!errors.hasErrors()) {
             var results = matching.search(form);
             model.addAttribute("results", results);
+            model.addAttribute("ratings", ratings.summaries(results.keySet().stream().map(t -> t.getId()).toList()));
             model.addAttribute("alternatives", results.isEmpty() ? matching.alternatives(form) : java.util.List.of());
         }
         if (request.isUserInRole("STUDENT")) {

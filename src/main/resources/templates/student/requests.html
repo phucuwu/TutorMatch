@@ -29,6 +29,22 @@
             </form>
             <p th:if="${booking.attendanceConfirmedAt != null}" class="text-success mb-2"><i class="bi bi-check2-circle"></i>
                 <span th:text="|Đã xác nhận học lúc ${#temporals.format(booking.attendanceConfirmedAt, 'HH:mm dd/MM/yyyy')}|"></span></p>
+            <form th:if="${booking.attendanceConfirmedAt != null and booking.rating == null}" method="post" class="panel review-form"
+                  th:action="@{/student/requests/{id}/review(id=${booking.id})}">
+                <fieldset class="mb-2"><legend class="h6">Đánh giá gia sư</legend>
+                    <div class="star-input">
+                        <th:block th:each="n : ${#numbers.sequence(1,5)}">
+                            <input type="radio" name="rating" required th:id="|rating-${booking.id}-${n}|" th:value="${n}">
+                            <label th:for="|rating-${booking.id}-${n}|" th:title="|${n} sao|"><i class="bi bi-star-fill"></i><span class="visually-hidden" th:text="|${n} sao|"></span></label>
+                        </th:block>
+                    </div></fieldset>
+                <label class="form-label" th:for="|comment-${booking.id}|">Nhận xét (không bắt buộc)</label>
+                <textarea class="form-control mb-2" name="comment" rows="2" maxlength="500" th:id="|comment-${booking.id}|"></textarea>
+                <small class="d-block text-body-secondary mb-2">Đánh giá hiển thị công khai trên hồ sơ gia sư với tên “Học viên đã học thử”, không kèm tên của bạn.</small>
+                <button class="btn btn-primary">Gửi đánh giá</button>
+            </form>
+            <p th:if="${booking.rating != null}" class="mb-2"><span class="stars"><i th:each="n : ${#numbers.sequence(1,5)}" class="bi" aria-hidden="true" th:classappend="${n <= booking.rating ? 'bi-star-fill' : 'bi-star'}"></i></span>
+                <span th:text="|Bạn đã đánh giá ${booking.rating}/5|"></span></p>
         </th:block>
         <form data-confirm="Hủy yêu cầu học này?" method="post" th:action="@{/student/requests/{id}/cancel(id=${booking.id})}" th:if="${booking.status.name() == 'PENDING'}">
             <button class="btn btn-outline-danger">Hủy yêu cầu</button>

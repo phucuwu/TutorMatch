@@ -178,6 +178,25 @@ public class BookingService {
         booking.setAttendanceConfirmedAt(LocalDateTime.now(clock));
     }
 
+    /** One verified review per attended trial: 1–5 stars and an optional comment. */
+    @Transactional
+    public void review(String email, Long id, int rating, String comment) {
+        BookingRequest booking = ownStudentBooking(email, id);
+        if (booking.getAttendanceConfirmedAt() == null) {
+            throw new IllegalArgumentException("Hãy xác nhận đã học trước khi đánh giá.");
+        }
+        if (booking.getRating() != null) {
+            throw new IllegalArgumentException("Bạn đã đánh giá buổi học này.");
+        }
+        String text = comment == null ? "" : comment.strip();
+        if (rating < 1 || rating > 5 || text.length() > 500) {
+            throw new IllegalArgumentException("Chọn từ 1 đến 5 sao; nhận xét tối đa 500 ký tự.");
+        }
+        booking.setRating(rating);
+        booking.setReviewComment(text.isEmpty() ? null : text);
+        booking.setRatedAt(LocalDateTime.now(clock));
+    }
+
     private BookingRequest ownStudentBooking(String email, Long id) {
         User student = account(email, Role.STUDENT);
         BookingRequest booking = findForUpdate(id);

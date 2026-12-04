@@ -41,6 +41,14 @@ public class BookingRequest {
     /** Set when the student confirms the accepted trial took place. */
     private LocalDateTime attendanceConfirmedAt;
 
+    /** 1–5 stars, only after attendance is confirmed. */
+    private Integer rating;
+
+    @Column(length = 500)
+    private String reviewComment;
+
+    private LocalDateTime ratedAt;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private BookingStatus status = BookingStatus.PENDING;

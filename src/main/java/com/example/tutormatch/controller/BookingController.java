@@ -102,6 +102,12 @@ public class BookingController {
                 () -> bookings.confirmAttendance(principal.getName(), id));
     }
 
+    @PostMapping("/student/requests/{id}/review")
+    String review(@PathVariable Long id, @RequestParam int rating, @RequestParam(defaultValue = "") String comment,
+                  Principal principal, RedirectAttributes flash) {
+        return studentAction(flash, "Cảm ơn bạn đã đánh giá.",
+                () -> bookings.review(principal.getName(), id, rating, comment));
+    }
 
     private String studentAction(RedirectAttributes flash, String message, Runnable action) {
         try {

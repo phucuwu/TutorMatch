@@ -12,6 +12,7 @@
 <main class="container py-5">
     <div class="flash-area" th:if="${error}"><div class="toast show alert alert-danger" role="alert"><div class="d-flex gap-3"><span th:text="${error}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
     <header class="panel profile-head mb-4"><span th:replace="~{fragments/layout :: avatar(${profile.user.fullName})}"></span>            <h1 th:text="${profile.user.fullName}"></h1>
+            <p><span th:replace="~{fragments/layout :: stars(${rating})}"></span><small class="text-body-secondary" th:if="${rating.count == 0}">Chưa có đánh giá</small></p>
             <p class="lead" th:if="${profile.hourlyRate != null}" th:text="|${#numbers.formatDecimal(profile.hourlyRate, 1, 'POINT', 0, 'COMMA')} đ/giờ|"></p>
             <p th:if="${profile.teachingMode != null}" th:text="${#messages.msg('tutor.mode.' + profile.teachingMode.name())}"></p>
             <p th:unless="${#strings.isEmpty(profile.city)}" th:text="${profile.city}"></p>
@@ -42,6 +43,15 @@
             <section class="panel mb-4" th:unless="${offerings.empty}">
                 <h2 class="h4">Môn học và cấp học</h2>
                 <ul><li th:each="offering : ${offerings}" ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></li></ul>
+            </section>
+            <section class="panel mb-4" th:unless="${reviews.empty}">
+                <h2 class="h4">Đánh giá từ học viên đã học thử</h2>
+                <article th:each="r : ${reviews}" class="py-2 border-bottom">
+                    <span class="stars"><i th:each="n : ${#numbers.sequence(1,5)}" class="bi" aria-hidden="true" th:classappend="${n <= r.rating ? 'bi-star-fill' : 'bi-star'}"></i><span class="visually-hidden" th:text="|${r.rating} trên 5 sao|"></span></span>
+                    <b class="ms-1">Học viên đã học thử</b>
+                    <small class="text-body-secondary" th:text="|· ${#messages.msg('tutor.level.' + r.level.name())} · ${#temporals.format(r.ratedAt, 'dd/MM/yyyy')}|"></small>
+                    <p class="mb-0 text-break" th:if="${r.reviewComment}" th:text="${r.reviewComment}"></p>
+                </article>
             </section>
             <section class="panel mb-4" th:unless="${availability.empty}">
                 <h2 class="h4">Giờ dạy hằng tuần</h2>

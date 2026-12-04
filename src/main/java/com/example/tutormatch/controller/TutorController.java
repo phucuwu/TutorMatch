@@ -28,6 +28,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.security.Principal;
 import java.time.DayOfWeek;
 import com.example.tutormatch.service.AvailabilityService;
+import com.example.tutormatch.service.RatingService;
 import com.example.tutormatch.service.ShortlistService;
 
 @Controller
@@ -38,9 +39,11 @@ public class TutorController {
 
     private final ShortlistService shortlist;
     private final AvailabilityService availability;
+    private final RatingService ratings;
 
     public TutorController(TutorProfileService profiles, BookingService bookings, CvStorage cvStorage,
-                           ShortlistService shortlist, AvailabilityService availability) {
+                           ShortlistService shortlist, AvailabilityService availability, RatingService ratings) {
+        this.ratings = ratings;
         this.shortlist = shortlist;
         this.availability = availability;
         this.profiles = profiles;
@@ -55,6 +58,7 @@ public class TutorController {
         model.addAttribute("bookings", bookings.forTutor(principal.getName()));
         model.addAttribute("availability", profile == null ? java.util.List.of() : availability.forProfile(profile.getId()));
         model.addAttribute("days", DayOfWeek.values());
+        model.addAttribute("rating", profile == null ? RatingService.Summary.NONE : ratings.summary(profile.getId()));
         return "tutor/dashboard";
     }
 
@@ -130,9 +134,11 @@ public class TutorController {
         model.addAttribute("profile", profile);
         model.addAttribute("offerings", profiles.offerings(id));
         model.addAttribute("availability", availability.forProfile(id));
+        model.addAttribute("rating", ratings.summary(id));
         java.time.LocalDateTime now = bookings.now();
         model.addAttribute("trialMinDate", now.toLocalDate());
         model.addAttribute("trialMaxDate", now.plusDays(BookingService.MAX_DAYS_AHEAD).toLocalDate());
+        model.addAttribute("reviews", ratings.recentReviews(id));
         return "tutor/public-profile";
     }
 
