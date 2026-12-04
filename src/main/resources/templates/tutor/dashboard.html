@@ -28,6 +28,21 @@
         </div>
     </section>
 
+    <section class="card card-body my-4 d-flex flex-row flex-wrap align-items-center gap-3" th:if="${profile != null}">
+        <div class="me-auto">
+            <h2 class="h5 mb-1"><i class="bi" th:classappend="${profile.acceptingRequests ? 'bi-door-open' : 'bi-pause-circle'}"></i>
+                <span th:text="${profile.acceptingRequests ? 'Đang nhận học viên mới' : 'Tạm ngừng nhận học viên mới'}"></span></h2>
+            <p class="mb-0 text-body-secondary" th:if="${profile.acceptingRequests}">Tạm ngừng khi lịch dạy đã kín. Các yêu cầu hiện có vẫn giữ nguyên.</p>
+            <p class="mb-0 text-body-secondary" th:unless="${profile.acceptingRequests}"
+               th:text="|Từ ${#temporals.format(profile.requestsPausedAt, 'dd/MM/yyyy')}. Học viên vẫn xem được hồ sơ nhưng không thể gửi yêu cầu mới.|"></p>
+        </div>
+        <form method="post" th:action="@{/tutor/intake}">
+            <input type="hidden" name="accepting" th:value="${!profile.acceptingRequests}">
+            <button class="btn" th:classappend="${profile.acceptingRequests ? 'btn-outline-secondary' : 'btn-primary'}"
+                    th:text="${profile.acceptingRequests ? 'Tạm ngừng nhận học viên' : 'Mở lại nhận học viên'}"></button>
+        </form>
+    </section>
+
     <section id="gio-day" class="card card-body my-4" th:if="${profile != null}">
         <h2 class="h4"><i class="bi bi-calendar-week"></i> Giờ dạy hằng tuần</h2>
         <p class="text-body-secondary">Học viên thấy các khung giờ này trên hồ sơ công khai khi chọn lịch học.</p>

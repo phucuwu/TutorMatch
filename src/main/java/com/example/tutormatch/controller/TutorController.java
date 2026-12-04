@@ -63,6 +63,17 @@ public class TutorController {
         return "tutor/dashboard";
     }
 
+    @PostMapping("/tutor/intake")
+    String setIntake(@RequestParam boolean accepting, Principal principal, RedirectAttributes flash) {
+        try {
+            profiles.setAcceptingRequests(principal.getName(), accepting);
+            flash.addFlashAttribute("success", accepting ? "Đã mở lại nhận học viên mới." : "Đã tạm ngừng nhận học viên mới.");
+        } catch (IllegalArgumentException error) {
+            flash.addFlashAttribute("error", error.getMessage());
+        }
+        return "redirect:/tutor/dashboard";
+    }
+
     @PostMapping("/tutor/availability")
     String addAvailability(@RequestParam DayOfWeek dayOfWeek, @RequestParam int startHour, @RequestParam int endHour,
                            Principal principal, RedirectAttributes flash) {

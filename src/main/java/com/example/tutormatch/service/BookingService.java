@@ -75,6 +75,9 @@ public class BookingService {
 
         TutorProfile tutor = profiles.findPublicById(tutorId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (!tutor.isAcceptingRequests()) {
+            throw new IllegalArgumentException("Gia sư đang tạm ngừng nhận học viên mới.");
+        }
         TutorSubject offering = subjects.findByTutorProfileIdAndSubjectIdAndLevel(tutorId, subjectId, level)
                 .orElseThrow(() -> new IllegalArgumentException("Hãy chọn môn học và cấp học mà gia sư đang dạy."));
         if (bookingQueries.existsByStudentIdAndTutorIdAndStatus(student.getId(), tutorId, BookingStatus.PENDING)) {

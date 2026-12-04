@@ -70,6 +70,20 @@ public class TutorProfileService {
         return subjectQueries.findByTutorProfileIdOrderBySubjectNameAscLevelAsc(profileId);
     }
 
+    /** Pauses or resumes new booking requests without changing approval status. */
+    @Transactional
+    public void setAcceptingRequests(String email, boolean accepting) {
+        User user = accounts.lockByEmail(email).orElseThrow(TutorProfileService::forbidden);
+        requireTutor(user);
+        TutorProfile profile = profileQueries.findByUserId(user.getId())
+                .orElseThrow(() -> new IllegalArgumentException("Hãy tạo hồ sơ trước."));
+        if (accepting) {
+            profile.setRequestsPausedAt(null);
+        } else if (profile.getRequestsPausedAt() == null) {
+            profile.setRequestsPausedAt(java.time.LocalDateTime.now(com.example.tutormatch.config.TimeConfig.ZONE));
+        }
+    }
+
     public List<Subject> catalog() {
         return catalog.all();
     }
