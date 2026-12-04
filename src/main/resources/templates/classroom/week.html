@@ -1,0 +1,25 @@
+<section th:fragment="week" class="panel mb-4" aria-labelledby="week-title">
+    <div class="week-toolbar">
+        <div><h2 id="week-title">Lịch 7 ngày</h2><span th:text="|${#temporals.format(calendar[0].date,'dd/MM')} – ${#temporals.format(calendar[6].date,'dd/MM/yyyy')}|"></span></div>
+        <nav aria-label="Chọn tuần" class="week-controls">
+            <a th:if="${week > -104}" class="btn btn-outline-secondary btn-sm" th:href="@{/classes(week=${week - 1})}" aria-label="Tuần trước">‹</a>
+            <a class="btn btn-outline-secondary btn-sm" th:href="@{/classes}">Hôm nay</a>
+            <a th:if="${week < 104}" class="btn btn-outline-secondary btn-sm" th:href="@{/classes(week=${week + 1})}" aria-label="Tuần sau">›</a>
+        </nav>
+    </div>
+    <div class="week-grid">
+        <section class="week-day" th:each="d : ${calendar}" th:classappend="${d.date.equals(today)} ? 'is-today'">
+            <h3><small th:text="${{'Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ nhật'}[d.date.dayOfWeek.value - 1]}"></small><span th:text="${#temporals.format(d.date,'dd/MM')}"></span></h3>
+            <a th:each="l : ${d.lessons}" class="week-event" th:classappend="|class-tone-${l.booking.id % 4}|"
+               th:href="@{/classes/{id}(id=${l.booking.id},tab='schedule')} + '#lesson-' + ${l.id}">
+                <small><i class="bi bi-clock"></i> <span th:text="${l.startsAt.toLocalDate().equals(d.date) ? #temporals.format(l.startsAt,'HH:mm') : 'Tiếp tục'}"></span></small>
+                <strong th:text="${l.text}"></strong><small th:text="${@subjectCatalog.label(l.booking.subject.name)}"></small>
+            </a>
+            <a th:each="h : ${d.homework}" class="week-event due-event" th:classappend="|class-tone-${h.booking.id % 4}|"
+               th:href="@{/classes/{id}(id=${h.booking.id},tab='homework')} + '#homework-' + ${h.id}">
+                <small><i class="bi bi-journal-check"></i> Hạn nộp</small><strong th:text="${h.text}"></strong><small th:text="${@subjectCatalog.label(h.booking.subject.name)}"></small>
+            </a>
+            <span class="day-free" th:if="${d.lessons.empty and d.homework.empty}">Trống</span>
+        </section>
+    </div>
+</section>

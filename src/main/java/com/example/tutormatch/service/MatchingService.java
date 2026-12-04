@@ -1,5 +1,7 @@
 package com.example.tutormatch.service;
 
+import com.example.tutormatch.classroom.TutorRatings;
+import com.example.tutormatch.classroom.TutorRatings.Rating;
 import com.example.tutormatch.dto.SearchForm;
 import com.example.tutormatch.entity.*;
 import com.example.tutormatch.repository.MatchRepository;
@@ -17,12 +19,27 @@ import java.util.function.Consumer;
 public class MatchingService {
     private final MatchRepository matches;
 
-    public Map<TutorProfile,List<TutorSubject>> search(SearchForm form) {
+    private final TutorRatings tutorRatings;
+    private static final Rating UNRATED = new Rating(0, 0);
+
+    public record SearchResults(Map<TutorProfile,List<TutorSubject>> tutors, Map<Long,Rating> ratings) {}
+
+    public SearchResults search(SearchForm form) {
         String city = form.getMode() == TeachingMode.IN_PERSON ? form.getCity() : null;
         List<TutorProfile> profiles = matches.search(form.getSubjectId(), form.getLevel(),
                 form.getMinRate(), form.getMaxRate(), form.getMode(),
                 city == null || city.isBlank() ? null : city.strip());
-        return withOfferings(profiles);
+        var ratings = tutorRatings.ratings(profiles);
+        boolean weighted = "weighted".equals(form.getSort());
+        if (weighted || "rating".equals(form.getSort())) {
+            profiles = new ArrayList<>(profiles);
+            Comparator<TutorProfile> byScore = Comparator.comparingDouble(profile -> {
+                var rating = ratings.getOrDefault(profile.getId(), UNRATED);
+                return weighted ? rating.weightedScore() : rating.average();
+            });
+            profiles.sort(byScore.reversed());
+        }
+        return new SearchResults(withOfferings(profiles), ratings);
     }
 
     /**
@@ -48,7 +65,7 @@ public class MatchingService {
         if (!applies) return;
         SearchForm relaxed = copy(original);
         change.accept(relaxed);
-        int count = search(relaxed).size();
+        int count = search(relaxed).tutors().size();
         if (count > 0) into.add(new Alternative(label, count, query(relaxed)));
     }
 
@@ -60,6 +77,7 @@ public class MatchingService {
         copy.setMaxRate(form.getMaxRate());
         copy.setMode(form.getMode());
         copy.setCity(form.getCity());
+        copy.setSort(form.getSort());
         return copy;
     }
 
@@ -72,6 +90,7 @@ public class MatchingService {
         values.put("minRate", form.getMinRate() == null ? null : form.getMinRate().toPlainString());
         values.put("maxRate", form.getMaxRate() == null ? null : form.getMaxRate().toPlainString());
         values.put("city", form.getCity() == null || form.getCity().isBlank() ? null : form.getCity().strip());
+        values.put("sort", form.getSort());
         StringJoiner params = new StringJoiner("&");
         values.forEach((key, value) -> {
             if (value != null) {

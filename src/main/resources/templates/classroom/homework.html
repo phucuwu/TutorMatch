@@ -1,0 +1,28 @@
+<div th:fragment="content" class="d-grid gap-3">
+    <section class="panel" th:if="${tutor}"><h2>Giao bài tập</h2>
+        <form class="stack" method="post" th:action="@{/classes/{room}/homework(room=${room.id})}">
+            <label>Đề bài<textarea class="form-control" name="title" rows="3" maxlength="1000"  required></textarea></label>
+            <label>Hạn nộp<input class="form-control" name="due" type="date" th:min="${today}" max="9999-12-31" required></label>
+            <button class="btn btn-primary">Giao bài</button>
+        </form>
+    </section>
+    <section class="panel"><h2>Bài tập của lớp</h2>
+
+        <p th:if="${work.empty}">Gia sư chưa giao bài tập.</p>
+        <article class="entry" th:id="|homework-${h.id}|" th:each="h : ${work}">
+            <strong th:text="${h.feedback != null ? 'Đã nhận xét' : (h.submission != null ? 'Đã nộp' : (h.dueDate.isBefore(today) ? 'Quá hạn' : 'Chờ nộp'))}"></strong>
+            <small th:text="| · Hạn nộp ${#temporals.format(h.dueDate,'dd/MM/yyyy')}|"></small>
+            <p class="mt-2" th:text="${h.text}"></p>
+            <div th:if="${h.submission != null}"><h3>Bài nộp</h3><p th:text="${h.submission}"></p></div>
+            <div th:if="${h.feedback != null}"><h3>Nhận xét của gia sư</h3><p th:text="${h.feedback}"></p></div>
+            <form class="stack" method="post" th:action="@{/classes/{room}/homework/{id}/submit(room=${room.id},id=${h.id})}" th:if="${!tutor and h.feedback == null}">
+            <label>Câu trả lời<textarea class="form-control" name="answer" rows="3" maxlength="2000" th:text="${h.submission}" required></textarea></label>
+            <button class="btn btn-primary">Lưu bài nộp</button>
+        </form>
+            <form class="stack" method="post" th:action="@{/classes/{room}/homework/{id}/feedback(room=${room.id},id=${h.id})}" th:if="${tutor and h.submission != null}">
+            <label>Nhận xét bài làm<textarea class="form-control" name="feedback" rows="3" maxlength="2000" th:text="${h.feedback}" required></textarea></label>
+            <button class="btn btn-primary">Lưu nhận xét</button>
+        </form>
+        </article>
+    </section>
+</div>

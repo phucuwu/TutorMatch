@@ -25,7 +25,7 @@
             <caption>So sánh gia sư theo học phí từ thấp đến cao</caption>
             <thead><tr><th>Gia sư</th><th>Môn và cấp học</th><th>Kinh nghiệm và học vấn</th><th>Học phí/giờ</th><th>Dự tính 4 tuần</th><th>Hình thức học</th><th></th></tr></thead>
             <tbody><tr th:each="entry : ${tutors}" th:with="t=${entry.key}">
-                <th scope="row"><a th:href="@{/tutors/{id}(id=${t.id})}" th:text="${t.user.fullName}"></a></th>
+                <th scope="row"><a th:href="@{/tutors/{id}(id=${t.id})}" th:text="${t.user.fullName}"></a><th:block th:replace="~{fragments/layout :: rating(${ratings[t.id]})}"></th:block></th>
                 <td><ul class="list-unstyled mb-0"><li th:each="pair : ${entry.value}">
                     <th:block th:replace="~{fragments/layout :: subject(${pair.subject.name})}"></th:block> ·
                     <span th:text="${#messages.msg('tutor.level.' + pair.level.name())}"></span>

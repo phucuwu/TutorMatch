@@ -19,6 +19,7 @@
 <a sec:authorize="hasRole('ADMIN')" th:classappend="${active == '/admin/bookings' ? 'selected' : ''}" th:href="@{/admin/bookings}"><i class="bi bi-calendar3"></i>Yêu cầu học</a>
 <a sec:authorize="hasRole('ADMIN')" th:classappend="${active == '/admin/reports' ? 'selected' : ''}" th:href="@{/admin/reports}"><i class="bi bi-bar-chart"></i>Báo cáo</a>
 <a sec:authorize="hasRole('STUDENT')" th:classappend="${active == '/student/search' ? 'selected' : ''}" th:href="@{/student/search}"><i class="bi bi-search"></i>Tìm gia sư</a>
+<a sec:authorize="hasAnyRole('STUDENT','TUTOR')" th:classappend="${active == '/classes' ? 'selected' : ''}" th:href="@{/classes}"><i class="bi bi-journal-bookmark"></i>Lịch và lớp học</a>
 <a sec:authorize="hasRole('STUDENT')" th:classappend="${active == '/student/saved' ? 'selected' : ''}" th:href="@{/student/saved}"><i class="bi bi-bookmark"></i>Gia sư đã lưu</a>
 <a sec:authorize="hasRole('STUDENT')" th:classappend="${active == '/student/requests' ? 'selected' : ''}" th:href="@{/student/requests}"><i class="bi bi-calendar3"></i>Yêu cầu của tôi</a>
 <a sec:authorize="hasRole('TUTOR')" th:classappend="${active == '/tutor/dashboard' ? 'selected' : ''}" th:href="@{/tutor/dashboard}"><i class="bi bi-grid"></i>Bảng gia sư</a>
@@ -26,6 +27,10 @@
 <header class="dashbar" th:with="account=${@userRepository.findByEmail(#authentication.name).orElse(null)}"><button class="btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Mở menu"><i class="bi bi-list"></i></button><strong th:text="${title}"></strong><div class="dropdown ms-auto"><button class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-label="Tài khoản"><span th:replace="~{fragments/layout :: avatar(${account?.fullName ?: #authentication.name})}"></span></button><div class="dropdown-menu dropdown-menu-end"><div class="px-3 py-2" th:if="${account}"><b th:text="${account.fullName}"></b><small class="d-block" th:text="${#messages.msg('admin.role.' + account.role.name())}"></small></div><form method="post" th:action="@{/logout}"><button class="dropdown-item">Đăng xuất</button></form></div></div></header></th:block>
 <span th:fragment="avatar(name)" class="avatar" th:text="${#strings.toUpperCase(#strings.substring(name,0,1))}"></span>
 <span th:fragment="status(value, group)" class="status-pill" th:classappend="${value.name()}" th:text="${#messages.msg('tutor.' + group + '.' + value.name())}"></span>
+<small th:fragment="rating(r)" class="d-block mb-2">
+    <th:block th:if="${r}"><i class="bi bi-star-fill text-warning" aria-hidden="true"></i> <b th:text="|${#numbers.formatDecimal(r.average,1,'POINT',1,'COMMA')}/5|"></b> · <span th:text="|${r.votes} đánh giá|"></span></th:block>
+    <span th:unless="${r}" class="text-body-secondary">Chưa có đánh giá</span>
+</small>
 <footer th:fragment="footer"><div class="container"><div class="footer-cols"><div><a class="brand" th:href="@{/}"><i class="bi bi-mortarboard-fill"></i> TutorMatch</a><p>Kết nối học viên và gia sư.</p></div><div><b>Khám phá</b><a th:href="@{/#mon-hoc}">Môn học</a><a th:href="@{/register?role=TUTOR}">Trở thành gia sư</a></div><div><b>Liên hệ gia sư</b><p>Thông tin liên hệ xuất hiện khi yêu cầu học được chấp nhận.</p></div></div><small>© TutorMatch</small></div></footer><th:block th:fragment="subject(name)" th:text="${@subjectCatalog.label(name)}"></th:block>
 <section th:fragment="review-history(history, showReviewer)" class="panel my-4" th:unless="${#lists.isEmpty(history)}">
     <h2 class="h4"><i class="bi bi-clock-history"></i> Lịch sử xét duyệt</h2>

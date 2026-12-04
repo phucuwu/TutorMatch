@@ -1,5 +1,7 @@
 package com.example.tutormatch.config;
 
+import com.example.tutormatch.classroom.DemoClassrooms;
+import org.springframework.beans.factory.ObjectProvider;
 import com.example.tutormatch.entity.ApprovalStatus;
 import com.example.tutormatch.entity.BookingRequest;
 import com.example.tutormatch.entity.BookingStatus;
@@ -52,10 +54,13 @@ public class DemoData implements ApplicationRunner {
     private final TutorAvailabilityRepository availability;
     private final BookingRequestRepository bookings;
     private final Clock clock;
+    private final ObjectProvider<DemoClassrooms> classrooms;
 
     public DemoData(UserRepository users, SubjectRepository subjects, TutorProfileRepository profiles,
                     TutorSubjectRepository tutorSubjects, PasswordEncoder encoder,
-                    TutorAvailabilityRepository availability, BookingRequestRepository bookings, Clock clock) {
+                    TutorAvailabilityRepository availability, BookingRequestRepository bookings, Clock clock,
+                    ObjectProvider<DemoClassrooms> classrooms) {
+        this.classrooms = classrooms;
         this.bookings = bookings;
         this.clock = clock;
         this.availability = availability;
@@ -95,6 +100,7 @@ public class DemoData implements ApplicationRunner {
         pastTrial(student1, created.get(1), catalog.get(4), thisHour.minusDays(6), true, 4,
                 "Buổi học đúng giờ, phát âm chuẩn.");
         pastTrial(student2, created.get(2), catalog.get(2), thisHour.minusDays(4), true, 5, null);
+        classrooms.ifAvailable(DemoClassrooms::seed);
     }
 
     private void pastTrial(User student, TutorProfile tutor, Subject subject, LocalDateTime start,

@@ -20,6 +20,41 @@ Linux hoặc macOS
 
 Mở http://localhost:8080. Chế độ `demo` dùng H2 trong bộ nhớ. Mỗi lần khởi động, ứng dụng tạo lại tài khoản mẫu. Các yêu cầu học và thay đổi hồ sơ chỉ tồn tại trong phiên đó. Tệp CV tải lên nằm trong thư mục tạm của máy, bên dưới `tutormatch-demo-uploads`.
 
+## Trình diễn lớp học trong 5 phút
+
+Vào chế độ `demo`, đăng nhập bằng **Học viên 1** rồi mở **Lịch và lớp học** ở thanh điều hướng. Học viên này có hai lớp mẫu. Chọn lớp Toán THPT với Nguyễn Minh Anh. Dùng một cửa sổ riêng tư để đăng nhập **Gia sư đã duyệt** và giữ cả hai vai trò trên màn hình. Hai tài khoản đều dùng mật khẩu `password123`.
+
+| Thời gian | Thao tác và kết quả |
+| --- | --- |
+| 0:00–0:30 | **Học viên** mở **Lịch và lớp học**. Chỉ vào hai màu lớp và hạn bài tập. Nhấn **Toán học · 2 thẻ đến hạn**, mở đáp án, chọn **Đã nhớ**. Thẻ đầu chuyển sang ngày ôn sau 2 ngày. |
+| 0:30–1:15 | **Gia sư** vào lớp Toán → **Buổi học**. Nhập “Luyện vẽ parabol”, **19:00 ngày kia**, **60 phút**. Lịch tiếng Anh của học viên trùng giờ. Giữ chủ đề và thời lượng, đổi thành **20:00 ngày kia**, gửi lại. Nhấn **Tải lịch (.ics)** cho buổi mới. Mở tệp trong lịch trên máy trình diễn và đối chiếu 20:00–21:00 giờ Việt Nam, tên môn và hai người tham gia. |
+| 1:15–1:50 | **Học viên** mở **Mục tiêu**, đánh dấu đạt “Tự vẽ parabol khi biết ba điểm”. Vào **Nhật ký**, nhập “Vẽ parabol”, giữ ngày hôm nay, ghi **30 phút**. Nhấn **Xem biểu đồ 7 ngày**. Tổng tăng từ **70 lên 100 phút**, mục tiêu đạt **2/2**. |
+| 1:50–2:35 | **Học viên** mở **Bài tập**, nộp “Đỉnh (2, −1), trục đối xứng x = 2”. **Gia sư** mở **Bài chờ nhận xét** từ lịch chung, nhập “Đúng tọa độ đỉnh”. Bài rời hàng đợi và nhận xét xuất hiện trong lớp. |
+| 2:35–3:15 | **Học viên** nhắn “Em nên luyện thêm bài nào?”. **Gia sư** chọn cửa sổ lớp, mở huy hiệu **Tin nhắn**, trả lời “Em thử y = x² − 6x + 5 nhé”. Khi hai cửa sổ đang hiển thị, cuộc trò chuyện cập nhật mỗi 3 giây; người gửi thấy **Đã xem**. |
+| 3:15–4:10 | **Học viên** vào lớp tiếng Anh → **Buổi học** → **Xác nhận đã học** cho buổi phát âm hôm qua mà gia sư đã xác nhận. Cả hai xác nhận mới mở được đánh giá. Mỗi học viên có một phiếu cho mỗi gia sư, kể cả khi học nhiều lớp. Mở **Đánh giá**, chọn **5 sao**, nhập “Ví dụ phát âm dễ nhớ”, rồi đăng. Mở hồ sơ gia sư để xem nhận xét ẩn tên. |
+| 4:10–5:00 | Từ **Tìm gia sư**, chọn **Đánh giá cao nhất**, nhấn tìm. Trần Quốc Bảo đứng đầu dù học phí của một số gia sư thấp hơn. Nhấn **Lưu gia sư** rồi mở **Gia sư đã lưu** để xem số sao khi so sánh. |
+
+Chọn **Điểm và số lượt đánh giá** để cân nhắc cỡ mẫu, hoặc **Đánh giá cao nhất** để xếp theo điểm trung bình thuần. Khi nâng cấp dữ liệu cũ, buổi đã đánh dấu hoàn thành vẫn được tính; hệ thống giữ nguyên lịch sử, không tạo giờ xác nhận giả. Học viên quay lại có thể cập nhật cùng một nhận xét ở bất kỳ lớp đã chấp nhận nào với gia sư đó.
+
+Với tài khoản mới, gửi và chấp nhận yêu cầu học để mở một lớp trống. Hai bên có thể vào phòng từ chính yêu cầu đã chấp nhận. Dữ liệu minh họa của hai lớp chỉ được tạo trong chế độ `demo`.
+
+### Chạy lại kịch bản bằng trình duyệt
+
+Kịch bản tự động thao tác trên hai phiên Chromium độc lập và đọc tệp lịch tải xuống bằng thư viện iCalendar. Khởi động một phiên demo mới trước mỗi lần chạy để khôi phục lịch, thẻ và bài tập mẫu. Cần Python 3 cùng các gói sau.
+
+```sh
+python -m pip install playwright icalendar
+python -m playwright install chromium
+python scripts/rehearse_demo.py http://localhost:8080
+```
+
+## Phạm vi của đồ án
+
+- Lịch hiển thị theo giờ Việt Nam (UTC+7). Tệp xuất dùng UTC để ứng dụng lịch của người nhận có thể đổi sang giờ địa phương.
+- Gia sư quản lý lịch. Khi đổi giờ, gia sư hủy buổi cũ và tạo buổi mới; học viên có thể đề nghị giờ khác qua tin nhắn trong lớp.
+- Huy hiệu và tin nhắn cập nhật khi mở ứng dụng. Phiên bản này chưa gửi email hay thông báo đẩy.
+- Hibernate cập nhật bảng với `ddl-auto=update`. Đường nâng cấp từ dữ liệu lớp cũ đã được thử trên MySQL 8.4. Khi cần đổi tên cột hoặc siết ràng buộc dữ liệu, dự án sẽ cần các migration có phiên bản.
+
 ## Chạy với MySQL
 
 Cài JDK 17 và MySQL 8. Nếu dùng Docker Compose, bạn có thể khởi động MySQL ngay trong thư mục chứa `pom.xml`:

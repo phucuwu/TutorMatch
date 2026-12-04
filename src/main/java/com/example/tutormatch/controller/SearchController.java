@@ -29,9 +29,10 @@ public class SearchController {
             errors.rejectValue("maxRate", "range", "Học phí tối đa phải bằng hoặc cao hơn mức tối thiểu.");
         if (!errors.hasErrors()) {
             var results = matching.search(form);
-            model.addAttribute("results", results);
-            model.addAttribute("ratings", ratings.summaries(results.keySet().stream().map(t -> t.getId()).toList()));
-            model.addAttribute("alternatives", results.isEmpty() ? matching.alternatives(form) : java.util.List.of());
+            model.addAttribute("results", results.tutors());
+            model.addAttribute("ratings", results.ratings());
+            model.addAttribute("trialRatings", ratings.summaries(results.tutors().keySet().stream().map(t -> t.getId()).toList()));
+            model.addAttribute("alternatives", results.tutors().isEmpty() ? matching.alternatives(form) : java.util.List.of());
         }
         if (request.isUserInRole("STUDENT")) {
             model.addAttribute("savedIds", matching.savedIds(request.getUserPrincipal().getName()));

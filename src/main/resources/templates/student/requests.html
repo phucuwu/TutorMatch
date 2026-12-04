@@ -19,6 +19,7 @@
         <h2 class="h5" th:text="${booking.tutor.user.fullName}"></h2>
         <div th:replace="~{tutor/booking-details :: details(${booking})}"></div>
         <p th:if="${booking.status.name() == 'ACCEPTED'}">
+            <a class="btn btn-primary me-2" th:href="@{/classes/{id}(id=${booking.id})}">Vào phòng học</a>
             <b>Email gia sư</b> <a th:href="|mailto:${booking.tutor.user.email}|" th:text="${booking.tutor.user.email}"></a>
         </p>
         <div th:replace="~{tutor/booking-details :: recap(${booking})}"></div>
