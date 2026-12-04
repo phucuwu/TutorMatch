@@ -197,6 +197,27 @@ public class BookingService {
         booking.setRatedAt(LocalDateTime.now(clock));
     }
 
+    /** After the trial has ended, the tutor records what was covered and what to practise next. */
+    @Transactional
+    public void recap(String email, Long id, String covered, String homework) {
+        User tutor = account(email, Role.TUTOR);
+        BookingRequest booking = findForUpdate(id);
+        if (!booking.getTutor().getUser().getId().equals(tutor.getId())) {
+            throw forbidden();
+        }
+        if (!booking.isFinishedBy(LocalDateTime.now(clock))) {
+            throw new IllegalArgumentException("Bạn có thể ghi tóm tắt sau khi buổi học thử kết thúc.");
+        }
+        String what = covered == null ? "" : covered.strip();
+        String next = homework == null ? "" : homework.strip();
+        if (what.isEmpty() || what.length() > 1000 || next.length() > 1000) {
+            throw new IllegalArgumentException("Nhập nội dung đã học (tối đa 1.000 ký tự); bài tập tối đa 1.000 ký tự.");
+        }
+        booking.setRecapCovered(what);
+        booking.setRecapHomework(next.isEmpty() ? null : next);
+        booking.setRecapAt(LocalDateTime.now(clock));
+    }
+
     private BookingRequest ownStudentBooking(String email, Long id) {
         User student = account(email, Role.STUDENT);
         BookingRequest booking = findForUpdate(id);

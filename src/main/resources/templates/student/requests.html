@@ -21,6 +21,7 @@
         <p th:if="${booking.status.name() == 'ACCEPTED'}">
             <b>Email gia sư</b> <a th:href="|mailto:${booking.tutor.user.email}|" th:text="${booking.tutor.user.email}"></a>
         </p>
+        <div th:replace="~{tutor/booking-details :: recap(${booking})}"></div>
         <th:block th:if="${booking.isFinishedBy(now)}">
             <form th:if="${booking.attendanceConfirmedAt == null}" method="post" class="mb-2"
                   th:action="@{/student/requests/{id}/attended(id=${booking.id})}">

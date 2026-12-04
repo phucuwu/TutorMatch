@@ -119,6 +119,18 @@ public class BookingController {
         return "redirect:/student/requests";
     }
 
+    @PostMapping("/tutor/requests/{id}/recap")
+    String recap(@PathVariable Long id, @RequestParam String covered, @RequestParam(defaultValue = "") String homework,
+                 Principal principal, RedirectAttributes flash) {
+        try {
+            bookings.recap(principal.getName(), id, covered, homework);
+            flash.addFlashAttribute("success", "Đã lưu tóm tắt buổi học.");
+        } catch (IllegalArgumentException error) {
+            flash.addFlashAttribute("error", error.getMessage());
+        }
+        return "redirect:/tutor/dashboard";
+    }
+
     @PostMapping("/tutor/requests/{id}/accept")
     String accept(@PathVariable Long id, Principal principal, RedirectAttributes flash) {
         return respond(id, principal, flash, true, "Đã chấp nhận yêu cầu.");

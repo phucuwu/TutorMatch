@@ -49,6 +49,15 @@ public class BookingRequest {
 
     private LocalDateTime ratedAt;
 
+    /** Tutor's private after-lesson recap, visible only to the two participants. */
+    @Column(length = 1000)
+    private String recapCovered;
+
+    @Column(length = 1000)
+    private String recapHomework;
+
+    private LocalDateTime recapAt;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private BookingStatus status = BookingStatus.PENDING;
