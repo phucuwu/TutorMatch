@@ -106,7 +106,8 @@ public class TutorProfileService {
             throw new IllegalArgumentException("Hãy nhập tỉnh hoặc thành phố nếu bạn dạy trực tiếp.");
         }
         List<TutorSubject> selected = selectedOfferings(form.getOfferings());
-        TutorProfile profile = profileQueries.findByUserId(user.getId()).orElseGet(TutorProfile::new);
+        // Admin reviews lock the same profile row before changing its approval status.
+        TutorProfile profile = profileQueries.findByUserIdForUpdate(user.getId()).orElseGet(TutorProfile::new);
         profile.setUser(user);
         profile.setBio(form.getBio().strip());
         profile.setEducation(clean(form.getEducation()));
