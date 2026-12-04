@@ -27,3 +27,7 @@ body{background:var(--hust-bg);line-height:1.6} .container{max-width:1200px} h1,
 .tutor-stats .tile-icon,.card .tile-icon{margin-bottom:12px}
 #cv-name{overflow-wrap:anywhere}
 progress{accent-color:var(--hust-red)}
+.stars{color:var(--hust-accent);white-space:nowrap}.stars b,.stars small{color:var(--bs-body-color)}.stars small{color:var(--hust-muted)}
+.star-input{display:inline-flex;gap:4px;position:relative}.star-input input{position:absolute;inset:0;opacity:0;pointer-events:none}.star-input label{font-size:1.6rem;color:#d6d3d1;cursor:pointer}.star-input label:has(~input:checked),.star-input input:checked+label,.star-input:hover label{color:var(--hust-accent)}.star-input label:hover~label{color:#d6d3d1}.star-input input:focus-visible+label{outline:2px solid var(--hust-red);border-radius:4px}
+.tutor-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:991px){.tutor-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.tutor-stats{grid-template-columns:1fr}}

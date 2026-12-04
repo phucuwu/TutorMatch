@@ -5,8 +5,13 @@ import com.example.tutormatch.entity.BookingStatus;
 import com.example.tutormatch.repository.BookingRequestRepository;
 import com.example.tutormatch.service.BookingService;
 import java.time.LocalDateTime;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,6 +19,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -92,6 +98,47 @@ class ClassroomFlowTest {
         assertThat(lessons.findById(lesson.getId())).isEmpty();
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void classroomLessonPreventsAcceptingAnOverlappingTrial(boolean sharedTutor) throws Exception {
+        var start = classroom.today().plusDays(1).atTime(9, 0);
+        var trial = requestTrialSharingOneParticipant(sharedTutor, start);
+        send(tutor, "lessons", "topic", "Ôn tập", "start", start.plusMinutes(30).toString(), "minutes", "60");
+
+        mvc.perform(post("/tutor/requests/" + trial.getId() + "/accept")
+                        .with(user(trial.getTutor().getUser().getEmail()).roles("TUTOR")).with(csrf()))
+                .andExpect(flash().attribute("error", sharedTutor ? "Bạn đã nhận một buổi học khác vào giờ này."
+                        : "Học viên đã có buổi học khác vào giờ này."));
+        assertThat(trial.getStatus()).isEqualTo(BookingStatus.PENDING);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void acceptedTrialPreventsAnOverlappingClassroomLessonButAllowsAnAdjacentOne(boolean sharedTutor) throws Exception {
+        var start = classroom.today().plusDays(1).atTime(9, 0);
+        var trial = requestTrialSharingOneParticipant(sharedTutor, start);
+        bookingService.respond(trial.getTutor().getUser().getEmail(), trial.getId(), true);
+
+        mvc.perform(post(path + "/lessons").with(tutor).with(csrf()).param("topic", "Trùng giờ")
+                        .param("start", start.plusMinutes(30).toString()).param("minutes", "60"))
+                .andExpect(flash().attribute("error", containsString("trùng giờ")));
+        send(tutor, "lessons", "topic", "Ôn tập", "start", trial.getProposedEnd().toString(), "minutes", "60");
+        assertThat(lessons.findByBookingIdOrderByStartsAt(room.getId()))
+                .noneMatch(lesson -> lesson.getStartsAt().equals(start.plusMinutes(30)))
+                .anyMatch(lesson -> lesson.getStartsAt().equals(trial.getProposedEnd()));
+    }
+
+    private BookingRequest requestTrialSharingOneParticipant(boolean sharedTutor, LocalDateTime start) {
+        String teacher = sharedTutor ? TEACHER : "tutor2@tutormatch.vn";
+        String learner = sharedTutor ? "student2@tutormatch.vn" : LEARNER;
+        var classroomBooking = sharedTutor ? room : bookingService.forTutor(teacher).stream()
+                .filter(booking -> booking.getProposedStart() == null).findFirst().orElseThrow();
+        bookingService.create(learner, classroomBooking.getTutor().getId(), classroomBooking.getSubject().getId(),
+                classroomBooking.getLevel(), null, null, start);
+        return bookingService.forTutor(teacher).stream()
+                .filter(booking -> start.equals(booking.getProposedStart())).findFirst().orElseThrow();
+    }
+
     @Test
     void homeworkMovesBetweenRoleQueuesAndProgressTracksWork() throws Exception {
         send(tutor, "homework", "title","Đề chứng minh", "due", classroom.today().toString());
@@ -148,17 +195,17 @@ class ClassroomFlowTest {
     }
 
     @Test
-    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void concurrentSchedulingAcrossTwoClassesReservesTheStudentsTimeOnce() throws Exception {
         var otherRoom = bookingService.forTutor("tutor2@tutormatch.vn").get(0);
         var start = classroom.today().plusDays(8).atTime(16, 0);
-        var gate = new java.util.concurrent.CyclicBarrier(2);
-        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        var gate = new CyclicBarrier(2);
+        var pool = Executors.newFixedThreadPool(2);
         try {
             var first = pool.submit(() -> trySchedule(gate, room.getId(), TEACHER, start));
             var second = pool.submit(() -> trySchedule(gate, otherRoom.getId(), "tutor2@tutormatch.vn", start));
-            assertThat(java.util.List.of(first.get(15, java.util.concurrent.TimeUnit.SECONDS),
-                    second.get(15, java.util.concurrent.TimeUnit.SECONDS))).containsExactlyInAnyOrder(true, false);
+            assertThat(java.util.List.of(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(true, false);
         } finally {
             pool.shutdownNow();
             for (var booking : java.util.List.of(room, otherRoom)) {
@@ -168,10 +215,39 @@ class ClassroomFlowTest {
         }
     }
 
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void concurrentTrialAcceptanceAndClassroomSchedulingReserveTheStudentsTimeOnce() throws Exception {
+        var start = classroom.today().plusDays(1).atTime(9, 0);
+        var trial = requestTrialSharingOneParticipant(false, start);
+        var gate = new CyclicBarrier(2);
+        var pool = Executors.newFixedThreadPool(2);
+        try {
+            var lesson = pool.submit(() -> trySchedule(gate, room.getId(), TEACHER, start.plusMinutes(30)));
+            var acceptance = pool.submit(() -> {
+                gate.await(5, TimeUnit.SECONDS);
+                try {
+                    bookingService.respond(trial.getTutor().getUser().getEmail(), trial.getId(), true);
+                    return true;
+                } catch (IllegalArgumentException conflict) {
+                    assertThat(conflict).hasMessage("Học viên đã có buổi học khác vào giờ này.");
+                    return false;
+                }
+            });
+            assertThat(java.util.List.of(lesson.get(15, TimeUnit.SECONDS), acceptance.get(15, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(true, false);
+        } finally {
+            pool.shutdownNow();
+            bookings.deleteById(trial.getId());
+            lessons.findByBookingIdOrderByStartsAt(room.getId()).stream()
+                    .filter(lesson -> lesson.getStartsAt().equals(start.plusMinutes(30))).forEach(lessons::delete);
+        }
+    }
+
     @Autowired ClassroomService classroom;
 
-    private boolean trySchedule(java.util.concurrent.CyclicBarrier gate, long id, String email, LocalDateTime start) throws Exception {
-        gate.await(5, java.util.concurrent.TimeUnit.SECONDS);
+    private boolean trySchedule(CyclicBarrier gate, long id, String email, LocalDateTime start) throws Exception {
+        gate.await(5, TimeUnit.SECONDS);
         try {
             classroom.schedule(id, email, "Ôn tập", start, 60);
             return true;
@@ -242,7 +318,8 @@ class ClassroomFlowTest {
                 stringContainsInOrder(room.getTutor().getUser().getFullName(),"Phạm Đức Huy")));
         room.getStudent().setEnabled(false);
         mvc.perform(get("/tutors/" + room.getTutor().getId())).andExpect(content().string(not(containsString("Giảng rõ"))));
-        mvc.perform(get("/tutors").param("sort","rating")).andExpect(content().string(not(containsString("1 đánh giá"))));
+        mvc.perform(get("/tutors").param("sort","rating"))
+                .andExpect(model().attribute("ratings", anEmptyMap()));
     }
 
     @Test

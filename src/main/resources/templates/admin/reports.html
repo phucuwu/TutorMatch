@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Báo cáo gia sư | TutorMatch</title>
+    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
+</head>
+<body>
+<nav th:replace="~{fragments/layout :: dashboard('Báo cáo gia sư', '/admin/reports')}"></nav>
+<main class="container py-4">
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        <h1 class="mb-0 me-auto">Báo cáo gia sư</h1>
+        <a class="btn btn-primary" th:href="@{/admin/reports/tutors.csv}"><i class="bi bi-download"></i> Tải CSV</a>
+    </div>
+    <p class="text-body-secondary">Theo dõi mức độ phản hồi và chất lượng buổi học thử của từng gia sư. Tỷ lệ chấp nhận tính trên các yêu cầu đã được trả lời.</p>
+    <p th:if="${rows.empty}">Chưa có hồ sơ gia sư nào.</p>
+    <div class="table-responsive" th:unless="${rows.empty}">
+        <table class="table align-middle">
+            <caption>Sắp xếp theo số yêu cầu nhận được</caption>
+            <thead><tr><th>Gia sư</th><th>Hồ sơ</th><th class="text-end">Yêu cầu</th><th>Tỷ lệ chấp nhận</th><th class="text-end">Đã học</th><th>Đánh giá</th></tr></thead>
+            <tbody><tr th:each="row : ${rows}">
+                <th scope="row"><a th:href="@{/admin/tutors/{id}(id=${row.tutorId})}" th:text="${row.name}"></a><small class="d-block text-body-secondary" th:text="${row.email}"></small></th>
+                <td><span th:replace="~{fragments/layout :: status(${row.approvalStatus}, 'approval')}"></span></td>
+                <td class="text-end" th:text="${row.requests}"></td>
+                <td>
+                    <th:block th:if="${row.acceptanceRate != null}">
+                        <div class="d-flex align-items-center gap-2"><progress max="100" th:value="${row.acceptanceRate}" class="flex-grow-1"
+                            th:attr="aria-label=|Tỷ lệ chấp nhận ${row.acceptanceRate}%|"></progress><span th:text="|${row.acceptanceRate}%|"></span></div>
+                        <small class="text-body-secondary" th:text="|${row.accepted} chấp nhận · ${row.declined} từ chối|"></small>
+                    </th:block>
+                    <span th:if="${row.acceptanceRate == null}" class="text-body-secondary">Chưa trả lời</span>
+                </td>
+                <td class="text-end" th:text="${row.attended}"></td>
+                <td><span th:if="${row.ratings > 0}" class="stars"><i class="bi bi-star-fill"></i> <b th:text="${#numbers.formatDecimal(row.averageRating, 1, 'COMMA', 1, 'POINT')}"></b> <small th:text="|(${row.ratings})|"></small></span>
+                    <span th:if="${row.ratings == 0}" class="text-body-secondary">—</span></td>
+            </tr></tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

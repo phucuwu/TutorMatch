@@ -10,7 +10,6 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import java.time.*;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -32,6 +31,7 @@ public class ClassroomService implements TutorRatings {
     private final BookingRequestRepository bookings;
     private final EntityManager entityManager;
     private final Lessons lessons;
+    private final ParticipantSchedule participantSchedule;
     private final Goals goals;
     private final Assignments assignments;
     private final Messages messages;
@@ -105,11 +105,9 @@ public class ClassroomService implements TutorRatings {
         require(start.isBefore(now().plusYears(2)), "Chọn giờ bắt đầu trong hai năm tới.");
         require(minutes >= 15 && minutes <= 240, "Buổi học cần kéo dài từ 15 đến 240 phút.");
         var end = start.plusMinutes(minutes);
-        // Separate bookings can share either participant. Lock both calendars in a stable order.
-        var participants = List.of(booking.getStudent(), booking.getTutor().getUser()).stream()
-                .sorted(Comparator.comparing(User::getId)).toList();
-        for (var person : participants) entityManager.lock(person, LockModeType.PESSIMISTIC_WRITE);
-        require(lessons.overlaps(participants.stream().map(User::getId).toList(), start, end) == 0,
+        participantSchedule.lockParticipants(booking);
+        var participants = List.of(booking.getTutor().getUser().getId(), booking.getStudent().getId());
+        require(!participantSchedule.overlaps(participants, start, end),
                 "Gia sư hoặc học viên đã có buổi học trùng giờ.");
         var lesson = item(new Lesson(), booking, topic, 160);
         lesson.setStartsAt(start);

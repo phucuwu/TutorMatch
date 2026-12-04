@@ -1,4 +1,5 @@
 package com.example.tutormatch.service;
+import com.example.tutormatch.classroom.ParticipantSchedule;
 import com.example.tutormatch.repository.TutorSubjectQueries;
 import com.example.tutormatch.repository.TutorProfileQueries;
 import com.example.tutormatch.repository.TutorAccountQueries;
@@ -21,7 +22,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
@@ -43,7 +43,9 @@ public class BookingServiceTest {
     @Mock private UserRepository users;
     @Mock private TutorProfileQueries profiles;
     @Mock private TutorSubjectQueries subjects;
-    @InjectMocks private BookingService service;
+    @Mock private com.example.tutormatch.repository.TutorAvailabilityRepository availability;
+    @Mock private ParticipantSchedule schedule;
+    private BookingService service;
 
     private final User student = user(1L, "student@example.com", Role.STUDENT);
     private final User tutor = user(2L, "tutor@example.com", Role.TUTOR);
@@ -53,6 +55,8 @@ public class BookingServiceTest {
 
     @BeforeEach
     void fixtures() {
+        service = new BookingService(bookings, bookingQueries, accounts, users, profiles, subjects, availability, schedule,
+                java.time.Clock.systemDefaultZone());
         profile.setId(5L);
         profile.setUser(tutor);
         profile.setApprovalStatus(ApprovalStatus.APPROVED);

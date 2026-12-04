@@ -4,6 +4,8 @@ import com.example.tutormatch.repository.AdminTutorQueries;
 import com.example.tutormatch.repository.AdminSubjectQueries;
 import com.example.tutormatch.exception.AdminRuleException;
 import com.example.tutormatch.repository.AdminBookingQueries;
+import com.example.tutormatch.repository.ProfileReviewRepository;
+import com.example.tutormatch.entity.ProfileReview;
 
 import java.time.LocalDateTime;
 import java.util.EnumMap;
@@ -41,10 +43,13 @@ public class AdminService {
     private final AdminSubjectQueries subjectQueries;
     private final AdminBookingQueries bookingQueries;
     private final TutorSubjectQueries tutorSubjects;
+    private final ProfileReviewRepository reviews;
 
     AdminService(UserRepository users, SubjectRepository subjects, AdminUserQueries userQueries,
                  AdminTutorQueries tutorQueries, AdminSubjectQueries subjectQueries,
-                 AdminBookingQueries bookingQueries, TutorSubjectQueries tutorSubjects) {
+                 AdminBookingQueries bookingQueries, TutorSubjectQueries tutorSubjects,
+                 ProfileReviewRepository reviews) {
+        this.reviews = reviews;
         this.users = users;
         this.subjects = subjects;
         this.userQueries = userQueries;
@@ -71,21 +76,22 @@ public class AdminService {
     public TutorReview tutorReview(Long id) {
         TutorProfile profile = tutorQueries.findById(id).orElse(null);
         return profile == null ? null
-                : new TutorReview(profile, tutorSubjects.findByTutorProfileIdOrderBySubjectNameAscLevelAsc(id));
+                : new TutorReview(profile, tutorSubjects.findByTutorProfileIdOrderBySubjectNameAscLevelAsc(id),
+                        reviews.findByTutorProfileIdOrderByDecidedAtDescIdDesc(id));
     }
 
     @Transactional
-    public void approve(Long id) {
-        review(id, ApprovalStatus.APPROVED, null);
+    public void approve(Long id, String actorEmail) {
+        review(id, ApprovalStatus.APPROVED, null, actorEmail);
     }
 
     @Transactional
-    public void reject(Long id, String reason) {
+    public void reject(Long id, String reason, String actorEmail) {
         review(id, ApprovalStatus.REJECTED,
-                validatedText(reason, 2000, "Lý do từ chối phải có từ 1 đến 2000 ký tự."));
+                validatedText(reason, 2000, "Lý do từ chối phải có từ 1 đến 2000 ký tự."), actorEmail);
     }
 
-    private void review(Long id, ApprovalStatus status, String reason) {
+    private void review(Long id, ApprovalStatus status, String reason, String actorEmail) {
         TutorProfile profile = tutorQueries.findForReview(id)
                 .orElseThrow(() -> new AdminRuleException("Không tìm thấy hồ sơ gia sư."));
         if (profile.getApprovalStatus() != ApprovalStatus.PENDING) {
@@ -93,7 +99,14 @@ public class AdminService {
         }
         profile.setApprovalStatus(status);
         profile.setRejectionReason(reason);
-        profile.setReviewedAt(LocalDateTime.now());
+        profile.setReviewedAt(LocalDateTime.now(com.example.tutormatch.config.TimeConfig.ZONE));
+        ProfileReview entry = new ProfileReview();
+        entry.setTutorProfile(profile);
+        entry.setReviewer(actorEmail == null ? null : users.findByEmail(actorEmail).orElse(null));
+        entry.setDecision(status);
+        entry.setReason(reason);
+        entry.setDecidedAt(profile.getReviewedAt());
+        reviews.save(entry);
     }
 
     public Page<User> users(String query, Role role, int page) {
@@ -169,6 +182,6 @@ public class AdminService {
     public record Overview(long students, long tutors, long pendingTutors, Map<BookingStatus, Long> bookings) {
     }
 
-    public record TutorReview(TutorProfile profile, List<TutorSubject> subjects) {
+    public record TutorReview(TutorProfile profile, List<TutorSubject> subjects, List<ProfileReview> history) {
     }
 }

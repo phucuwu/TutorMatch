@@ -22,6 +22,9 @@ public class GlobalExceptionHandler {
                 || error instanceof org.springframework.web.bind.MissingServletRequestParameterException) {
             status = HttpStatus.BAD_REQUEST;
             message = "Giá trị đã nhập không hợp lệ.";
+        } else if (error instanceof org.springframework.web.bind.ServletRequestBindingException) {
+            status = HttpStatus.BAD_REQUEST;
+            message = "Thiếu thông tin bắt buộc trong biểu mẫu.";
         } else if (error instanceof NoResourceFoundException) {
             status = HttpStatus.NOT_FOUND;
             message = "Không tìm thấy trang.";

@@ -6,6 +6,8 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+// Only changed columns are written, so pausing intake cannot overwrite a concurrent admin decision.
+@org.hibernate.annotations.DynamicUpdate
 @Entity
 @Getter
 @Setter
@@ -46,4 +48,11 @@ public class TutorProfile {
     private String rejectionReason;
 
     private LocalDateTime reviewedAt;
+
+    /** When set, the tutor is not taking new students; existing bookings are unaffected. */
+    private LocalDateTime requestsPausedAt;
+
+    public boolean isAcceptingRequests() {
+        return requestsPausedAt == null;
+    }
 }

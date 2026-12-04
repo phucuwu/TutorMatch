@@ -4,6 +4,10 @@
 <dl th:fragment="details(booking)" class="row mb-2">
     <dt class="col-sm-3">Môn học</dt>
     <dd class="col-sm-9" ><th:block th:replace="~{fragments/layout :: subject(${booking.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + booking.level.name())}"></th:block></dd>
+    <dt class="col-sm-3" th:if="${booking.proposedStart}">Giờ học thử</dt>
+    <dd class="col-sm-9 fw-semibold" th:if="${booking.proposedStart}"
+><span th:text="|${#messages.msg('day.' + booking.proposedStart.dayOfWeek.name())}, ${#temporals.format(booking.proposedStart, 'dd/MM/yyyy')} · ${#temporals.format(booking.proposedStart, 'HH:mm')} – ${#temporals.format(booking.proposedEnd, 'HH:mm')}|"></span>
+        <a th:if="${booking.status.name() == 'ACCEPTED'}" class="ms-2 fw-normal" th:href="@{/bookings/{id}/calendar.ics(id=${booking.id})}"><i class="bi bi-calendar-plus"></i> Thêm vào lịch (.ics)</a></dd>
     <dt class="col-sm-3">Lịch học mong muốn</dt>
     <dd class="col-sm-9 text-break" th:text="${booking.preferredSchedule}"></dd>
     <dt class="col-sm-3" th:unless="${#strings.isEmpty(booking.message)}">Lời nhắn</dt>
@@ -13,5 +17,10 @@
     <dt class="col-sm-3">Đã gửi lúc</dt>
     <dd class="col-sm-9" th:text="${#temporals.format(booking.createdAt, 'dd/MM/yyyy')}"></dd>
 </dl>
+<div th:fragment="recap(booking)" class="recap panel mt-2" th:if="${booking.recapCovered}">
+    <h3 class="h6"><i class="bi bi-journal-text"></i> Tóm tắt buổi học</h3>
+    <p class="mb-1 text-break" style="white-space: pre-wrap" th:text="${booking.recapCovered}"></p>
+    <p class="mb-0 text-break" th:if="${booking.recapHomework}"><b>Bài tập về nhà:</b> <span style="white-space: pre-wrap" th:text="${booking.recapHomework}"></span></p>
+</div>
 </body>
 </html>

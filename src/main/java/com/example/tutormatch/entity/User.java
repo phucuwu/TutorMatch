@@ -40,5 +40,5 @@ public class User {
     private boolean enabled = true;
 
     @Column(nullable = false, updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt = LocalDateTime.now(com.example.tutormatch.config.TimeConfig.ZONE);
 }

@@ -27,7 +27,9 @@ with sync_playwright() as a:
     def tab(p, label):
         p.locator(".room-tabs a").filter(has_text=label).click()
 
-    s.get_by_role("link", name="Toán học · 2 thẻ đến hạn").click()
+    math_cards = s.get_by_role("link", name="Toán học · 2 thẻ đến hạn")
+    math_room = math_cards.get_attribute("href").split("?", 1)[0]
+    math_cards.click()
     question = s.locator(".recall-card h3").inner_text()
     s.get_by_text("Xem đáp án", exact=True).click()
     s.get_by_role("button", name="Đã nhớ").click()
@@ -35,7 +37,7 @@ with sync_playwright() as a:
     expect(recalled).to_contain_text((today + dt.timedelta(days=2)).strftime("%d/%m/%Y"))
     expect(recalled).to_contain_text("Sau 2 ngày")
     expect(s.get_by_text("1 thẻ đến hạn", exact=True)).to_be_visible()
-    t.locator(".room-tile").first.click()
+    t.goto(base + math_room)
     tab(t, "Buổi học")
     day = today + dt.timedelta(days=2)
     title = "Luyện vẽ parabol"
@@ -87,8 +89,9 @@ with sync_playwright() as a:
         "Đã xem", timeout=25000
     )
     s.goto(base + "/classes")
-    s.locator(".room-tile").filter(has_text="Tiếng Anh").click()
-    tab(s, "Buổi học")
+    english_lesson = s.locator(".agenda-item").filter(has_text="Kể chuyện bằng thì quá khứ")
+    english_schedule = english_lesson.get_attribute("href")
+    english_lesson.click()
     s.get_by_role("button", name="Xác nhận đã học").click()
     tab(s, "Đánh giá")
     s.locator("[name=stars]").select_option("5")
@@ -102,8 +105,7 @@ with sync_playwright() as a:
     s.goto(base + "/student/saved")
     expect(s.get_by_text("1 đánh giá", exact=True)).to_be_visible()
     # Change the same vote to show the difference between raw and weighted ranking.
-    s.goto(base + "/classes")
-    s.locator(".room-tile").filter(has_text="Tiếng Anh").click()
+    s.goto(base + english_schedule)
     tab(s, "Đánh giá")
     s.locator("[name=stars]").select_option("1")
     s.get_by_role("button", name="Đăng đánh giá").click()

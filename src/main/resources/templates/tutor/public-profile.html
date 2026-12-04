@@ -12,6 +12,7 @@
 <main class="container py-5">
     <div class="flash-area" th:if="${error}"><div class="toast show alert alert-danger" role="alert"><div class="d-flex gap-3"><span th:text="${error}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
     <header class="panel profile-head mb-4"><span th:replace="~{fragments/layout :: avatar(${profile.user.fullName})}"></span>            <h1 th:text="${profile.user.fullName}"></h1>
+            <p th:if="${rating.count > 0}">Đánh giá học thử <span th:replace="~{fragments/layout :: stars(${rating})}"></span></p>
             <p class="lead" th:if="${profile.hourlyRate != null}" th:text="|${#numbers.formatDecimal(profile.hourlyRate, 1, 'POINT', 0, 'COMMA')} đ/giờ|"></p>
             <p th:if="${profile.teachingMode != null}" th:text="${#messages.msg('tutor.mode.' + profile.teachingMode.name())}"></p>
             <p th:unless="${#strings.isEmpty(profile.city)}" th:text="${profile.city}"></p>
@@ -43,6 +44,19 @@
                 <h2 class="h4">Môn học và cấp học</h2>
                 <ul><li th:each="offering : ${offerings}" ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></li></ul>
             </section>
+            <section class="panel mb-4" th:unless="${trialReviews.empty}">
+                <h2 class="h4">Đánh giá từ học viên đã học thử</h2>
+                <article th:each="r : ${trialReviews}" class="py-2 border-bottom">
+                    <span class="stars"><i th:each="n : ${#numbers.sequence(1,5)}" class="bi" aria-hidden="true" th:classappend="${n <= r.rating ? 'bi-star-fill' : 'bi-star'}"></i><span class="visually-hidden" th:text="|${r.rating} trên 5 sao|"></span></span>
+                    <b class="ms-1">Học viên đã học thử</b>
+                    <small class="text-body-secondary" th:text="|· ${#messages.msg('tutor.level.' + r.level.name())} · ${#temporals.format(r.ratedAt, 'dd/MM/yyyy')}|"></small>
+                    <p class="mb-0 text-break" th:if="${r.reviewComment}" th:text="${r.reviewComment}"></p>
+                </article>
+            </section>
+            <section class="panel mb-4" th:unless="${availability.empty}">
+                <h2 class="h4">Giờ dạy hằng tuần</h2>
+                <ul class="list-unstyled mb-0"><li th:each="slot : ${availability}"><b th:text="#{${'day.' + slot.dayOfWeek.name()}}"></b> · <span th:text="|${slot.startHour}:00 – ${slot.endHour}:00|"></span></li></ul>
+            </section>
             <section class="panel mb-4"><h2 class="h4">Đánh giá từ lớp đã học</h2><small>Chỉ học viên trong lớp được viết nhận xét khi đã có buổi hoàn thành với gia sư. Buổi mới cần cả hai bên xác nhận. Mỗi học viên đóng góp một đánh giá cho mỗi gia sư.</small>
                 <p th:if="${reviews.empty}">Chưa có đánh giá sau buổi học.</p>
                 <p th:unless="${reviews.empty}"><b th:text="|${#numbers.formatDecimal(averageStars,1,'POINT',1,'COMMA')} / 5|"></b> · <span th:text="|${reviews.size()} đánh giá|"></span></p>
@@ -50,7 +64,11 @@
             </section>
             <a th:if="${profile.cvFilePath}" class="btn btn-outline-secondary" th:href="@{/tutors/{id}/cv(id=${profile.id})}">Tải CV (PDF)</a>
         </div>
-        <div class="col-lg-5" sec:authorize="hasRole('STUDENT')" th:unless="${offerings.empty}">
+        <div class="col-lg-5" th:unless="${profile.acceptingRequests}">
+            <div class="panel paused-note"><i class="bi bi-pause-circle"></i> <b>Gia sư đang tạm ngừng nhận học viên mới.</b>
+                <p class="mb-0 text-body-secondary">Bạn có thể lưu hồ sơ và quay lại sau.</p></div>
+        </div>
+        <div class="col-lg-5" sec:authorize="hasRole('STUDENT')" th:if="${profile.acceptingRequests and !offerings.empty}">
             <form class="card card-body sticky-box" method="post" th:action="@{/student/requests}">
                 <h2 class="h4">Gửi yêu cầu học</h2>
                 <input type="hidden" name="tutorId" th:value="${profile.id}">
@@ -62,9 +80,25 @@
                                 th:selected="${selectedOffering == offering.subject.id + ':' + offering.level.name()}"><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></option>
                     </select>
                 </div>
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6">Giờ học thử (1 giờ)</legend>
+                    <div class="row g-2">
+                        <div class="col-7"><label for="proposedDate" class="visually-hidden">Ngày học thử</label>
+                            <input class="form-control" type="date" id="proposedDate" name="proposedDate"
+                                   th:min="${trialMinDate}" th:max="${trialMaxDate}"></div>
+                        <div class="col-5"><label for="proposedHour" class="visually-hidden">Giờ bắt đầu</label>
+                            <select class="form-select" id="proposedHour" name="proposedHour">
+                                <option value="">Giờ</option>
+                                <option th:each="h : ${#numbers.sequence(0, 23)}" th:value="${h}" th:text="|${h}:00|"></option>
+                            </select></div>
+                    </div>
+                    <small class="text-body-secondary" th:unless="${availability.empty}">Chọn giờ nằm trong giờ dạy hằng tuần của gia sư.</small>
+                </fieldset>
                 <div class="mb-3">
-                    <label for="preferredSchedule" class="form-label">Lịch học mong muốn</label>
-                    <input class="form-control" id="preferredSchedule" name="preferredSchedule" maxlength="255" required>
+                    <label for="preferredSchedule" class="form-label">Lịch học mong muốn sau buổi thử</label>
+                    <input class="form-control" id="preferredSchedule" name="preferredSchedule" maxlength="255"
+                           placeholder="Ví dụ: tối thứ Ba và thứ Năm">
+                    <small class="text-body-secondary">Không bắt buộc nếu bạn đã chọn giờ học thử.</small>
                 </div>
                 <div class="mb-3">
                     <label for="message" class="form-label">Lời nhắn cho gia sư</label>
@@ -73,7 +107,7 @@
                 <button class="btn btn-primary">Gửi yêu cầu</button>
             </form>
         </div>
-        <div class="col-lg-5" sec:authorize="isAnonymous()">
+        <div class="col-lg-5" sec:authorize="isAnonymous()" th:if="${profile.acceptingRequests}">
             <a class="btn btn-primary" th:href="@{/student/book/{id}(id=${profile.id},offering=${selectedOffering})}">Đăng nhập để gửi yêu cầu học</a>
         </div>
     </div>

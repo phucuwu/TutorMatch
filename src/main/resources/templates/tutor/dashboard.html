@@ -9,7 +9,7 @@
 <body>
 <nav th:replace="~{fragments/layout :: dashboard('Bảng gia sư', '/tutor/dashboard')}"></nav>
 <main class="container py-5">
-    <h1>Bảng gia sư</h1><div class="tutor-stats"><div class="panel"><i class="tile-icon bi bi-clock"></i><h2 class="h6 mt-2">Chờ phản hồi</h2><strong th:text="${bookings.?[status.name() == 'PENDING'].size()}"></strong></div><div class="panel"><i class="tile-icon bi bi-check2"></i><h2 class="h6 mt-2">Đã chấp nhận</h2><strong th:text="${bookings.?[status.name() == 'ACCEPTED'].size()}"></strong></div><div class="panel"><i class="tile-icon bi bi-person-vcard"></i><h2 class="h6 mt-2">Trạng thái hồ sơ</h2><span th:if="${profile}"><span th:replace="~{fragments/layout :: status(${profile.approvalStatus}, 'approval')}"></span></span><span th:unless="${profile}">Chưa tạo</span></div></div>
+    <h1>Bảng gia sư</h1><div class="tutor-stats"><div class="panel"><i class="tile-icon bi bi-clock"></i><h2 class="h6 mt-2">Chờ phản hồi</h2><strong th:text="${bookings.?[status.name() == 'PENDING'].size()}"></strong></div><div class="panel"><i class="tile-icon bi bi-check2"></i><h2 class="h6 mt-2">Đã chấp nhận</h2><strong th:text="${bookings.?[status.name() == 'ACCEPTED'].size()}"></strong></div><div class="panel"><i class="tile-icon bi bi-star"></i><h2 class="h6 mt-2">Đánh giá</h2><span th:replace="~{fragments/layout :: stars(${rating})}"></span><span th:if="${rating.count == 0}">Chưa có</span></div><div class="panel"><i class="tile-icon bi bi-person-vcard"></i><h2 class="h6 mt-2">Trạng thái hồ sơ</h2><span th:if="${profile}"><span th:replace="~{fragments/layout :: status(${profile.approvalStatus}, 'approval')}"></span></span><span th:unless="${profile}">Chưa tạo</span></div></div>
     <div class="flash-area" th:if="${success}"><div class="toast show alert alert-success" role="alert"><div class="d-flex gap-3"><span th:text="${success}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
     <div class="flash-area" th:if="${error}"><div class="toast show alert alert-danger" role="alert"><div class="d-flex gap-3"><span th:text="${error}"></span><button class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button></div></div></div>
 
@@ -18,7 +18,7 @@
         <p th:if="${profile == null}">Tạo hồ sơ để quản trị viên duyệt và hiển thị cho học viên.</p>
         <th:block th:if="${profile != null}">
             <span th:replace="~{fragments/layout :: status(${profile.approvalStatus}, 'approval')}"></span>
-            <p class="text-break" th:if="${profile.approvalStatus.name() == 'REJECTED' and profile.rejectionReason}"
+            <p class="text-break" th:if="${profile.approvalStatus.name() == 'REJECTED' and !#strings.isEmpty(profile.rejectionReason)}"
                th:text="|Lý do từ chối · ${profile.rejectionReason}|"></p>
         </th:block>
         <div>
@@ -28,12 +28,68 @@
         </div>
     </section>
 
+    <section class="card card-body my-4 d-flex flex-row flex-wrap align-items-center gap-3" th:if="${profile != null}">
+        <div class="me-auto">
+            <h2 class="h5 mb-1"><i class="bi" th:classappend="${profile.acceptingRequests ? 'bi-door-open' : 'bi-pause-circle'}"></i>
+                <span th:text="${profile.acceptingRequests ? 'Đang nhận học viên mới' : 'Tạm ngừng nhận học viên mới'}"></span></h2>
+            <p class="mb-0 text-body-secondary" th:if="${profile.acceptingRequests}">Tạm ngừng khi lịch dạy đã kín. Các yêu cầu hiện có vẫn giữ nguyên.</p>
+            <p class="mb-0 text-body-secondary" th:unless="${profile.acceptingRequests}"
+               th:text="|Từ ${#temporals.format(profile.requestsPausedAt, 'dd/MM/yyyy')}. Học viên vẫn xem được hồ sơ nhưng không thể gửi yêu cầu mới.|"></p>
+        </div>
+        <form method="post" th:action="@{/tutor/intake}">
+            <input type="hidden" name="accepting" th:value="${!profile.acceptingRequests}">
+            <button class="btn" th:classappend="${profile.acceptingRequests ? 'btn-outline-secondary' : 'btn-primary'}"
+                    th:text="${profile.acceptingRequests ? 'Tạm ngừng nhận học viên' : 'Mở lại nhận học viên'}"></button>
+        </form>
+    </section>
+
+    <section th:replace="~{fragments/layout :: review-history(${reviewHistory}, false)}"></section>
+
+    <section id="gio-day" class="card card-body my-4" th:if="${profile != null}">
+        <h2 class="h4"><i class="bi bi-calendar-week"></i> Giờ dạy hằng tuần</h2>
+        <p class="text-body-secondary">Học viên thấy các khung giờ này trên hồ sơ công khai khi chọn lịch học.</p>
+        <p th:if="${availability.empty}">Bạn chưa thêm khung giờ nào.</p>
+        <ul class="list-unstyled availability-list" th:unless="${availability.empty}">
+            <li th:each="slot : ${availability}" class="d-flex align-items-center gap-2 py-1">
+                <span class="fw-semibold" th:text="#{${'day.' + slot.dayOfWeek.name()}}"></span>
+                <span th:text="|${slot.startHour}:00 – ${slot.endHour}:00|"></span>
+                <form method="post" class="ms-auto" th:action="@{/tutor/availability/{id}/delete(id=${slot.id})}">
+                    <button class="btn btn-outline-secondary btn-sm" th:attr="aria-label=|Xóa khung giờ ${slot.startHour}:00 – ${slot.endHour}:00|">Xóa</button>
+                </form>
+            </li>
+        </ul>
+        <form method="post" th:action="@{/tutor/availability}" class="row g-2 align-items-end">
+            <div class="col-sm-4"><label for="dayOfWeek" class="form-label">Ngày</label>
+                <select id="dayOfWeek" name="dayOfWeek" class="form-select" required>
+                    <option th:each="day : ${days}" th:value="${day}" th:text="#{${'day.' + day.name()}}"></option>
+                </select></div>
+            <div class="col-sm-3"><label for="startHour" class="form-label">Từ (giờ)</label>
+                <input id="startHour" name="startHour" type="number" min="0" max="23" value="18" class="form-control" required></div>
+            <div class="col-sm-3"><label for="endHour" class="form-label">Đến (giờ)</label>
+                <input id="endHour" name="endHour" type="number" min="1" max="24" value="20" class="form-control" required></div>
+            <div class="col-sm-2"><button class="btn btn-primary w-100">Thêm</button></div>
+        </form>
+    </section>
+
     <section>
         <h2 class="h4">Yêu cầu học</h2>
         <p th:if="${bookings.empty}">Bạn chưa nhận được yêu cầu học nào.</p>
         <div class="table-responsive" th:unless="${bookings.empty}"><table class="table table-hover"><thead><tr><th>Học viên</th><th>Yêu cầu học</th><th>Phản hồi</th></tr></thead><tbody><tr th:each="booking : ${bookings}"><td>
             <h3 class="h5" th:text="${booking.student.fullName}"></h3>
+            <small class="d-block text-success" th:if="${booking.attendanceConfirmedAt}"><i class="bi bi-check2-circle"></i> Học viên đã xác nhận buổi học</small>
+            <small class="d-block" th:if="${booking.rating}" th:text="|Đánh giá: ${booking.rating}/5|"></small>
             </td><td><div th:replace="~{tutor/booking-details :: details(${booking})}"></div>
+            <div th:replace="~{tutor/booking-details :: recap(${booking})}"></div>
+            <details th:if="${booking.isFinishedBy(now)}" class="mt-2" th:open="${booking.recapCovered == null}">
+                <summary th:text="${booking.recapCovered == null ? 'Ghi tóm tắt buổi học' : 'Sửa tóm tắt'}"></summary>
+                <form method="post" class="mt-2" th:action="@{/tutor/requests/{id}/recap(id=${booking.id})}">
+                    <label class="form-label" th:for="|covered-${booking.id}|">Nội dung đã học</label>
+                    <textarea class="form-control mb-2" name="covered" rows="2" maxlength="1000" required th:id="|covered-${booking.id}|" th:text="${booking.recapCovered}"></textarea>
+                    <label class="form-label" th:for="|homework-${booking.id}|">Bài tập về nhà</label>
+                    <textarea class="form-control mb-2" name="homework" rows="2" maxlength="1000" th:id="|homework-${booking.id}|" th:text="${booking.recapHomework}"></textarea>
+                    <button class="btn btn-primary btn-sm">Lưu tóm tắt</button>
+                </form>
+            </details>
             </td><td><p th:if="${booking.status.name() == 'ACCEPTED'}">
                 <a class="btn btn-primary mb-2" th:href="@{/classes/{id}(id=${booking.id})}">Vào phòng học</a><br>
                 <b>Email học viên</b> <a th:href="|mailto:${booking.student.email}|" th:text="${booking.student.email}"></a>
