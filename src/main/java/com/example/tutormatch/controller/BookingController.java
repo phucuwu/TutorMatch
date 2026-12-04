@@ -2,6 +2,11 @@ package com.example.tutormatch.controller;
 import com.example.tutormatch.service.BookingService;
 
 import com.example.tutormatch.entity.Level;
+import com.example.tutormatch.service.CalendarExport;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,9 +24,22 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Controller
 public class BookingController {
     private final BookingService bookings;
+    private final CalendarExport calendar;
 
-    public BookingController(BookingService bookings) {
+    public BookingController(BookingService bookings, CalendarExport calendar) {
         this.bookings = bookings;
+        this.calendar = calendar;
+    }
+
+    @GetMapping("/bookings/{id}/calendar.ics")
+    ResponseEntity<String> calendar(@PathVariable Long id, Principal principal) {
+        String ics = calendar.icsFor(bookings.participantTrial(principal.getName(), id));
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename("hoc-thu-" + id + ".ics").build().toString())
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .contentType(new MediaType("text", "calendar", java.nio.charset.StandardCharsets.UTF_8))
+                .body(ics);
     }
 
     @GetMapping("/student/requests")

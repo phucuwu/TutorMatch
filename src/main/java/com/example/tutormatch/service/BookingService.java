@@ -165,6 +165,23 @@ public class BookingService {
         return LocalDateTime.now(clock);
     }
 
+    /** Returns an accepted, dated trial that the signed-in student or tutor takes part in. */
+    @Transactional(readOnly = true)
+    public BookingRequest participantTrial(String email, Long id) {
+        User user = users.findByEmail(email).filter(User::isEnabled).orElseThrow(BookingService::forbidden);
+        BookingRequest booking = bookingQueries.findWithPeopleById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        boolean participant = booking.getStudent().getId().equals(user.getId())
+                || booking.getTutor().getUser().getId().equals(user.getId());
+        if (!participant) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        if (booking.getStatus() != BookingStatus.ACCEPTED || booking.getProposedStart() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Chỉ buổi học thử đã được chấp nhận mới có lịch.");
+        }
+        return booking;
+    }
+
     @Transactional(readOnly = true)
     public List<BookingRequest> forStudent(String email) {
         return bookingQueries.findByStudentIdOrderByCreatedAtDesc(account(email, Role.STUDENT).getId());

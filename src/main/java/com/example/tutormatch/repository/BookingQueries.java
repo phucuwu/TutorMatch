@@ -33,6 +33,9 @@ public interface BookingQueries extends Repository<BookingRequest, Long> {
     Optional<BookingRequest> lockById(@Param("id") Long id);
 
     @EntityGraph(attributePaths = {"student", "tutor.user", "subject"})
+    Optional<BookingRequest> findWithPeopleById(Long id);
+
+    @EntityGraph(attributePaths = {"student", "tutor.user", "subject"})
     List<BookingRequest> findByStudentIdOrderByCreatedAtDesc(Long studentId);
 
     @EntityGraph(attributePaths = {"student", "tutor.user", "subject"})
