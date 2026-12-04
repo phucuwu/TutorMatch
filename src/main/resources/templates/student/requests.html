@@ -21,6 +21,15 @@
         <p th:if="${booking.status.name() == 'ACCEPTED'}">
             <b>Email gia sư</b> <a th:href="|mailto:${booking.tutor.user.email}|" th:text="${booking.tutor.user.email}"></a>
         </p>
+        <th:block th:if="${booking.isFinishedBy(now)}">
+            <form th:if="${booking.attendanceConfirmedAt == null}" method="post" class="mb-2"
+                  th:action="@{/student/requests/{id}/attended(id=${booking.id})}">
+                <p class="mb-2">Buổi học thử đã kết thúc. Hãy xác nhận nếu buổi học đã diễn ra.</p>
+                <button class="btn btn-primary"><i class="bi bi-check2-circle"></i> Xác nhận đã học</button>
+            </form>
+            <p th:if="${booking.attendanceConfirmedAt != null}" class="text-success mb-2"><i class="bi bi-check2-circle"></i>
+                <span th:text="|Đã xác nhận học lúc ${#temporals.format(booking.attendanceConfirmedAt, 'HH:mm dd/MM/yyyy')}|"></span></p>
+        </th:block>
         <form data-confirm="Hủy yêu cầu học này?" method="post" th:action="@{/student/requests/{id}/cancel(id=${booking.id})}" th:if="${booking.status.name() == 'PENDING'}">
             <button class="btn btn-outline-danger">Hủy yêu cầu</button>
         </form>

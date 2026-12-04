@@ -45,6 +45,7 @@ public class BookingController {
     @GetMapping("/student/requests")
     String studentRequests(Principal principal, Model model) {
         model.addAttribute("bookings", bookings.forStudent(principal.getName()));
+        model.addAttribute("now", bookings.now());
         return "student/requests";
     }
 
@@ -89,6 +90,23 @@ public class BookingController {
         try {
             bookings.cancel(principal.getName(), id);
             flash.addFlashAttribute("success", "Đã hủy yêu cầu.");
+        } catch (IllegalArgumentException error) {
+            flash.addFlashAttribute("error", error.getMessage());
+        }
+        return "redirect:/student/requests";
+    }
+
+    @PostMapping("/student/requests/{id}/attended")
+    String attended(@PathVariable Long id, Principal principal, RedirectAttributes flash) {
+        return studentAction(flash, "Đã xác nhận buổi học. Bạn có thể đánh giá gia sư.",
+                () -> bookings.confirmAttendance(principal.getName(), id));
+    }
+
+
+    private String studentAction(RedirectAttributes flash, String message, Runnable action) {
+        try {
+            action.run();
+            flash.addFlashAttribute("success", message);
         } catch (IllegalArgumentException error) {
             flash.addFlashAttribute("error", error.getMessage());
         }

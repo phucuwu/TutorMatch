@@ -165,6 +165,28 @@ public class BookingService {
         return LocalDateTime.now(clock);
     }
 
+    /** The student confirms that an accepted trial took place once its hour has ended. */
+    @Transactional
+    public void confirmAttendance(String email, Long id) {
+        BookingRequest booking = ownStudentBooking(email, id);
+        if (!booking.isFinishedBy(LocalDateTime.now(clock))) {
+            throw new IllegalArgumentException("Bạn chỉ có thể xác nhận sau khi buổi học thử đã kết thúc.");
+        }
+        if (booking.getAttendanceConfirmedAt() != null) {
+            throw new IllegalArgumentException("Bạn đã xác nhận buổi học này.");
+        }
+        booking.setAttendanceConfirmedAt(LocalDateTime.now(clock));
+    }
+
+    private BookingRequest ownStudentBooking(String email, Long id) {
+        User student = account(email, Role.STUDENT);
+        BookingRequest booking = findForUpdate(id);
+        if (!booking.getStudent().getId().equals(student.getId())) {
+            throw forbidden();
+        }
+        return booking;
+    }
+
     /** Returns an accepted, dated trial that the signed-in student or tutor takes part in. */
     @Transactional(readOnly = true)
     public BookingRequest participantTrial(String email, Long id) {

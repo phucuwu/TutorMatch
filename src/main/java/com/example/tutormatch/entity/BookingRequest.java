@@ -38,6 +38,9 @@ public class BookingRequest {
     /** Start of a one-hour trial lesson, in Vietnam local time. Null for free-text requests. */
     private LocalDateTime proposedStart;
 
+    /** Set when the student confirms the accepted trial took place. */
+    private LocalDateTime attendanceConfirmedAt;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private BookingStatus status = BookingStatus.PENDING;
@@ -54,6 +57,10 @@ public class BookingRequest {
 
     public static final int TRIAL_HOURS = 1;
 
+    /** True once an accepted, dated trial has ended. */
+    public boolean isFinishedBy(LocalDateTime now) {
+        return status == BookingStatus.ACCEPTED && proposedStart != null && !getProposedEnd().isAfter(now);
+    }
 
     @PreUpdate
     void touch() {
