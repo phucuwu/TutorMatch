@@ -36,6 +36,7 @@ public class AdminServiceTest {
     @Mock AdminSubjectQueries subjectQueries;
     @Mock AdminBookingQueries bookingQueries;
     @Mock TutorSubjectQueries tutorSubjects;
+    @Mock com.example.tutormatch.repository.ProfileReviewRepository reviews;
     @InjectMocks AdminService service;
 
     @Test
@@ -44,7 +45,7 @@ public class AdminServiceTest {
         profile.setRejectionReason("Lý do cũ");
         when(tutorQueries.findForReview(1L)).thenReturn(Optional.of(profile));
 
-        service.approve(1L);
+        service.approve(1L, "admin@example.com");
 
         assertThat(profile.getApprovalStatus()).isEqualTo(ApprovalStatus.APPROVED);
         assertThat(profile.getRejectionReason()).isNull();
@@ -56,7 +57,7 @@ public class AdminServiceTest {
         TutorProfile profile = new TutorProfile();
         when(tutorQueries.findForReview(1L)).thenReturn(Optional.of(profile));
 
-        service.reject(1L, "  Thiếu thông tin học vấn.  ");
+        service.reject(1L, "  Thiếu thông tin học vấn.  ", "admin@example.com");
 
         assertThat(profile.getApprovalStatus()).isEqualTo(ApprovalStatus.REJECTED);
         assertThat(profile.getRejectionReason()).isEqualTo("Thiếu thông tin học vấn.");
@@ -65,7 +66,7 @@ public class AdminServiceTest {
 
     @Test
     void rejectsBlankReasonBeforeReviewing() {
-        assertThatThrownBy(() -> service.reject(1L, "   "))
+        assertThatThrownBy(() -> service.reject(1L, "   ", "admin@example.com"))
                 .isInstanceOf(AdminRuleException.class);
         verifyNoInteractions(tutorQueries);
     }
@@ -76,7 +77,7 @@ public class AdminServiceTest {
         profile.setApprovalStatus(ApprovalStatus.APPROVED);
         when(tutorQueries.findForReview(1L)).thenReturn(Optional.of(profile));
 
-        assertThatThrownBy(() -> service.reject(1L, "Thiếu thông tin."))
+        assertThatThrownBy(() -> service.reject(1L, "Thiếu thông tin.", "admin@example.com"))
                 .isInstanceOf(AdminRuleException.class);
         assertThat(profile.getApprovalStatus()).isEqualTo(ApprovalStatus.APPROVED);
     }

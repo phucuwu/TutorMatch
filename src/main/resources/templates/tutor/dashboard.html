@@ -18,7 +18,7 @@
         <p th:if="${profile == null}">Tạo hồ sơ để quản trị viên duyệt và hiển thị cho học viên.</p>
         <th:block th:if="${profile != null}">
             <span th:replace="~{fragments/layout :: status(${profile.approvalStatus}, 'approval')}"></span>
-            <p class="text-break" th:if="${profile.approvalStatus.name() == 'REJECTED' and profile.rejectionReason}"
+            <p class="text-break" th:if="${profile.approvalStatus.name() == 'REJECTED' and !#strings.isEmpty(profile.rejectionReason)}"
                th:text="|Lý do từ chối · ${profile.rejectionReason}|"></p>
         </th:block>
         <div>
@@ -42,6 +42,8 @@
                     th:text="${profile.acceptingRequests ? 'Tạm ngừng nhận học viên' : 'Mở lại nhận học viên'}"></button>
         </form>
     </section>
+
+    <section th:replace="~{fragments/layout :: review-history(${reviewHistory}, false)}"></section>
 
     <section id="gio-day" class="card card-body my-4" th:if="${profile != null}">
         <h2 class="h4"><i class="bi bi-calendar-week"></i> Giờ dạy hằng tuần</h2>

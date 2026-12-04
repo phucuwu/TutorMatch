@@ -55,17 +55,19 @@ public class AdminController {
         }
         model.addAttribute("tutor", review.profile());
         model.addAttribute("subjects", review.subjects());
+        model.addAttribute("history", review.history());
         return "admin/tutor-review";
     }
 
     @PostMapping("/tutors/{id}/approve")
-    public String approve(@PathVariable Long id, RedirectAttributes flash) {
-        return submit("tutors", "Đã duyệt hồ sơ.", flash, () -> service.approve(id));
+    public String approve(@PathVariable Long id, Principal principal, RedirectAttributes flash) {
+        return submit("tutors", "Đã duyệt hồ sơ.", flash, () -> service.approve(id, principal.getName()));
     }
 
     @PostMapping("/tutors/{id}/reject")
-    public String reject(@PathVariable Long id, @RequestParam String reason, RedirectAttributes flash) {
-        return submit("tutors", "Đã từ chối hồ sơ.", flash, () -> service.reject(id, reason));
+    public String reject(@PathVariable Long id, @RequestParam String reason, Principal principal,
+                         RedirectAttributes flash) {
+        return submit("tutors", "Đã từ chối hồ sơ.", flash, () -> service.reject(id, reason, principal.getName()));
     }
 
     @GetMapping("/users")

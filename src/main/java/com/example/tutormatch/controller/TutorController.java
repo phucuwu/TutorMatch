@@ -59,6 +59,7 @@ public class TutorController {
         model.addAttribute("availability", profile == null ? java.util.List.of() : availability.forProfile(profile.getId()));
         model.addAttribute("days", DayOfWeek.values());
         model.addAttribute("now", bookings.now());
+        model.addAttribute("reviewHistory", profiles.ownReviewHistory(principal.getName()));
         model.addAttribute("rating", profile == null ? RatingService.Summary.NONE : ratings.summary(profile.getId()));
         return "tutor/dashboard";
     }

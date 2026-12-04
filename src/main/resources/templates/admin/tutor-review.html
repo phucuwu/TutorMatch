@@ -68,6 +68,7 @@
             <span th:if="${#strings.isEmpty(tutor.cvFilePath)}" class="text-body-secondary">Chưa tải CV lên.</span>
         </dd>
     </dl>
+    <section th:replace="~{fragments/layout :: review-history(${history}, true)}"></section>
     <div th:if="${tutor.approvalStatus.name() == 'PENDING'}" class="border-top mt-4 pt-4">
         <form th:action="@{/admin/tutors/{id}/approve(id=${tutor.id})}" method="post" class="mb-4">
             <button class="btn btn-success" type="submit">Duyệt hồ sơ</button>

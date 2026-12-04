@@ -3,6 +3,8 @@ import com.example.tutormatch.repository.TutorSubjectQueries;
 import com.example.tutormatch.repository.TutorProfileQueries;
 import com.example.tutormatch.dto.TutorProfileForm;
 import com.example.tutormatch.repository.TutorAccountQueries;
+import com.example.tutormatch.repository.ProfileReviewRepository;
+import com.example.tutormatch.entity.ProfileReview;
 
 import com.example.tutormatch.entity.ApprovalStatus;
 import com.example.tutormatch.entity.Level;
@@ -40,11 +42,13 @@ public class TutorProfileService {
     private final UserRepository users;
     private final SubjectCatalog catalog;
     private final CvStorage cvStorage;
+    private final ProfileReviewRepository reviews;
 
     public TutorProfileService(TutorProfileRepository profiles, TutorSubjectRepository subjects,
                                TutorProfileQueries profileQueries, TutorSubjectQueries subjectQueries,
                                TutorAccountQueries accounts, UserRepository users, SubjectCatalog catalog,
-                               CvStorage cvStorage) {
+                               CvStorage cvStorage, ProfileReviewRepository reviews) {
+        this.reviews = reviews;
         this.profiles = profiles;
         this.subjects = subjects;
         this.profileQueries = profileQueries;
@@ -82,6 +86,12 @@ public class TutorProfileService {
         } else if (profile.getRequestsPausedAt() == null) {
             profile.setRequestsPausedAt(java.time.LocalDateTime.now(com.example.tutormatch.config.TimeConfig.ZONE));
         }
+    }
+
+    /** Every admin decision on the signed-in tutor's own profile, newest first. */
+    public List<ProfileReview> ownReviewHistory(String email) {
+        TutorProfile profile = ownProfile(email);
+        return profile == null ? List.of() : reviews.findByTutorProfileIdOrderByDecidedAtDescIdDesc(profile.getId());
     }
 
     public List<Subject> catalog() {

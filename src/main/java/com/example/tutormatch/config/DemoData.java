@@ -32,6 +32,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
+@org.springframework.core.annotation.Order(0)
 @ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true")
 public class DemoData implements ApplicationRunner {
     private static final List<String> SUBJECT_NAMES = List.of(
