@@ -93,8 +93,12 @@ Hệ thống tạo dữ liệu mẫu khi chưa có tài khoản. Tất cả dùn
 | tutor3@tutormatch.vn | Gia sư | Đã duyệt |
 | tutor4@tutormatch.vn | Gia sư | Đã duyệt |
 | tutor5@tutormatch.vn | Gia sư | Chờ duyệt |
+| tutor6@tutormatch.vn đến tutor12@tutormatch.vn | Gia sư | Đã duyệt |
 | student1@tutormatch.vn | Học viên | |
 | student2@tutormatch.vn | Học viên | |
+| student3@tutormatch.vn đến student6@tutormatch.vn | Học viên | |
+
+Đăng nhập bằng `tutor8@tutormatch.vn` để phản hồi yêu cầu học Ngữ văn của `student3`. Hồ sơ `tutor6` có hai đánh giá môn Sinh học với điểm trung bình 4,5 sao.
 
 ## Thử một lượt đặt lịch
 

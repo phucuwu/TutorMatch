@@ -22,7 +22,7 @@ class TutorReportTest {
     void adminSeesPerTutorPerformanceAndDownloadsCsv() throws Exception {
         var admin = user("admin@tutormatch.vn").roles("ADMIN");
         mvc.perform(get("/admin/reports").with(admin)).andExpect(status().isOk())
-                .andExpect(model().attribute("rows", hasSize(5)))
+                .andExpect(model().attribute("rows", hasSize(12)))
                 .andExpect(content().string(stringContainsInOrder("Nguyễn Minh Anh", "100%", "5.0")));
         mvc.perform(get("/admin/reports/tutors.csv").with(admin)).andExpect(status().isOk())
                 .andExpect(header().string("Content-Type", startsWith("text/csv")))
