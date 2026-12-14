@@ -122,7 +122,7 @@ public class TutorController {
             });
         }
         model.addAttribute("profileForm", form);
-        return editPage(form, model);
+        return editPage(form, model, profile);
     }
 
     @PostMapping("/tutor/profile")
@@ -130,13 +130,13 @@ public class TutorController {
                 @RequestParam(required = false) MultipartFile cv, Principal principal,
                 Model model, RedirectAttributes flash) {
         if (validation.hasErrors()) {
-            return editPage(form, model);
+            return editPage(form, model, profiles.ownProfile(principal.getName()));
         }
         try {
             profiles.save(principal.getName(), form, cv);
         } catch (IllegalArgumentException error) {
             validation.reject("profile.invalid", error.getMessage());
-            return editPage(form, model);
+            return editPage(form, model, profiles.ownProfile(principal.getName()));
         }
         flash.addFlashAttribute("success", "Đã gửi hồ sơ để quản trị viên duyệt.");
         return "redirect:/tutor/dashboard";
@@ -162,9 +162,18 @@ public class TutorController {
         return "tutor/public-profile";
     }
 
+    @GetMapping("/tutor/profile/cv")
+    ResponseEntity<Resource> ownCv(Principal principal) {
+        var profile = profiles.ownProfile(principal.getName());
+        return profile == null ? ResponseEntity.notFound().build() : downloadCv(profile);
+    }
+
     @GetMapping("/tutors/{id}/cv")
     ResponseEntity<Resource> download(@PathVariable Long id, HttpServletRequest request) {
-        TutorProfile profile = profiles.viewProfile(id, request.isUserInRole("ADMIN"));
+        return downloadCv(profiles.viewProfile(id, request.isUserInRole("ADMIN")));
+    }
+
+    private ResponseEntity<Resource> downloadCv(TutorProfile profile) {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("cv.pdf").build().toString())
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
@@ -172,7 +181,8 @@ public class TutorController {
                 .body(cvStorage.load(profile.getCvFilePath()));
     }
 
-    private String editPage(TutorProfileForm form, Model model) {
+    private String editPage(TutorProfileForm form, Model model, TutorProfile profile) {
+        model.addAttribute("hasCv", profile != null && profile.getCvFilePath() != null);
         if (form.getOfferings().isEmpty()) {
             form.getOfferings().add(new TutorProfileForm.OfferingRow());
         }

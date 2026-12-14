@@ -100,6 +100,10 @@ Hệ thống tạo dữ liệu mẫu khi chưa có tài khoản. Tất cả dùn
 
 Đăng nhập bằng `tutor8@tutormatch.vn` để phản hồi yêu cầu học Ngữ văn của `student3`. Hồ sơ `tutor6` có hai đánh giá môn Sinh học với điểm trung bình 4,5 sao.
 
+## Thêm CV vào hồ sơ gia sư
+
+Trong **Bảng gia sư**, chọn **Thêm CV** hoặc **Cập nhật CV**, chọn tệp PDF tối đa 5 MB rồi nhấn **Gửi hồ sơ để duyệt**. Để trống ô chọn tệp nếu muốn giữ CV cũ. Gia sư có thể tải lại CV trong trang chỉnh sửa ngay cả khi hồ sơ đang chờ duyệt. Sau khi hồ sơ được duyệt, mọi người đều có thể tải CV từ hồ sơ công khai.
+
 ## Thử một lượt đặt lịch
 
 Trong chế độ demo, chọn vai trò ở trang đăng nhập để điền tài khoản mẫu. Bạn cũng có thể tìm gia sư ngay từ trang chủ trước khi đăng nhập. Chọn **Toán học** và **THPT** để tìm Nguyễn Minh Anh. Trên hồ sơ, đăng nhập bằng tài khoản học viên nếu cần. Kiểm tra môn và cấp học, nhập lịch mong muốn rồi gửi yêu cầu. Đăng nhập bằng `tutor1@tutormatch.vn` để phản hồi. Khi gia sư chấp nhận, hai bên xem được email của nhau trong danh sách yêu cầu.
