@@ -81,11 +81,16 @@
             </div>
             <button type="button" class="btn btn-outline-primary" id="add-offering" hidden>+ Thêm môn</button>
         </fieldset>
-        <div class="upload">
-            <label for="cv" class="form-label">CV</label>
+        <section class="upload" id="cv-upload">
+            <h2 class="h5"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> CV gia sư</h2>
+            <p th:if="${hasCv}">
+                <a th:href="@{/tutor/profile/cv}">Tải CV hiện tại (PDF)</a>
+                <span class="d-block form-text">Để trống nếu bạn muốn giữ CV hiện tại.</span>
+            </p>
+            <label for="cv" class="form-label" th:text="${hasCv ? 'Thay CV' : 'Thêm CV (không bắt buộc)'}"></label>
             <input id="cv" name="cv" type="file" class="form-control" accept="application/pdf,.pdf" aria-describedby="cv-help">
-            <output id="cv-name" th:with="existing=${@tutorProfileService.ownProfile(#authentication.name)}" th:text="${existing?.cvFilePath}"></output><p id="cv-help" class="form-text">Không bắt buộc. Tệp PDF tối đa 5 MB.</p>
-        </div>
+            <p id="cv-help" class="form-text mb-0">Tệp PDF tối đa 5 MB. Sau khi hồ sơ được duyệt, bất kỳ ai cũng có thể tải CV từ hồ sơ công khai.</p>
+        </section>
         <div>
             <button class="btn btn-primary">Gửi hồ sơ để duyệt</button>
             <a class="btn btn-link" th:href="@{/tutor/dashboard}">Quay lại</a>

@@ -25,7 +25,7 @@ body{background:var(--hust-bg);line-height:1.6} .container{max-width:1200px} h1,
 .auth-illustration i:first-child,.auth-illustration i:last-child{font-size:1.65rem;border-radius:50%;align-self:end}
 .auth-illustration i:last-child{align-self:start}
 .tutor-stats .tile-icon,.card .tile-icon{margin-bottom:12px}
-#cv-name{overflow-wrap:anywhere}
+#cv-upload{scroll-margin-top:6rem}
 progress{accent-color:var(--hust-red)}
 .stars{color:var(--hust-accent);white-space:nowrap}.stars b,.stars small{color:var(--bs-body-color)}.stars small{color:var(--hust-muted)}
 .star-input{display:inline-flex;gap:4px;position:relative}.star-input input{position:absolute;inset:0;opacity:0;pointer-events:none}.star-input label{font-size:1.6rem;color:#d6d3d1;cursor:pointer}.star-input label:has(~input:checked),.star-input input:checked+label,.star-input:hover label{color:var(--hust-accent)}.star-input label:hover~label{color:#d6d3d1}.star-input input:focus-visible+label{outline:2px solid var(--hust-red);border-radius:4px}

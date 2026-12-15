@@ -52,7 +52,10 @@ document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(element => {
 
 const cv = document.querySelector("#cv");
 cv?.addEventListener("change", () => {
-    document.querySelector("#cv-name").textContent = cv.files[0]?.name || "";
+    const file = cv.files[0];
+    cv.setCustomValidity(file && (!/\.pdf$/i.test(file.name) || file.size > 5 * 1024 * 1024)
+        ? "Hãy chọn tệp PDF tối đa 5 MB." : "");
+    cv.reportValidity();
 });
 
 document.querySelectorAll(".flash-area .toast").forEach(element => {

@@ -23,6 +23,10 @@
         </th:block>
         <div>
             <a class="btn btn-primary" th:href="@{/tutor/profile}" th:text="${profile == null ? 'Tạo hồ sơ' : 'Chỉnh sửa hồ sơ'}"></a>
+            <a class="btn btn-outline-secondary" th:href="@{/tutor/profile#cv-upload}">
+                <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                <span th:text="${#strings.isEmpty(profile?.cvFilePath) ? 'Thêm CV' : 'Cập nhật CV'}"></span>
+            </a>
             <a th:if="${profile != null and profile.approvalStatus.name() == 'APPROVED'}" class="btn btn-outline-secondary"
                th:href="@{/tutors/{id}(id=${profile.id})}">Xem hồ sơ công khai</a>
         </div>
