@@ -13,7 +13,7 @@
         <h1>Đăng ký</h1>
         <form th:action="@{/register}" th:object="${form}" method="post">
             <div>
-                <fieldset><legend class="h6">Loại tài khoản</legend><div class="role-cards"><label><input type="radio" th:field="*{role}" value="STUDENT" required> Học viên</label><label><input type="radio" th:field="*{role}" value="TUTOR" required> Gia sư</label></div></fieldset>
+                <fieldset><legend class="h6">Loại tài khoản</legend><div class="role-cards"><label><input type="radio" th:field="*{role}" value="STUDENT" required> Phụ huynh</label><label><input type="radio" th:field="*{role}" value="TUTOR" required> Gia sư</label></div></fieldset>
                 <p class="text-danger" th:errors="*{role}" role="alert"></p>
             </div>
             <div>

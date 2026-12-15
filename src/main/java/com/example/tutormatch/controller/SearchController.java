@@ -6,6 +6,7 @@ import com.example.tutormatch.service.MatchingService;
 import com.example.tutormatch.service.RatingService;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,6 +14,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
+@Slf4j
 @RequiredArgsConstructor
 public class SearchController {
     private final MatchingService matching;
@@ -29,6 +31,9 @@ public class SearchController {
             errors.rejectValue("maxRate", "range", "Học phí tối đa phải bằng hoặc cao hơn mức tối thiểu.");
         if (!errors.hasErrors()) {
             var results = matching.search(form);
+            if ("home".equals(request.getParameter("source")) && form.getSubjectId() != null && form.getLevel() != null) {
+                log.info("Homepage tutor search completed, matches={}", results.tutors().size());
+            }
             model.addAttribute("results", results.tutors());
             model.addAttribute("ratings", results.ratings());
             model.addAttribute("trialRatings", ratings.summaries(results.tutors().keySet().stream().map(t -> t.getId()).toList()));
