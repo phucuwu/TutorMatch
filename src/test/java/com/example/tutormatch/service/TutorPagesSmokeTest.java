@@ -22,6 +22,29 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 public class TutorPagesSmokeTest {
+    @Test
+    void homepageGuidesParentsToOnePublicSearch() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("action=\"/tutors\"")))
+                .andExpect(content().string(containsString("name=\"subjectId\" required")))
+                .andExpect(content().string(containsString("name=\"level\" required")))
+                .andExpect(content().string(containsString("href=\"#mon-hoc\"")))
+                .andExpect(content().string(containsString("Tìm gia sư cho con")))
+                .andExpect(content().string(containsString("Hồ sơ được duyệt")))
+                .andExpect(content().string(not(containsString("Học viên"))))
+                .andExpect(content().string(not(containsString("/register"))));
+    }
+
+    @Test
+    void homepageKeepsAccountAccessForSignedInParents() throws Exception {
+        User parent = userAccount("parent@example.test", Role.STUDENT);
+        mvc.perform(get("/").with(user(parent.getEmail()).roles("STUDENT")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Tài khoản")))
+                .andExpect(content().string(not(containsString("Đăng nhập</a>"))));
+    }
+
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
     @Autowired SubjectRepository catalog;
