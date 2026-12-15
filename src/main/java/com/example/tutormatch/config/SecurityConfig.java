@@ -46,7 +46,7 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, UserRepository users) throws Exception {
         http.authorizeHttpRequests(rules -> rules
-                        .requestMatchers("/", "/login", "/register", "/register/**", "/css/**", "/js/**",
+                        .requestMatchers("/", "/ready", "/login", "/register", "/register/**", "/css/**", "/js/**",
                                 "/images/**", "/vendor/**", "/error", "/tutors", "/tutors/*", "/tutors/*/cv").permitAll()
                         .requestMatchers("/classes", "/classes/**").hasAnyRole("STUDENT", "TUTOR")
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")

@@ -14,8 +14,18 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class SubjectCatalog {
     private static final Locale VI = Locale.forLanguageTag("vi");
+    private static final List<String> DEFAULT_SUBJECTS = List.of(
+            "Math", "Physics", "Chemistry", "Biology", "English", "Literature", "History", "Computer Science");
     private final SubjectRepository subjects;
     private final MessageSource messages;
+
+    public List<Subject> ensureDefaultSubjects() {
+        return DEFAULT_SUBJECTS.stream().map(name -> subjects.findByName(name).orElseGet(() -> {
+            Subject subject = new Subject();
+            subject.setName(name);
+            return subjects.save(subject);
+        })).toList();
+    }
 
     public List<Subject> all() {
         var catalog = subjects.findAll();

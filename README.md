@@ -81,6 +81,21 @@ Nếu đã cài Maven, bạn cũng có thể chạy `mvn spring-boot:run`.
 
 Mở http://localhost:8080. Tệp PDF được lưu trong thư mục `uploads/` của thư mục chạy ứng dụng. Chạy `.\mvnw.cmd verify` trên Windows hoặc `./mvnw verify` trên Linux và macOS để kiểm tra các quy tắc nghiệp vụ và truy vấn tìm kiếm bằng H2.
 
+## Triển khai trên Railway
+
+Railway xây dựng ứng dụng từ `Dockerfile` và chạy với profile `railway`. Tạo một dịch vụ MySQL và một dịch vụ ứng dụng trong cùng môi trường. Nếu dịch vụ cơ sở dữ liệu có tên `MySQL`, đặt các biến sau cho ứng dụng.
+
+| Biến | Giá trị |
+| --- | --- |
+| `DB_URL` | `jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/${{MySQL.MYSQLDATABASE}}` |
+| `DB_USERNAME` | `${{MySQL.MYSQLUSER}}` |
+| `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
+| `ADMIN_PASSWORD` | Mật khẩu riêng cho quản trị viên, ít nhất 16 ký tự và tối đa 72 byte UTF-8 |
+
+Gắn volume vào `/data` trên dịch vụ ứng dụng để giữ tệp CV khi triển khai lại. Đặt *Healthcheck Path* thành `/ready` và tạo tên miền công khai cho ứng dụng. Từ thư mục dự án, dùng `railway link` để liên kết dịch vụ, sau đó chạy `railway up --service TutorMatch`.
+
+Lần khởi động đầu tiên tạo danh mục môn học và tài khoản quản trị `admin@tutormatch.vn`. Có thể đặt `ADMIN_EMAIL` trước khi triển khai để dùng email khác. `ADMIN_PASSWORD` chỉ dùng khi tạo tài khoản. Profile `railway` tắt dữ liệu mẫu.
+
 ## Tài khoản mẫu
 
 Hệ thống tạo dữ liệu mẫu khi chưa có tài khoản. Tất cả dùng mật khẩu `password123`.
