@@ -22,7 +22,7 @@ Mở http://localhost:8080. Chế độ `demo` dùng H2 trong bộ nhớ. Mỗi 
 
 ## Trình diễn lớp học trong 5 phút
 
-Vào chế độ `demo`, đăng nhập bằng **Phụ huynh 1** rồi mở **Lịch và lớp học** ở thanh điều hướng. Học viên này có hai lớp mẫu. Chọn lớp Toán THPT với Nguyễn Minh Anh. Dùng một cửa sổ riêng tư để đăng nhập **Gia sư đã duyệt** và giữ cả hai vai trò trên màn hình. Hai tài khoản đều dùng mật khẩu `password123`.
+Vào chế độ `demo`, đăng nhập bằng **Tìm gia sư 1** rồi mở **Lịch và lớp học** ở thanh điều hướng. Học viên này có hai lớp mẫu. Chọn lớp Toán THPT với Nguyễn Minh Anh. Dùng một cửa sổ riêng tư để đăng nhập **Gia sư đã duyệt** và giữ cả hai vai trò trên màn hình. Hai tài khoản đều dùng mật khẩu `password123`.
 
 | Thời gian | Thao tác và kết quả |
 | --- | --- |
@@ -83,7 +83,7 @@ Mở http://localhost:8080. Tệp PDF được lưu trong thư mục `uploads/` 
 
 ## Bản trình diễn trên Railway
 
-Ứng dụng hỗ trợ THCS và THPT tại Hà Nội. Phụ huynh có thể chọn quận/huyện ngay trên trang chủ hoặc lọc kết quả theo khu vực.
+Ứng dụng hỗ trợ THCS và THPT tại Hà Nội. Bạn có thể chọn quận/huyện ngay trên trang chủ hoặc lọc kết quả theo khu vực.
 
 Để chạy bản trình diễn trên Railway, đặt `SPRING_PROFILES_ACTIVE=demo`, `SERVER_ADDRESS=0.0.0.0`, `SERVER_FORWARD_HEADERS_STRATEGY=native` và `SERVER_SERVLET_SESSION_COOKIE_SECURE=true`. Bản này dùng H2 trong bộ nhớ và tạo lại dữ liệu mẫu mỗi lần khởi động. Mọi người có thể đăng nhập nhanh với quyền quản trị trên dữ liệu mẫu.
 
@@ -127,7 +127,7 @@ Trong **Bảng gia sư**, chọn **Thêm CV** hoặc **Cập nhật CV**, chọn
 
 ## Thử một lượt đặt lịch
 
-Trong chế độ demo, chọn vai trò ở trang đăng nhập để đăng nhập ngay bằng tài khoản mẫu. Bạn cũng có thể tìm gia sư ngay từ trang chủ trước khi đăng nhập. Chọn **Toán học** và **THPT** để tìm Nguyễn Minh Anh. Trên hồ sơ, đăng nhập bằng tài khoản học viên nếu cần. Kiểm tra môn và cấp học, nhập lịch mong muốn rồi gửi yêu cầu. Đăng nhập bằng `tutor1@tutormatch.vn` để phản hồi. Khi gia sư chấp nhận, hai bên xem được email của nhau trong danh sách yêu cầu.
+Trong chế độ demo, chọn vai trò ở trang đăng nhập để đăng nhập ngay bằng tài khoản mẫu. Bạn cũng có thể tìm gia sư ngay từ trang chủ trước khi đăng nhập. Chọn **Toán học** và **THPT** để tìm Nguyễn Minh Anh. Trên hồ sơ, đăng nhập bằng tài khoản **Tìm gia sư** nếu cần. Kiểm tra môn và cấp học, nhập lịch mong muốn rồi gửi yêu cầu. Đăng nhập bằng `tutor1@tutormatch.vn` để phản hồi. Khi gia sư chấp nhận, hai bên xem được email của nhau trong danh sách yêu cầu.
 
 ## So sánh gia sư trước khi đặt lịch
 

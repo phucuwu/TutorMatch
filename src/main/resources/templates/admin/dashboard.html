@@ -14,7 +14,7 @@
         <div class="col">
             <a class="card h-100 text-decoration-none" th:href="@{/admin/users(role='STUDENT')}">
                 <div class="card-body"><i class="tile-icon bi bi-person"></i>
-                    <h2 class="h6">Học viên</h2>
+                    <h2 class="h6" th:text="#{admin.role.STUDENT}"></h2>
                     <div class="fs-2" th:text="${overview.students}"></div>
                 </div>
             </a>
