@@ -29,11 +29,11 @@ public class TutorPagesSmokeTest {
                 .andExpect(content().string(containsString("action=\"/tutors\"")))
                 .andExpect(content().string(containsString("name=\"subjectId\" required")))
                 .andExpect(content().string(containsString("name=\"level\" required")))
-                .andExpect(content().string(containsString("href=\"#mon-hoc\"")))
+                .andExpect(content().string(containsString("href=\"/#mon-hoc\"")))
                 .andExpect(content().string(containsString("aria-label=\"Tìm gia sư\"")))
-                .andExpect(content().string(containsString("Hồ sơ được duyệt")))
+                .andExpect(content().string(containsString("Khám phá môn học")))
                 .andExpect(content().string(not(containsString("cho con"))))
-                .andExpect(content().string(not(containsString("/register"))));
+                .andExpect(content().string(containsString("/register?role=TUTOR")));
     }
 
     @Test
