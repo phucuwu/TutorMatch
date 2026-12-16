@@ -27,6 +27,23 @@ class MatchRepositoryTest {
         assertThat(matches.search(math.getId(), Level.HIGH_SCHOOL, null, null, null, null)).isEmpty();
     }
 
+    @Test void countsEachVisibleTutorOnceAcrossMatchingLevels() {
+        Subject math = new Subject();
+        math.setName("Math");
+        db.persist(math);
+        TutorProfile tutor = tutor(math, ApprovalStatus.APPROVED, true, TeachingMode.BOTH, 90000);
+        TutorSubject secondLevel = new TutorSubject();
+        secondLevel.setTutorProfile(tutor);
+        secondLevel.setSubject(math);
+        secondLevel.setLevel(Level.HIGH_SCHOOL);
+        db.persist(secondLevel);
+        tutor(math, ApprovalStatus.PENDING, true, TeachingMode.BOTH, 80000);
+        tutor(math, ApprovalStatus.APPROVED, false, TeachingMode.BOTH, 70000);
+
+        assertThat(matches.countMatches(math.getId(), null, null, null, TeachingMode.ONLINE, null)).isOne();
+        assertThat(matches.countMatches(math.getId(), null, null, BigDecimal.valueOf(85000), null, null)).isZero();
+    }
+
     private TutorProfile tutor(Subject subject, ApprovalStatus status, boolean enabled, TeachingMode mode, int rate) {
         User user = new User();
         user.setRole(Role.TUTOR);
