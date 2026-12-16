@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tìm gia sư cho con | TutorMatch</title>
-    <meta name="description" content="Phụ huynh chọn môn và cấp học của con, so sánh học phí, xem hồ sơ gia sư đã được duyệt và gửi yêu cầu học thử.">
+    <title>Tìm gia sư | TutorMatch</title>
+    <meta name="description" content="Tìm gia sư tại Hà Nội theo môn và cấp học. So sánh học phí, xem hồ sơ đã được duyệt và gửi yêu cầu học thử.">
     <th:block th:replace="~{fragments/layout :: assets}"></th:block>
 </head>
 <body>
@@ -18,21 +18,21 @@
 <main class="container landing">
     <section class="hero">
         <div>
-            <strong class="parent-label">Dành cho phụ huynh tại Hà Nội</strong>
-            <h1>Tìm gia sư <em>phù hợp</em> cho con</h1>
-            <p>Khó chọn người dạy đúng trình độ của con mà vẫn vừa ngân sách gia đình? Hãy so sánh học phí và kinh nghiệm của từng gia sư trước khi đăng ký học thử.</p>
+            <strong class="parent-label">Gia sư THCS và THPT tại Hà Nội</strong>
+            <h1>Tìm gia sư <em>phù hợp</em></h1>
+            <p>So sánh học phí và kinh nghiệm của gia sư để chọn người phù hợp với nhu cầu học tập và ngân sách của bạn.</p>
         </div>
         <img th:src="@{/images/study.jpg}" alt="">
     </section>
-    <form id="mon-hoc" class="hero-search" th:action="@{/tutors}" method="get" aria-label="Tìm gia sư cho con">
+    <form id="mon-hoc" class="hero-search" th:action="@{/tutors}" method="get" aria-label="Tìm gia sư">
         <input type="hidden" name="source" value="home">
         <label>Môn học
             <select class="form-select" name="subjectId" required>
-                <option value="">Chọn môn con cần học</option>
+                <option value="">Chọn môn học</option>
                 <option th:each="s : ${@tutorProfileService.catalog()}" th:value="${s.id}" th:text="${@subjectCatalog.label(s.name)}"></option>
             </select>
         </label>
-        <label>Cấp học của con
+        <label>Cấp học
             <select class="form-select" name="level" required>
                 <option value="">Chọn cấp học</option>
                 <option value="SECONDARY">THCS</option>
@@ -45,17 +45,17 @@
                 <option th:each="district : ${@hanoiDistricts.names()}" th:value="${district}" th:text="${district}"></option>
             </select>
         </label>
-        <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i> Tìm gia sư cho con</button>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i> Tìm gia sư</button>
     </form>
-    <p class="text-center mt-3 text-secondary">Phụ huynh có thể xem hồ sơ mà không cần tạo tài khoản.</p>
+    <p class="text-center mt-3 text-secondary">Bạn có thể xem hồ sơ mà không cần tạo tài khoản.</p>
 
     <section id="bat-dau">
-        <h2>Ba bước chọn gia sư cho con</h2>
+        <h2>Ba bước chọn gia sư</h2>
         <div class="steps">
             <article>
                 <span class="tile-icon">1</span>
                 <div>
-                    <h3>Chọn theo nhu cầu của con</h3>
+                    <h3>Chọn theo nhu cầu học tập</h3>
                     <p>Chọn môn và cấp học, sau đó lọc theo mức học phí và hình thức học trực tuyến hoặc trực tiếp.</p>
                 </div>
             </article>
@@ -70,7 +70,7 @@
                 <span class="tile-icon">3</span>
                 <div>
                     <h3>Đề xuất lịch học thử</h3>
-                    <p>Đăng nhập, gửi khung giờ phù hợp với con và chờ gia sư phản hồi.</p>
+                    <p>Đăng nhập, gửi khung giờ phù hợp và chờ gia sư phản hồi.</p>
                 </div>
             </article>
         </div>
@@ -85,8 +85,8 @@
         </div>
     </section>
     <section class="parent-cta">
-        <h2>Con cần hỗ trợ môn nào?</h2>
-        <a class="btn btn-light" href="#mon-hoc">Tìm gia sư cho con <i class="bi bi-arrow-up ms-2" aria-hidden="true"></i></a>
+        <h2>Bạn đang tìm gia sư cho môn nào?</h2>
+        <a class="btn btn-light" href="#mon-hoc">Tìm gia sư <i class="bi bi-arrow-up ms-2" aria-hidden="true"></i></a>
     </section>
 </main>
 <footer class="landing-footer text-center">© TutorMatch</footer>

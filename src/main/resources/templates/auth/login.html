@@ -18,8 +18,8 @@
         <fieldset class="mb-3" th:if="${@environment.matchesProfiles('demo') and @environment.getProperty('app.seed.enabled') == 'true'}">
             <legend class="h6">Đăng nhập nhanh bằng tài khoản mẫu</legend>
             <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="student1">Phụ huynh 1</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="student2">Phụ huynh 2</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="student1">Tìm gia sư 1</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="student2">Tìm gia sư 2</button>
                 <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="tutor1">Gia sư đã duyệt</button>
                 <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="tutor5">Gia sư chờ duyệt</button>
                 <button type="button" class="btn btn-outline-secondary btn-sm" data-demo-user="admin">Quản trị viên</button>
@@ -36,8 +36,9 @@
             </div>
             <button class="btn btn-primary my-3" type="submit">Đăng nhập</button>
         </form>
-        <p>Chưa có tài khoản? <a th:href="@{/register/student}">Đăng ký tài khoản phụ huynh</a> hoặc
-            <a th:href="@{/register/tutor}">đăng ký gia sư</a>.</p>
+        <p><span class="d-block">Chọn loại tài khoản để đăng ký</span>
+            <a th:href="@{/register/student}">Tìm gia sư</a> hoặc
+            <a th:href="@{/register/tutor}">Gia sư</a></p>
     </section></div>
 </main><footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>

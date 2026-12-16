@@ -51,7 +51,7 @@ public class AuthController {
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("form") RegistrationForm form, BindingResult errors) {
         if (!errors.hasFieldErrors("role") && !"TUTOR".equals(form.getRole()) && !"STUDENT".equals(form.getRole())) {
-            errors.rejectValue("role", "invalid", "Chọn học viên hoặc gia sư.");
+            errors.rejectValue("role", "invalid", "Chọn loại tài khoản “Tìm gia sư” hoặc “Gia sư”.");
         }
         if (!errors.hasFieldErrors("password") && form.getPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
             errors.rejectValue("password", "length", "Mật khẩu tối đa 72 byte.");
