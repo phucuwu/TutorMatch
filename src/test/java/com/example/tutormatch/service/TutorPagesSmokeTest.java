@@ -70,7 +70,7 @@ public class TutorPagesSmokeTest {
                         .param("hourlyRate", "200000")
                         .param("teachingMode", "ONLINE")
                         .param("offerings[0].subjectId", subject.getId().toString())
-                        .param("offerings[0].level", "PRIMARY")
+                        .param("offerings[0].level", "SECONDARY")
                         .param("offerings[1].subjectId", subject.getId().toString())
                         .param("offerings[1].level", "HIGH_SCHOOL"))
                 .andExpect(redirectedUrl("/tutor/dashboard"));

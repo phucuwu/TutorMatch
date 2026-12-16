@@ -61,7 +61,7 @@ progress{accent-color:var(--hust-red)}
   box-shadow: 0 6px 28px #24202a12;
   scroll-margin-top: 24px;
 }
-.hero-search label { flex: 1; font-weight: 600; }
+.hero-search label { flex: 1; min-width: 0; font-weight: 600; }
 .hero-search select { margin-top: 6px; }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
 .steps article { padding: 24px; }
@@ -75,12 +75,15 @@ progress{accent-color:var(--hust-red)}
 .parent-cta h2 { margin: 0; }
 .parent-cta a { color: var(--hust-red-dark); }
 .landing-footer { background: transparent; color: var(--hust-muted); padding: 24px 0; }
+@media (max-width: 1050px) {
+  .hero-search { flex-wrap: wrap; }
+  .hero-search button { width: 100%; }
+}
 @media (max-width: 850px) {
   .landing .hero, .steps { grid-template-columns: 1fr; }
   .hero img { display: none; }
   .hero > div { padding-bottom: 56px; }
-  .hero-search { margin-top: -28px; flex-wrap: wrap; }
-  .hero-search button { width: 100%; }
+  .hero-search { margin-top: -28px; }
   .steps article { display: flex; gap: 16px; padding: 18px; }
   .steps h3 { margin-top: 0; }
 }

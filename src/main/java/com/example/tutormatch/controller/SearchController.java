@@ -3,6 +3,7 @@ package com.example.tutormatch.controller;
 import com.example.tutormatch.dto.SearchForm;
 import com.example.tutormatch.service.SubjectCatalog;
 import com.example.tutormatch.service.MatchingService;
+import com.example.tutormatch.service.HanoiDistricts;
 import com.example.tutormatch.service.RatingService;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,9 @@ public class SearchController {
         validator.validate(form).forEach(v -> errors.rejectValue(v.getPropertyPath().toString(), "invalid", v.getMessage()));
         if (form.getMinRate() != null && form.getMaxRate() != null && form.getMinRate().compareTo(form.getMaxRate()) > 0)
             errors.rejectValue("maxRate", "range", "Học phí tối đa phải bằng hoặc cao hơn mức tối thiểu.");
+        if (form.getDistrict() != null && !form.getDistrict().isBlank() && !HanoiDistricts.contains(form.getDistrict())) {
+            errors.rejectValue("district", "invalid", "Hãy chọn một quận/huyện tại Hà Nội.");
+        }
         if (!errors.hasErrors()) {
             var results = matching.search(form);
             if ("home".equals(request.getParameter("source")) && form.getSubjectId() != null && form.getLevel() != null) {

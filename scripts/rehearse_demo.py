@@ -14,7 +14,7 @@ with sync_playwright() as a:
         p = browser.new_context(locale="vi-VN").new_page()
         p.goto(base + "/login")
         p.locator("[data-demo-user=" + account + "]").click()
-        p.locator("form").get_by_role("button", name="Đăng nhập").click()
+        p.wait_for_url(lambda url: "/login" not in url)
         p.goto(base + "/classes")
         return p
 

@@ -32,9 +32,9 @@
             <dt class="col-sm-3">Giới thiệu</dt>
             <dd class="col-sm-9 text-break" th:text="${tutor.bio}"></dd>
         </th:block>
-        <th:block th:if="${tutor.city}">
-            <dt class="col-sm-3">Thành phố</dt>
-            <dd class="col-sm-9" th:text="${tutor.city}"></dd>
+        <th:block th:if="${tutor.district}">
+            <dt class="col-sm-3">Quận/huyện tại Hà Nội</dt>
+            <dd class="col-sm-9" th:text="${tutor.district}"></dd>
         </th:block>
         <th:block th:if="${tutor.hourlyRate != null}">
             <dt class="col-sm-3">Học phí</dt>

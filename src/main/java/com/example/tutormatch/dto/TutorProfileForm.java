@@ -44,7 +44,7 @@ public class TutorProfileForm {
     private TeachingMode teachingMode;
 
     @Size(max = 255)
-    private String city;
+    private String district;
 
     @NotEmpty(message = "Hãy thêm ít nhất một dòng môn học và cấp học.")
     private List<@NotNull @Valid OfferingRow> offerings = new ArrayList<>();

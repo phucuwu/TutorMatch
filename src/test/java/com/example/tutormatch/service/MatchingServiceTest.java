@@ -10,19 +10,19 @@ import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.*;
 
 class MatchingServiceTest {
-    @Test void onlyInPersonSearchUsesCity() {
+    @Test void districtAppliesAcrossTeachingModes() {
         MatchRepository repo = mock(MatchRepository.class);
         MatchingService service = new MatchingService(repo, mock(TutorRatings.class));
         SearchForm form = new SearchForm();
         form.setSubjectId(3L);
-        form.setLevel(Level.UNIVERSITY);
-        form.setCity("  Hà Nội ");
+        form.setLevel(Level.SECONDARY);
+        form.setDistrict("  Cầu Giấy ");
         form.setMode(TeachingMode.ONLINE);
         service.search(form);
-        verify(repo).search(3L, Level.UNIVERSITY, null, null, TeachingMode.ONLINE, null);
+        verify(repo).search(3L, Level.SECONDARY, null, null, TeachingMode.ONLINE, "Cầu Giấy");
         form.setMode(TeachingMode.IN_PERSON);
         service.search(form);
-        verify(repo).search(3L, Level.UNIVERSITY, null, null, TeachingMode.IN_PERSON, "Hà Nội");
+        verify(repo).search(3L, Level.SECONDARY, null, null, TeachingMode.IN_PERSON, "Cầu Giấy");
     }
 
     @Test void unratedProfileStartsAtNeutralOnlyInWeightedRanking() {

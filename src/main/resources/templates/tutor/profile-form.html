@@ -50,10 +50,13 @@
             <div class="text-danger" th:errors="*{teachingMode}"></div>
         </div>
         <div class="col-md-3">
-            <label for="city" class="form-label">Tỉnh hoặc thành phố</label>
-            <input class="form-control" th:field="*{city}" maxlength="255" aria-describedby="city-help">
-            <div class="text-danger" th:errors="*{city}"></div>
-            <p id="city-help" class="form-text mb-0">Bắt buộc nếu có dạy trực tiếp.</p>
+            <label for="district" class="form-label">Quận/huyện tại Hà Nội</label>
+            <select class="form-select" th:field="*{district}" aria-describedby="district-help">
+                <option value="">Chọn quận/huyện</option>
+                <option th:each="district : ${@hanoiDistricts.names()}" th:value="${district}" th:text="${district}"></option>
+            </select>
+            <div class="text-danger" th:errors="*{district}"></div>
+            <p id="district-help" class="form-text mb-0">Bắt buộc nếu có dạy trực tiếp.</p>
         </div>
         </section><fieldset class="panel"><legend class="float-none w-auto h5">Môn dạy</legend>
             

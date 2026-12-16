@@ -37,7 +37,7 @@ public class TutorProfile {
     @Enumerated(EnumType.STRING)
     private TeachingMode teachingMode;
 
-    private String city;
+    private String district;
     private String cvFilePath;
 
     @Enumerated(EnumType.STRING)

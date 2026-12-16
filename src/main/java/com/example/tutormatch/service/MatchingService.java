@@ -25,10 +25,10 @@ public class MatchingService {
     public record SearchResults(Map<TutorProfile,List<TutorSubject>> tutors, Map<Long,Rating> ratings) {}
 
     public SearchResults search(SearchForm form) {
-        String city = form.getMode() == TeachingMode.IN_PERSON ? form.getCity() : null;
+        String district = form.getDistrict();
         List<TutorProfile> profiles = matches.search(form.getSubjectId(), form.getLevel(),
                 form.getMinRate(), form.getMaxRate(), form.getMode(),
-                city == null || city.isBlank() ? null : city.strip());
+                district == null || district.isBlank() ? null : district.strip());
         var ratings = tutorRatings.ratings(profiles);
         boolean weighted = "weighted".equals(form.getSort());
         if (weighted || "rating".equals(form.getSort())) {
@@ -50,11 +50,11 @@ public class MatchingService {
         List<Alternative> alternatives = new ArrayList<>();
         tryWithout(form, "Bỏ mức học phí tối đa", f -> f.setMaxRate(null), form.getMaxRate() != null, alternatives);
         tryWithout(form, "Bỏ mức học phí tối thiểu", f -> f.setMinRate(null), form.getMinRate() != null, alternatives);
-        boolean cityApplies = form.getMode() == TeachingMode.IN_PERSON && form.getCity() != null && !form.getCity().isBlank();
-        tryWithout(form, "Bỏ lọc thành phố", f -> f.setCity(null), cityApplies, alternatives);
-        tryWithout(form, "Học trực tuyến thay vì trực tiếp", f -> { f.setMode(TeachingMode.ONLINE); f.setCity(null); },
+        boolean districtApplies = form.getDistrict() != null && !form.getDistrict().isBlank();
+        tryWithout(form, "Bỏ lọc quận/huyện", f -> f.setDistrict(null), districtApplies, alternatives);
+        tryWithout(form, "Học trực tuyến thay vì trực tiếp", f -> { f.setMode(TeachingMode.ONLINE); f.setDistrict(null); },
                 form.getMode() == TeachingMode.IN_PERSON, alternatives);
-        tryWithout(form, "Bỏ lọc hình thức học", f -> { f.setMode(null); f.setCity(null); },
+        tryWithout(form, "Bỏ lọc hình thức học", f -> f.setMode(null),
                 form.getMode() == TeachingMode.ONLINE, alternatives);
         tryWithout(form, "Xem mọi cấp học", f -> f.setLevel(null), form.getLevel() != null, alternatives);
         return alternatives;
@@ -76,12 +76,12 @@ public class MatchingService {
         copy.setMinRate(form.getMinRate());
         copy.setMaxRate(form.getMaxRate());
         copy.setMode(form.getMode());
-        copy.setCity(form.getCity());
+        copy.setDistrict(form.getDistrict());
         copy.setSort(form.getSort());
         return copy;
     }
 
-    /** Form-encodes each value, so a literal "+" in a city survives as %2B. */
+    /** Form-encodes each value, so a literal "+" in a district survives as %2B. */
     public static String query(SearchForm form) {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("subjectId", form.getSubjectId());
@@ -89,7 +89,7 @@ public class MatchingService {
         values.put("mode", form.getMode());
         values.put("minRate", form.getMinRate() == null ? null : form.getMinRate().toPlainString());
         values.put("maxRate", form.getMaxRate() == null ? null : form.getMaxRate().toPlainString());
-        values.put("city", form.getCity() == null || form.getCity().isBlank() ? null : form.getCity().strip());
+        values.put("district", form.getDistrict() == null || form.getDistrict().isBlank() ? null : form.getDistrict().strip());
         values.put("sort", form.getSort());
         StringJoiner params = new StringJoiner("&");
         values.forEach((key, value) -> {
