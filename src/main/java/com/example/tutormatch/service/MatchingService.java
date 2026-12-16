@@ -25,10 +25,8 @@ public class MatchingService {
     public record SearchResults(Map<TutorProfile,List<TutorSubject>> tutors, Map<Long,Rating> ratings) {}
 
     public SearchResults search(SearchForm form) {
-        String district = form.getDistrict();
         List<TutorProfile> profiles = matches.search(form.getSubjectId(), form.getLevel(),
-                form.getMinRate(), form.getMaxRate(), form.getMode(),
-                district == null || district.isBlank() ? null : district.strip());
+                form.getMinRate(), form.getMaxRate(), form.getMode(), district(form));
         var ratings = tutorRatings.ratings(profiles);
         boolean weighted = "weighted".equals(form.getSort());
         if (weighted || "rating".equals(form.getSort())) {
@@ -65,8 +63,14 @@ public class MatchingService {
         if (!applies) return;
         SearchForm relaxed = copy(original);
         change.accept(relaxed);
-        int count = search(relaxed).tutors().size();
+        long count = matches.countMatches(relaxed.getSubjectId(), relaxed.getLevel(),
+                relaxed.getMinRate(), relaxed.getMaxRate(), relaxed.getMode(), district(relaxed));
         if (count > 0) into.add(new Alternative(label, count, query(relaxed)));
+    }
+
+    private static String district(SearchForm form) {
+        String district = form.getDistrict();
+        return district == null || district.isBlank() ? null : district.strip();
     }
 
     private static SearchForm copy(SearchForm form) {
@@ -89,7 +93,7 @@ public class MatchingService {
         values.put("mode", form.getMode());
         values.put("minRate", form.getMinRate() == null ? null : form.getMinRate().toPlainString());
         values.put("maxRate", form.getMaxRate() == null ? null : form.getMaxRate().toPlainString());
-        values.put("district", form.getDistrict() == null || form.getDistrict().isBlank() ? null : form.getDistrict().strip());
+        values.put("district", district(form));
         values.put("sort", form.getSort());
         StringJoiner params = new StringJoiner("&");
         values.forEach((key, value) -> {
@@ -100,7 +104,7 @@ public class MatchingService {
         return params.toString();
     }
 
-    public record Alternative(String label, int count, String query) {
+    public record Alternative(String label, long count, String query) {
     }
 
     public Set<Long> savedIds(String email) {

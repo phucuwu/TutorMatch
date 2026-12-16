@@ -8,15 +8,20 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public interface MatchRepository extends Repository<TutorSubject, Long> {
-    @Query("""
-        select distinct t from TutorSubject pair join pair.tutorProfile t join fetch t.user
+    String MATCH_FILTERS = """
         where (:subjectId is null or pair.subject.id = :subjectId) and (:level is null or pair.level = :level)
           and (:minRate is null or t.hourlyRate >= :minRate)
           and (:maxRate is null or t.hourlyRate <= :maxRate)
           and (:mode is null or t.teachingMode = :mode or t.teachingMode = com.example.tutormatch.entity.TeachingMode.BOTH)
           and (:district is null or lower(t.district) = lower(:district))
-        """ + " and " + TutorSubjectQueries.SUPPORTED + " and " + TutorProfileQueries.PUBLIC + " order by t.hourlyRate, t.id")
+        """ + " and " + TutorSubjectQueries.SUPPORTED + " and " + TutorProfileQueries.PUBLIC;
+
+    @Query("select distinct t from TutorSubject pair join pair.tutorProfile t join fetch t.user "
+            + MATCH_FILTERS + " order by t.hourlyRate, t.id")
     List<TutorProfile> search(Long subjectId, Level level, BigDecimal minRate, BigDecimal maxRate, TeachingMode mode, String district);
+
+    @Query("select count(distinct t.id) from TutorSubject pair join pair.tutorProfile t " + MATCH_FILTERS)
+    long countMatches(Long subjectId, Level level, BigDecimal minRate, BigDecimal maxRate, TeachingMode mode, String district);
 
     @Query("""
         select t from User s join s.savedTutors t join fetch t.user
