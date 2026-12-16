@@ -47,28 +47,28 @@ class SearchAlternativesTest {
     }
 
     @Test
-    void cityAlternativeAppearsForInPersonSearches() {
+    void districtAlternativeAppearsForInPersonSearches() {
         SearchForm form = new SearchForm();
         form.setSubjectId(math());
         form.setMode(TeachingMode.IN_PERSON);
-        form.setCity("Cần Thơ");
+        form.setDistrict("Ba Vì");
 
         assertThat(matching.alternatives(form)).extracting(MatchingService.Alternative::label)
-                .contains("Bỏ lọc thành phố", "Học trực tuyến thay vì trực tiếp");
+                .contains("Bỏ lọc quận/huyện", "Học trực tuyến thay vì trực tiếp");
     }
 
     @Test
-    void alternativeLinksFormEncodeTheCity() {
+    void alternativeLinksFormEncodeTheDistrict() {
         SearchForm form = new SearchForm();
         form.setSubjectId(math());
-        form.setLevel(Level.UNIVERSITY);
+        form.setLevel(Level.SECONDARY);
         form.setMode(TeachingMode.IN_PERSON);
-        form.setCity("Hà Nội");
+        form.setDistrict("Cầu Giấy");
         var anyLevel = matching.alternatives(form).stream()
                 .filter(a -> a.label().equals("Xem mọi cấp học")).findFirst().orElseThrow();
-        assertThat(anyLevel.query()).isEqualTo("subjectId=" + math() + "&mode=IN_PERSON&city=H%C3%A0+N%E1%BB%99i");
-        form.setCity("A+B");
-        assertThat(MatchingService.query(form)).endsWith("&city=A%2BB");
+        assertThat(anyLevel.query()).isEqualTo("subjectId=" + math() + "&mode=IN_PERSON&district=C%E1%BA%A7u+Gi%E1%BA%A5y");
+        form.setDistrict("A+B");
+        assertThat(MatchingService.query(form)).endsWith("&district=A%2BB");
     }
 
     @Test

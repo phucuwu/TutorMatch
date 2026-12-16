@@ -41,29 +41,29 @@ public class DemoData implements ApplicationRunner {
     private static final List<String> SUBJECT_NAMES = List.of(
             "Math", "Physics", "Chemistry", "Biology", "English", "Literature", "History", "Computer Science");
     private static final List<DemoTutor> TUTORS = List.of(
-            new DemoTutor("Nguyễn Minh Anh", "Hà Nội", TeachingMode.BOTH, 4, 220000,
+            new DemoTutor("Nguyễn Minh Anh", "Cầu Giấy", TeachingMode.BOTH, 4, 220000,
                     "Math", "Physics", Level.SECONDARY, "Em sẽ học cách vẽ hình và đọc đồ thị trước khi giải bài toán."),
-            new DemoTutor("Trần Quốc Bảo", "TP. Hồ Chí Minh", TeachingMode.ONLINE, 3, 180000,
+            new DemoTutor("Trần Quốc Bảo", "Ba Đình", TeachingMode.ONLINE, 3, 180000,
                     "English", "Literature", Level.SECONDARY, "Mỗi buổi học có phần luyện nói và sửa một đoạn văn ngắn."),
-            new DemoTutor("Lê Thu Hà", "Đà Nẵng", TeachingMode.IN_PERSON, 5, 250000,
+            new DemoTutor("Lê Thu Hà", "Đống Đa", TeachingMode.IN_PERSON, 5, 250000,
                     "Chemistry", "Biology", Level.SECONDARY, "Cùng giải thích các hiện tượng trong đời sống qua thí nghiệm đơn giản."),
-            new DemoTutor("Phạm Đức Huy", "Hà Nội", TeachingMode.ONLINE, 2, 160000,
+            new DemoTutor("Phạm Đức Huy", "Long Biên", TeachingMode.ONLINE, 2, 160000,
                     "Computer Science", "Math", Level.SECONDARY, "Học lập trình Python qua trò chơi và các bài toán nhỏ."),
-            new DemoTutor("Vũ Khánh Linh", "TP. Hồ Chí Minh", TeachingMode.BOTH, 3, 200000,
+            new DemoTutor("Vũ Khánh Linh", "Hoàn Kiếm", TeachingMode.BOTH, 3, 200000,
                     "History", "Literature", Level.SECONDARY, "Học theo dòng thời gian và luyện viết đoạn văn có dẫn chứng."),
-            new DemoTutor("Bùi Hải Yến", "Cần Thơ", TeachingMode.BOTH, 6, 240000,
+            new DemoTutor("Bùi Hải Yến", "Hai Bà Trưng", TeachingMode.BOTH, 6, 240000,
                     "Biology", "Chemistry", Level.SECONDARY, "Luyện bài tập di truyền bằng sơ đồ và bảng xác suất."),
-            new DemoTutor("Đặng Nhật Nam", "Hải Phòng", TeachingMode.IN_PERSON, 7, 280000,
-                    "Physics", "Math", Level.UNIVERSITY, "Dùng đồ thị chuyển động để giải các bài cơ học và giải tích."),
-            new DemoTutor("Hoàng Mai Chi", "Huế", TeachingMode.ONLINE, 4, 190000,
-                    "Literature", "English", Level.PRIMARY, "Luyện đọc hiểu qua truyện ngắn, sau đó kể lại bằng lời của mình."),
-            new DemoTutor("Ngô Tuấn Kiệt", "TP. Hồ Chí Minh", TeachingMode.BOTH, 8, 320000,
-                    "Computer Science", "Computer Science", Level.UNIVERSITY, "Thực hành cấu trúc dữ liệu và phân tích độ phức tạp của thuật toán."),
-            new DemoTutor("Đinh Bảo Ngọc", "Đà Nẵng", TeachingMode.BOTH, 2, 140000,
-                    "English", "Math", Level.PRIMARY, "Luyện giao tiếp và học từ vựng qua các tình huống ở trường."),
-            new DemoTutor("Phan Thảo Vy", "Hà Nội", TeachingMode.ONLINE, 5, 210000,
+            new DemoTutor("Đặng Nhật Nam", "Thanh Xuân", TeachingMode.IN_PERSON, 7, 280000,
+                    "Physics", "Math", Level.SECONDARY, "Dùng đồ thị chuyển động để giải các bài cơ học và giải tích."),
+            new DemoTutor("Hoàng Mai Chi", "Hà Đông", TeachingMode.ONLINE, 4, 190000,
+                    "Literature", "English", Level.SECONDARY, "Luyện đọc hiểu qua truyện ngắn, sau đó kể lại bằng lời của mình."),
+            new DemoTutor("Ngô Tuấn Kiệt", "Hoàng Mai", TeachingMode.BOTH, 8, 320000,
+                    "Computer Science", "Computer Science", Level.SECONDARY, "Thực hành cấu trúc dữ liệu và phân tích độ phức tạp của thuật toán."),
+            new DemoTutor("Đinh Bảo Ngọc", "Nam Từ Liêm", TeachingMode.BOTH, 2, 140000,
+                    "English", "Math", Level.SECONDARY, "Luyện giao tiếp và học từ vựng qua các tình huống ở trường."),
+            new DemoTutor("Phan Thảo Vy", "Tây Hồ", TeachingMode.ONLINE, 5, 210000,
                     "History", "Literature", Level.HIGH_SCHOOL, "Luyện so sánh sự kiện lịch sử và lập dàn ý cho bài tự luận."),
-            new DemoTutor("Trương Gia Bảo", "Cần Thơ", TeachingMode.IN_PERSON, 3, 170000,
+            new DemoTutor("Trương Gia Bảo", "Bắc Từ Liêm", TeachingMode.IN_PERSON, 3, 170000,
                     "Chemistry", "Physics", Level.SECONDARY, "Ôn từng dạng bài tính theo phương trình phản ứng và kiểm tra đơn vị."));
 
     private final UserRepository users;
@@ -198,7 +198,7 @@ public class DemoData implements ApplicationRunner {
     private TutorProfile createProfile(DemoTutor tutor, int number, boolean approved) {
         TutorProfile profile = new TutorProfile();
         profile.setUser(createAccount(tutor.name(), "tutor" + number, Role.TUTOR));
-        profile.setCity(tutor.city());
+        profile.setDistrict(tutor.district());
         profile.setTeachingMode(tutor.mode());
         profile.setYearsExperience(tutor.years());
         profile.setHourlyRate(BigDecimal.valueOf(tutor.rate()));
@@ -229,7 +229,7 @@ public class DemoData implements ApplicationRunner {
         availability.save(slot);
     }
 
-    private record DemoTutor(String name, String city, TeachingMode mode, int years, int rate,
+    private record DemoTutor(String name, String district, TeachingMode mode, int years, int rate,
                              String firstSubject, String secondSubject, Level secondLevel, String bio) {
     }
 }

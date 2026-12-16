@@ -20,11 +20,11 @@ class MatchRepositoryTest {
         tutor(math, ApprovalStatus.PENDING, true, TeachingMode.BOTH, 80000);
         tutor(math, ApprovalStatus.APPROVED, false, TeachingMode.BOTH, 70000);
         tutor(math, ApprovalStatus.APPROVED, true, TeachingMode.ONLINE, 95000);
-        assertThat(matches.search(math.getId(), Level.PRIMARY, null, null, TeachingMode.IN_PERSON, "hà nội"))
+        assertThat(matches.search(math.getId(), Level.SECONDARY, null, null, TeachingMode.IN_PERSON, "cầu giấy"))
             .containsExactly(cheap, dear);
-        assertThat(matches.search(math.getId(), Level.PRIMARY, new BigDecimal("100000"), null, null, null))
+        assertThat(matches.search(math.getId(), Level.SECONDARY, new BigDecimal("100000"), null, null, null))
             .containsExactly(dear);
-        assertThat(matches.search(math.getId(), Level.SECONDARY, null, null, null, null)).isEmpty();
+        assertThat(matches.search(math.getId(), Level.HIGH_SCHOOL, null, null, null, null)).isEmpty();
     }
 
     private TutorProfile tutor(Subject subject, ApprovalStatus status, boolean enabled, TeachingMode mode, int rate) {
@@ -37,7 +37,7 @@ class MatchRepositoryTest {
         db.persist(user);
         TutorProfile tutor = new TutorProfile();
         tutor.setUser(user);
-        tutor.setCity("Hà Nội");
+        tutor.setDistrict("Cầu Giấy");
         tutor.setApprovalStatus(status);
         tutor.setTeachingMode(mode);
         tutor.setHourlyRate(BigDecimal.valueOf(rate));
@@ -45,7 +45,7 @@ class MatchRepositoryTest {
         TutorSubject pair = new TutorSubject();
         pair.setTutorProfile(tutor);
         pair.setSubject(subject);
-        pair.setLevel(Level.PRIMARY);
+        pair.setLevel(Level.SECONDARY);
         db.persistAndFlush(pair);
         return tutor;
     }

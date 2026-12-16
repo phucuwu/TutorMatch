@@ -102,8 +102,12 @@ public class TutorProfileService {
     public void save(String email, TutorProfileForm form, MultipartFile cv) {
         User user = accounts.lockByEmail(email).orElseThrow(TutorProfileService::forbidden);
         requireTutor(user);
-        if (form.getTeachingMode() != TeachingMode.ONLINE && clean(form.getCity()).isEmpty()) {
-            throw new IllegalArgumentException("Hãy nhập tỉnh hoặc thành phố nếu bạn dạy trực tiếp.");
+        String district = clean(form.getDistrict());
+        if (form.getTeachingMode() != TeachingMode.ONLINE && district.isEmpty()) {
+            throw new IllegalArgumentException("Hãy chọn quận/huyện nếu dạy trực tiếp.");
+        }
+        if (!district.isEmpty() && !HanoiDistricts.contains(district)) {
+            throw new IllegalArgumentException("Hãy chọn một quận/huyện tại Hà Nội.");
         }
         List<TutorSubject> selected = selectedOfferings(form.getOfferings());
         // Admin reviews lock the same profile row before changing its approval status.
@@ -115,7 +119,7 @@ public class TutorProfileService {
         profile.setYearsExperience(form.getYearsExperience());
         profile.setHourlyRate(form.getHourlyRate());
         profile.setTeachingMode(form.getTeachingMode());
-        profile.setCity(clean(form.getCity()));
+        profile.setDistrict(district);
         profile.setApprovalStatus(ApprovalStatus.PENDING);
         profile.setRejectionReason(null);
         profile.setReviewedAt(null);

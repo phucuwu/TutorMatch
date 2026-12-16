@@ -18,7 +18,7 @@
 <main class="container landing">
     <section class="hero">
         <div>
-            <strong class="parent-label">Dành cho phụ huynh</strong>
+            <strong class="parent-label">Dành cho phụ huynh tại Hà Nội</strong>
             <h1>Tìm gia sư <em>phù hợp</em> cho con</h1>
             <p>Khó chọn người dạy đúng trình độ của con mà vẫn vừa ngân sách gia đình? Hãy so sánh học phí và kinh nghiệm của từng gia sư trước khi đăng ký học thử.</p>
         </div>
@@ -35,10 +35,14 @@
         <label>Cấp học của con
             <select class="form-select" name="level" required>
                 <option value="">Chọn cấp học</option>
-                <option value="PRIMARY">Tiểu học</option>
                 <option value="SECONDARY">THCS</option>
                 <option value="HIGH_SCHOOL">THPT</option>
-                <option value="UNIVERSITY">Đại học</option>
+            </select>
+        </label>
+        <label>Quận/huyện tại Hà Nội
+            <select class="form-select" name="district">
+                <option value="">Toàn Hà Nội</option>
+                <option th:each="district : ${@hanoiDistricts.names()}" th:value="${district}" th:text="${district}"></option>
             </select>
         </label>
         <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i> Tìm gia sư cho con</button>

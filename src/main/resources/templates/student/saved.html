@@ -34,7 +34,7 @@
                 <td class="text-nowrap" th:text="|${#numbers.formatDecimal(t.hourlyRate,1,'POINT',0,'COMMA')} đ|"></td>
                 <td class="text-nowrap" th:text="|${#numbers.formatDecimal(t.hourlyRate * weeklyHours * 4,1,'POINT',0,'COMMA')} đ|"></td>
                 <td><span th:text="${#messages.msg('tutor.mode.' + t.teachingMode.name())}"></span>
-                    <small class="d-block" th:if="${t.city != null and t.teachingMode.name() != 'ONLINE'}" th:text="${t.city}"></small></td>
+                    <small class="d-block" th:if="${t.district != null and t.teachingMode.name() != 'ONLINE'}" th:text="|${t.district}, Hà Nội|"></small></td>
                 <td><form method="post" th:action="@{/student/saved/{id}/remove(id=${t.id})}">
                     <input type="hidden" name="weeklyHours" th:value="${weeklyHours}">
                     <button class="btn btn-outline-secondary btn-sm" th:attr="aria-label=|Bỏ lưu ${t.user.fullName}|">Bỏ lưu</button>

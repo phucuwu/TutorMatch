@@ -56,7 +56,7 @@ public class AdminPagesTest {
         booking.setStudent(student);
         booking.setTutor(tutor);
         booking.setSubject(subject);
-        booking.setLevel(Level.PRIMARY);
+        booking.setLevel(Level.SECONDARY);
         booking.setPreferredSchedule("Chiều thứ Ba");
         bookings.save(booking);
 

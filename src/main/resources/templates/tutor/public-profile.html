@@ -15,7 +15,7 @@
             <p th:if="${rating.count > 0}">Đánh giá học thử <span th:replace="~{fragments/layout :: stars(${rating})}"></span></p>
             <p class="lead" th:if="${profile.hourlyRate != null}" th:text="|${#numbers.formatDecimal(profile.hourlyRate, 1, 'POINT', 0, 'COMMA')} đ/giờ|"></p>
             <p th:if="${profile.teachingMode != null}" th:text="${#messages.msg('tutor.mode.' + profile.teachingMode.name())}"></p>
-            <p th:unless="${#strings.isEmpty(profile.city)}" th:text="${profile.city}"></p>
+            <p th:unless="${#strings.isEmpty(profile.district)}" th:text="|${profile.district}, Hà Nội|"></p>
 <ul class="chips"><li th:each="offering : ${offerings}" ><th:block th:replace="~{fragments/layout :: subject(${offering.subject.name})}"></th:block> · <th:block th:text="${#messages.msg('tutor.level.' + offering.level.name())}"></th:block></li></ul>
         <div sec:authorize="hasRole('STUDENT')">
             <p role="status" class="text-success mb-2" th:if="${justSaved}">Đã lưu gia sư vào danh sách của bạn.</p>

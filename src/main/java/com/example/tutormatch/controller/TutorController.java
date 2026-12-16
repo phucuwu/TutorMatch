@@ -113,7 +113,7 @@ public class TutorController {
             form.setYearsExperience(profile.getYearsExperience());
             form.setHourlyRate(profile.getHourlyRate());
             form.setTeachingMode(profile.getTeachingMode());
-            form.setCity(profile.getCity());
+            form.setDistrict(profile.getDistrict());
             profiles.offerings(profile.getId()).forEach(offering -> {
                 TutorProfileForm.OfferingRow row = new TutorProfileForm.OfferingRow();
                 row.setSubjectId(offering.getSubject().getId());

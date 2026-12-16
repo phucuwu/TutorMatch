@@ -41,8 +41,8 @@ public class CalendarExport {
         line(ics, "DTEND:" + utc(booking.getProposedEnd()));
         line(ics, "SUMMARY:" + escape(summary));
         line(ics, "DESCRIPTION:" + escape(description));
-        if (booking.getTutor().getCity() != null && !booking.getTutor().getCity().isBlank()) {
-            line(ics, "LOCATION:" + escape(booking.getTutor().getCity()));
+        if (booking.getTutor().getDistrict() != null && !booking.getTutor().getDistrict().isBlank()) {
+            line(ics, "LOCATION:" + escape(booking.getTutor().getDistrict() + ", Hà Nội"));
         }
         line(ics, "END:VEVENT");
         line(ics, "END:VCALENDAR");

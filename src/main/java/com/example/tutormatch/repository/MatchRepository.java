@@ -14,9 +14,9 @@ public interface MatchRepository extends Repository<TutorSubject, Long> {
           and (:minRate is null or t.hourlyRate >= :minRate)
           and (:maxRate is null or t.hourlyRate <= :maxRate)
           and (:mode is null or t.teachingMode = :mode or t.teachingMode = com.example.tutormatch.entity.TeachingMode.BOTH)
-          and (:city is null or lower(t.city) = lower(:city))
+          and (:district is null or lower(t.district) = lower(:district))
         """ + " and " + TutorProfileQueries.PUBLIC + " order by t.hourlyRate, t.id")
-    List<TutorProfile> search(Long subjectId, Level level, BigDecimal minRate, BigDecimal maxRate, TeachingMode mode, String city);
+    List<TutorProfile> search(Long subjectId, Level level, BigDecimal minRate, BigDecimal maxRate, TeachingMode mode, String district);
 
     @Query("""
         select t from User s join s.savedTutors t join fetch t.user
