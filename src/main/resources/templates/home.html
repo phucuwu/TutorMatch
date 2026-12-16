@@ -1,35 +1,12 @@
-<!doctype html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tìm gia sư | TutorMatch</title>
-    <meta name="description" content="Tìm gia sư tại Hà Nội theo môn và cấp học. So sánh học phí, xem hồ sơ đã được duyệt và gửi yêu cầu học thử.">
-    <th:block th:replace="~{fragments/layout :: assets}"></th:block>
-</head>
-<body>
-<header class="public-nav d-flex align-items-center">
-    <div class="container d-flex align-items-center justify-content-between">
-        <span class="brand"><i class="bi bi-mortarboard-fill" aria-hidden="true"></i> TutorMatch</span>
-        <a sec:authorize="isAnonymous()" class="fw-semibold text-decoration-none" th:href="@{/login}">Đăng nhập</a>
-        <div th:replace="~{fragments/layout :: account}"></div>
-    </div>
-</header>
-<main class="container landing">
-    <section class="hero">
-        <div>
-            <strong class="parent-label">Gia sư THCS và THPT tại Hà Nội</strong>
-            <h1>Tìm gia sư <em>phù hợp</em></h1>
-            <p>So sánh học phí và kinh nghiệm của gia sư để chọn người phù hợp với nhu cầu học tập và ngân sách của bạn.</p>
-        </div>
-        <img th:src="@{/images/study.jpg}" alt="">
-    </section>
-    <form id="mon-hoc" class="hero-search" th:action="@{/tutors}" method="get" aria-label="Tìm gia sư">
+<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TutorMatch | Tìm gia sư</title><th:block th:replace="~{fragments/layout :: assets}"></th:block></head><body>
+<nav th:replace="~{fragments/layout :: nav}"></nav><main class="container landing" th:with="catalog=${@tutorProfileService.catalog()}">
+<section class="hero"><div><h1>Tìm gia sư <em>phù hợp</em> với bạn</h1><p>Học theo cách của bạn. Chọn môn học, cấp học và kết nối với gia sư cho từng buổi học riêng.</p></div><img th:src="@{/images/study.jpg}" alt="Học viên ghi chép trong buổi học"></section>
+<form class="hero-search" th:action="@{/tutors}" method="get" aria-label="Tìm gia sư">
         <input type="hidden" name="source" value="home">
         <label>Môn học
             <select class="form-select" name="subjectId" required>
                 <option value="">Chọn môn học</option>
-                <option th:each="s : ${@tutorProfileService.catalog()}" th:value="${s.id}" th:text="${@subjectCatalog.label(s.name)}"></option>
+                <option th:each="s : ${catalog}" th:value="${s.id}" th:text="${@subjectCatalog.label(s.name)}"></option>
             </select>
         </label>
         <label>Cấp học
@@ -47,48 +24,6 @@
         </label>
         <button class="btn btn-primary" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i> Tìm gia sư</button>
     </form>
-    <p class="text-center mt-3 text-secondary">Bạn có thể xem hồ sơ mà không cần tạo tài khoản.</p>
-
-    <section id="bat-dau">
-        <h2>Ba bước chọn gia sư</h2>
-        <div class="steps">
-            <article>
-                <span class="tile-icon">1</span>
-                <div>
-                    <h3>Chọn theo nhu cầu học tập</h3>
-                    <p>Chọn môn và cấp học, sau đó lọc theo mức học phí và hình thức học trực tuyến hoặc trực tiếp.</p>
-                </div>
-            </article>
-            <article>
-                <span class="tile-icon">2</span>
-                <div>
-                    <h3>So sánh hồ sơ</h3>
-                    <p>Xem kinh nghiệm, học phí theo giờ và đánh giá từ các buổi học trước nếu có.</p>
-                </div>
-            </article>
-            <article>
-                <span class="tile-icon">3</span>
-                <div>
-                    <h3>Đề xuất lịch học thử</h3>
-                    <p>Đăng nhập, gửi khung giờ phù hợp và chờ gia sư phản hồi.</p>
-                </div>
-            </article>
-        </div>
-    </section>
-
-    <section class="parent-trust">
-        <i class="bi bi-shield-check" aria-hidden="true"></i>
-        <div>
-            <h2>Hồ sơ được duyệt trước khi hiển thị</h2>
-            <p>Gia sư gửi hồ sơ cho ban quản trị TutorMatch xét duyệt. Chỉ những hồ sơ đã được duyệt mới xuất hiện trong kết quả tìm kiếm.</p>
-            <p>Thông tin liên hệ của gia sư chỉ hiển thị sau khi gia sư chấp nhận yêu cầu học.</p>
-        </div>
-    </section>
-    <section class="parent-cta">
-        <h2>Bạn đang tìm gia sư cho môn nào?</h2>
-        <a class="btn btn-light" href="#mon-hoc">Tìm gia sư <i class="bi bi-arrow-up ms-2" aria-hidden="true"></i></a>
-    </section>
-</main>
-<footer class="landing-footer text-center">© TutorMatch</footer>
-</body>
-</html>
+<section id="bat-dau"><h2>Cách hoạt động</h2><div class="steps"><article><i class="tile-icon bi bi-person-plus"></i><div><h3>Tạo tài khoản</h3><p>Đăng ký với vai trò học viên hoặc gia sư.</p></div></article><article><i class="tile-icon bi bi-sliders"></i><div><h3>Nhập tiêu chí</h3><p>Chọn môn, cấp học và học phí phù hợp.</p></div></article><article><i class="tile-icon bi bi-people"></i><div><h3>Kết nối với gia sư</h3><p>Gửi lịch học mong muốn và nhận phản hồi.</p></div></article></div></section>
+<section id="mon-hoc"><h2>Khám phá môn học</h2><div class="subject-grid"><a th:each="s, loop : ${catalog}" th:href="@{/tutors(subjectId=${s.id})}"><i class="tile-icon bi" th:classappend="${{'bi-flower1','bi-droplet','bi-laptop','bi-translate','bi-hourglass','bi-journal','bi-calculator','bi-magnet'}[loop.index % 8]}"></i><strong><th:block th:replace="~{fragments/layout :: subject(${s.name})}"></th:block></strong><i class="bi bi-arrow-up-right ms-auto"></i></a></div></section>
+<section class="tutor-banner"><div><h2>Trở thành gia sư</h2><p>Chia sẻ kiến thức và xây dựng lịch dạy của riêng bạn.</p></div><a class="btn btn-light" th:href="@{/register(role='TUTOR')}">Đăng ký gia sư <i class="bi bi-arrow-right"></i></a></section><div class="stats"><span><b th:text="${catalog.size()}"></b> Môn học</span><span><b>2</b> Cấp học</span><span><b>2</b> Hình thức học</span></div></main><footer th:replace="~{fragments/layout :: footer}"></footer></body></html>
