@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.MailException;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.MailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -22,19 +22,19 @@ public class PasswordResetMailer {
     private static final Logger log = LoggerFactory.getLogger(PasswordResetMailer.class);
     private static final String DEFAULT_FROM = "no-reply@tutormatch.vn";
 
-    private final JavaMailSender mailSender;
+    private final MailSender mailSender;
     private final String baseUrl;
     private final String fromAddress;
 
     @Autowired
     public PasswordResetMailer(
-            ObjectProvider<JavaMailSender> mailSenderProvider,
+            ObjectProvider<MailSender> mailSenderProvider,
             @Value("${app.base-url:}") String baseUrl,
             @Value("${app.mail.from:" + DEFAULT_FROM + "}") String fromAddress) {
         this(mailSenderProvider.getIfAvailable(), baseUrl, fromAddress);
     }
 
-    PasswordResetMailer(JavaMailSender mailSender, String baseUrl, String fromAddress) {
+    PasswordResetMailer(MailSender mailSender, String baseUrl, String fromAddress) {
         this.mailSender = mailSender;
         this.baseUrl = baseUrl == null ? "" : baseUrl.strip();
         this.fromAddress = StringUtils.hasText(fromAddress) ? fromAddress.strip() : DEFAULT_FROM;
@@ -48,8 +48,8 @@ public class PasswordResetMailer {
         if (!StringUtils.hasText(token)) {
             throw new IllegalArgumentException("Token must not be blank");
         }
-        if (!isSmtpConfigured(mailSender)) {
-            log.warn("SMTP is not configured; skipping password reset email delivery.");
+        if (!isDeliveryConfigured(mailSender)) {
+            log.warn("Email is not configured; skipping password reset email delivery.");
             return;
         }
 
@@ -109,7 +109,7 @@ public class PasswordResetMailer {
         return trimmed.replaceAll("/+$", "");
     }
 
-    private static boolean isSmtpConfigured(JavaMailSender sender) {
+    private static boolean isDeliveryConfigured(MailSender sender) {
         if (sender == null) {
             return false;
         }

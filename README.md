@@ -81,7 +81,22 @@ Nếu đã cài Maven, bạn cũng có thể chạy `mvn spring-boot:run`.
 
 Mở http://localhost:8080. Tệp PDF được lưu trong thư mục `uploads/` của thư mục chạy ứng dụng. Chạy `.\mvnw.cmd verify` trên Windows hoặc `./mvnw verify` trên Linux và macOS để kiểm tra các quy tắc nghiệp vụ và truy vấn tìm kiếm bằng H2.
 
-## Cấu hình email đặt lại mật khẩu (SMTP)
+## Email đặt lại mật khẩu
+
+### Gmail API trên Railway Hobby
+
+Bật Gmail API trong Google Cloud. Tạo OAuth client loại Desktop app và cấp quyền `https://www.googleapis.com/auth/gmail.send` với `access_type=offline` cho tài khoản gửi thư. Lưu các biến sau trong Railway Variables, không đưa thông tin xác thực vào Git.
+
+| Biến | Giá trị |
+| --- | --- |
+| `GMAIL_CLIENT_ID` | ID của OAuth client |
+| `GMAIL_CLIENT_SECRET` | Khóa bí mật của OAuth client |
+| `GMAIL_REFRESH_TOKEN` | Refresh token của tài khoản gửi thư |
+| `MAIL_FROM` | Địa chỉ Gmail đã cấp quyền |
+
+Khi có `GMAIL_REFRESH_TOKEN`, ứng dụng gửi qua Gmail API bằng HTTPS. Nếu Google từ chối cấp lại quyền, ứng dụng không tự chuyển sang SMTP. Để dùng SMTP cục bộ, bỏ biến `GMAIL_REFRESH_TOKEN`.
+
+### SMTP cục bộ
 
 Chạy `docker compose up -d mailpit` rồi khởi động ứng dụng như bình thường. Cấu hình mặc định gửi thư vào Mailpit trên máy cục bộ. Đặt `MAIL_HOST` thành chuỗi rỗng để tắt gửi thư.
 
