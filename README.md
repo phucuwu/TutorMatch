@@ -81,13 +81,7 @@ Nếu đã cài Maven, bạn cũng có thể chạy `mvn spring-boot:run`.
 
 Mở http://localhost:8080. Tệp PDF được lưu trong thư mục `uploads/` của thư mục chạy ứng dụng. Chạy `.\mvnw.cmd verify` trên Windows hoặc `./mvnw verify` trên Linux và macOS để kiểm tra các quy tắc nghiệp vụ và truy vấn tìm kiếm bằng H2.
 
-## Email đặt lại mật khẩu
-
-### Mailgun trên Railway Hobby
-
-Đặt `MAILGUN_API_KEY` (khóa gửi thư của tên miền), `MAILGUN_DOMAIN` (tên miền gửi), `MAILGUN_REGION` (`US` hoặc `EU`) và `MAIL_FROM` (ví dụ `no-reply@mg.example.org` trên tên miền đã xác minh) trong Railway Variables. Khi có khóa, ứng dụng gửi qua HTTPS của Mailgun và bỏ qua SMTP. Sandbox chỉ gửi được cho người nhận đã được xác nhận.
-
-### SMTP cục bộ
+## Cấu hình email đặt lại mật khẩu (SMTP)
 
 Chạy `docker compose up -d mailpit` rồi khởi động ứng dụng như bình thường. Cấu hình mặc định gửi thư vào Mailpit trên máy cục bộ. Đặt `MAIL_HOST` thành chuỗi rỗng để tắt gửi thư.
 
