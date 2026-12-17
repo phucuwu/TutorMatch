@@ -7,6 +7,7 @@ import com.example.tutormatch.service.PasswordResetMailer;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpSession;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -137,6 +138,12 @@ class PasswordRecoveryTest {
     @Test
     void resetTokenIsSingleUseAndChangesLoginPassword() throws Exception {
         saveStudent(EMAIL, OLD_PASSWORD);
+        var oldSession = (MockHttpSession) mvc.perform(post("/login").with(csrf())
+                        .param("email", EMAIL).param("password", OLD_PASSWORD))
+                .andExpect(redirectedUrl("/student/search"))
+                .andReturn().getRequest().getSession();
+        mvc.perform(get("/student/search").session(oldSession)).andExpect(status().isOk());
+
         String token = requestResetToken(EMAIL);
 
         mvc.perform(post("/reset-password")
@@ -146,6 +153,10 @@ class PasswordRecoveryTest {
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?reset"));
+
+        mvc.perform(get("/student/search").session(oldSession))
+                .andExpect(redirectedUrl("/login"));
+        assertThat(oldSession.isInvalid()).isTrue();
 
         mvc.perform(get("/login?reset"))
                 .andExpect(status().isOk());
