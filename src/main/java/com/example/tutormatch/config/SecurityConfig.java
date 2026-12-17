@@ -6,7 +6,12 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.Locale;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.web.savedrequest.DefaultSavedRequest;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.context.annotation.Bean;
@@ -35,18 +40,38 @@ public class SecurityConfig {
     @Bean
     UserDetailsService userDetailsService(UserRepository users) {
         return email -> users.findByEmail(email.trim().toLowerCase(Locale.ROOT))
-                .map(account -> User.withUsername(account.getEmail())
-                        .password(account.getPasswordHash())
-                        .roles(account.getRole().name())
-                        .disabled(!account.isEnabled())
-                        .build())
+                .map(SessionUser::new)
                 .orElseThrow(() -> new UsernameNotFoundException("Account not found"));
+    }
+
+    private static final class SessionUser extends User {
+        // Spring erases the password after authentication. Keep a fingerprint for session revocation.
+        private final byte[] fingerprint;
+
+        SessionUser(com.example.tutormatch.entity.User account) {
+            super(account.getEmail(), account.getPasswordHash(), account.isEnabled(), true, true, true,
+                    AuthorityUtils.createAuthorityList("ROLE_" + account.getRole().name()));
+            fingerprint = fingerprint(account.getPasswordHash());
+        }
+
+        boolean matchesCredentials(String hash) {
+            return Arrays.equals(fingerprint, fingerprint(hash));
+        }
+
+        private static byte[] fingerprint(String hash) {
+            try {
+                return MessageDigest.getInstance("SHA-256").digest(hash.getBytes(StandardCharsets.UTF_8));
+            } catch (NoSuchAlgorithmException ex) {
+                throw new IllegalStateException(ex);
+            }
+        }
     }
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, UserRepository users) throws Exception {
         http.authorizeHttpRequests(rules -> rules
-                        .requestMatchers("/", "/ready", "/login", "/register", "/register/**", "/css/**", "/js/**",
+                        .requestMatchers("/", "/ready", "/login", "/register", "/register/**",
+                                "/forgot-password", "/reset-password", "/css/**", "/js/**",
                                 "/images/**", "/vendor/**", "/error", "/tutors", "/tutors/*", "/tutors/*/cv").permitAll()
                         .requestMatchers("/classes", "/classes/**").hasAnyRole("STUDENT", "TUTOR")
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
@@ -90,11 +115,15 @@ public class SecurityConfig {
                                                     FilterChain chain) throws ServletException, IOException {
                         var authentication = SecurityContextHolder.getContext().getAuthentication();
                         if (authentication != null && authentication.isAuthenticated()
-                                && !(authentication instanceof AnonymousAuthenticationToken)
-                                && users.findByEmail(authentication.getName()).filter(account -> account.isEnabled()).isEmpty()) {
-                            new SecurityContextLogoutHandler().logout(request, response, authentication);
-                            response.sendRedirect(request.getContextPath() + "/login?disabled");
-                            return;
+                                && !(authentication instanceof AnonymousAuthenticationToken)) {
+                            var account = users.findByEmail(authentication.getName()).orElse(null);
+                            boolean disabled = account == null || !account.isEnabled();
+                            if (disabled || authentication.getPrincipal() instanceof SessionUser principal
+                                    && !principal.matchesCredentials(account.getPasswordHash())) {
+                                new SecurityContextLogoutHandler().logout(request, response, authentication);
+                                response.sendRedirect(request.getContextPath() + (disabled ? "/login?disabled" : "/login"));
+                                return;
+                            }
                         }
                         chain.doFilter(request, response);
                     }
