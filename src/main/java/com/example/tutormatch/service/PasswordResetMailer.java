@@ -16,6 +16,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.RestClientException;
 
 @Service
 public class PasswordResetMailer {
@@ -25,16 +26,23 @@ public class PasswordResetMailer {
     private final JavaMailSender mailSender;
     private final String baseUrl;
     private final String fromAddress;
+    private final MailgunDelivery mailgun;
 
     @Autowired
     public PasswordResetMailer(
             ObjectProvider<JavaMailSender> mailSenderProvider,
+            ObjectProvider<MailgunDelivery> mailgunProvider,
             @Value("${app.base-url:}") String baseUrl,
             @Value("${app.mail.from:" + DEFAULT_FROM + "}") String fromAddress) {
-        this(mailSenderProvider.getIfAvailable(), baseUrl, fromAddress);
+        this(mailSenderProvider.getIfAvailable(), baseUrl, fromAddress, mailgunProvider.getIfAvailable());
     }
 
     PasswordResetMailer(JavaMailSender mailSender, String baseUrl, String fromAddress) {
+        this(mailSender, baseUrl, fromAddress, null);
+    }
+
+    PasswordResetMailer(JavaMailSender mailSender, String baseUrl, String fromAddress, MailgunDelivery mailgun) {
+        this.mailgun = mailgun;
         this.mailSender = mailSender;
         this.baseUrl = baseUrl == null ? "" : baseUrl.strip();
         this.fromAddress = StringUtils.hasText(fromAddress) ? fromAddress.strip() : DEFAULT_FROM;
@@ -48,7 +56,7 @@ public class PasswordResetMailer {
         if (!StringUtils.hasText(token)) {
             throw new IllegalArgumentException("Token must not be blank");
         }
-        if (!isSmtpConfigured(mailSender)) {
+        if (mailgun == null && !isSmtpConfigured(mailSender)) {
             log.warn("SMTP is not configured; skipping password reset email delivery.");
             return;
         }
@@ -74,8 +82,12 @@ public class PasswordResetMailer {
                 """.formatted(resetUrl));
 
         try {
-            mailSender.send(message);
-        } catch (MailException ex) {
+            if (mailgun != null) {
+                mailgun.send(message);
+            } else {
+                mailSender.send(message);
+            }
+        } catch (MailException | RestClientException ex) {
             log.warn("Password reset delivery failed ({})", ex.getClass().getSimpleName());
         }
     }
