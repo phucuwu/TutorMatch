@@ -52,18 +52,18 @@ python scripts/rehearse_demo.py http://localhost:8080
 
 - Lịch hiển thị theo giờ Việt Nam (UTC+7). Tệp xuất dùng UTC để ứng dụng lịch của người nhận có thể đổi sang giờ địa phương.
 - Gia sư quản lý lịch. Khi đổi giờ, gia sư hủy buổi cũ và tạo buổi mới; học viên có thể đề nghị giờ khác qua tin nhắn trong lớp.
-- Huy hiệu và tin nhắn cập nhật khi mở ứng dụng. Phiên bản này chưa gửi email hay thông báo đẩy.
+- Huy hiệu và tin nhắn trong lớp cập nhật khi mở ứng dụng. Hệ thống chỉ gửi email cho luồng đặt lại mật khẩu khi đã cấu hình SMTP.
 - Hibernate cập nhật bảng với `ddl-auto=update`. Đường nâng cấp từ dữ liệu lớp cũ đã được thử trên MySQL 8.4. Khi cần đổi tên cột hoặc siết ràng buộc dữ liệu, dự án sẽ cần các migration có phiên bản.
 
 ## Chạy với MySQL
 
-Cài JDK 17 và MySQL 8. Nếu dùng Docker Compose, bạn có thể khởi động MySQL ngay trong thư mục chứa `pom.xml`:
+Cài JDK 17 và MySQL 8. Nếu dùng Docker Compose, bạn có thể khởi động MySQL và Mailpit ngay trong thư mục chứa `pom.xml`:
 
 ```sh
 docker compose up -d --wait
 ```
 
-Chờ MySQL sẵn sàng. Ứng dụng mặc định kết nối tới cổng 3306 trên localhost bằng tài khoản `root`, mật khẩu trống. Nếu dùng mật khẩu riêng, đặt biến môi trường `DB_PASSWORD` trước khi khởi tạo MySQL và chạy ứng dụng. Với MySQL cài sẵn, tài khoản cần quyền tạo cơ sở dữ liệu `tutormatch` và các bảng trong đó.
+Chờ MySQL sẵn sàng. Ứng dụng mặc định kết nối tới cổng 3306 trên localhost bằng tài khoản `root`, mật khẩu trống. Nếu dùng mật khẩu riêng, đặt biến môi trường `DB_PASSWORD` trước khi khởi tạo MySQL và chạy ứng dụng. Với MySQL cài sẵn, tài khoản cần quyền tạo cơ sở dữ liệu `tutormatch` và các bảng trong đó. Mailpit đi kèm mở cổng SMTP `1025` và hộp thư web tại http://localhost:8025.
 
 Trên Windows PowerShell
 
@@ -81,6 +81,23 @@ Nếu đã cài Maven, bạn cũng có thể chạy `mvn spring-boot:run`.
 
 Mở http://localhost:8080. Tệp PDF được lưu trong thư mục `uploads/` của thư mục chạy ứng dụng. Chạy `.\mvnw.cmd verify` trên Windows hoặc `./mvnw verify` trên Linux và macOS để kiểm tra các quy tắc nghiệp vụ và truy vấn tìm kiếm bằng H2.
 
+## Cấu hình email đặt lại mật khẩu (SMTP)
+
+Chạy `docker compose up -d mailpit` rồi khởi động ứng dụng như bình thường. Cấu hình mặc định gửi thư vào Mailpit trên máy cục bộ. Đặt `MAIL_HOST` thành chuỗi rỗng để tắt gửi thư.
+
+Mở http://localhost:8025 để xem email tiếng Việt kèm liên kết `<APP_BASE_URL>/reset-password?token=...`. Ứng dụng luôn tạo liên kết từ `APP_BASE_URL` thay vì đọc tiêu đề `Host` từ yêu cầu HTTP.
+
+| Biến | Mặc định cục bộ | Mặc định `railway` | Ý nghĩa |
+| --- | --- | --- | --- |
+| `APP_BASE_URL` | `http://localhost:8080` | `https://${RAILWAY_PUBLIC_DOMAIN}` | Địa chỉ gốc tin cậy để tạo liên kết `/reset-password?token=...` |
+| `MAIL_HOST` | `127.0.0.1` | Trống | Máy chủ SMTP; bỏ trống nếu không gửi email |
+| `MAIL_PORT` | `1025` | `587` | Cổng SMTP (`1025` với Mailpit) |
+| `MAIL_USERNAME` | Trống | Trống | Tài khoản đăng nhập SMTP |
+| `MAIL_PASSWORD` | Trống | Trống | Mật khẩu hoặc khóa API SMTP |
+| `MAIL_FROM` | `no-reply@tutormatch.vn` | `no-reply@tutormatch.vn` | Địa chỉ người gửi hiển thị trên email |
+| `MAIL_SMTP_AUTH` | `false` | `true` | Bật xác thực SMTP |
+| `MAIL_SMTP_STARTTLS` | `false` | `true` | Bật STARTTLS khi kết nối SMTP |
+
 ## Bản trình diễn trên Railway
 
 Ứng dụng hỗ trợ THCS và THPT tại Hà Nội. Bạn có thể chọn quận/huyện ngay trên trang chủ hoặc lọc kết quả theo khu vực.
@@ -97,6 +114,8 @@ Railway xây dựng ứng dụng từ `Dockerfile` và chạy với profile `rai
 | `DB_USERNAME` | `${{MySQL.MYSQLUSER}}` |
 | `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
 | `ADMIN_PASSWORD` | Mật khẩu riêng cho quản trị viên, ít nhất 16 ký tự và tối đa 72 byte UTF-8 |
+| `APP_BASE_URL` | Địa chỉ gốc công khai của ứng dụng (ví dụ `https://tutormatch.up.railway.app`) nếu bật gửi email |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | Thông số SMTP khi bật tính năng gửi email đặt lại mật khẩu |
 
 Gắn volume vào `/data` trên dịch vụ ứng dụng để giữ tệp CV khi triển khai lại. Đặt *Healthcheck Path* thành `/ready` và tạo tên miền công khai cho ứng dụng. Từ thư mục dự án, dùng `railway link` để liên kết dịch vụ, sau đó chạy `railway up --service TutorMatch`.
 

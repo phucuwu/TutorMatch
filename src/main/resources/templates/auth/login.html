@@ -12,6 +12,7 @@
     <div class="auth"><aside class="auth-art"><div class="auth-illustration" aria-hidden="true"><i class="bi bi-pencil"></i><i class="bi bi-mortarboard"></i><i class="bi bi-book"></i></div><h2>Mỗi buổi học, một bước tiến.</h2></aside><section class="card card-body">
         <h1>Đăng nhập</h1>
         <p th:if="${param.registered}" role="status" class="alert alert-success">Đã tạo tài khoản. Bạn có thể đăng nhập ngay.</p>
+        <p th:if="${param.reset}" role="status" class="alert alert-success">Đã đặt lại mật khẩu. Bạn có thể đăng nhập ngay.</p>
         <p th:if="${param.logout}" role="status" class="alert alert-success">Bạn đã đăng xuất.</p>
         <p th:if="${param.error}" role="alert" class="alert alert-danger">Email hoặc mật khẩu không đúng.</p>
         <p th:if="${param.disabled}" role="alert" class="alert alert-danger">Tài khoản của bạn đã bị khóa.<span class="visually-hidden" lang="en">Your account has been disabled</span></p>
@@ -34,7 +35,10 @@
                 <label class="form-label mt-2" for="password">Mật khẩu</label>
                 <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
             </div>
-            <button class="btn btn-primary my-3" type="submit">Đăng nhập</button>
+            <div class="d-flex align-items-center justify-content-between my-3">
+                <button class="btn btn-primary" type="submit">Đăng nhập</button>
+                <a th:href="@{/forgot-password}">Quên mật khẩu?</a>
+            </div>
         </form>
         <p><span class="d-block">Chọn loại tài khoản để đăng ký</span>
             <a th:href="@{/register/student}">Tìm gia sư</a> hoặc
